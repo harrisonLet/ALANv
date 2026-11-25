@@ -54,8 +54,13 @@ main { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; padding
 .big { font-family: var(--mono); font-size: 26px; font-weight: 700; }
 .big small { font-size: 13px; color: var(--dim); font-weight: 400; }
 
-.subsys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; grid-column: span 12; }
-@media (max-width: 1400px) { .subsys { grid-template-columns: repeat(3, 1fr); } }
+.kv3 { display: grid; grid-template-columns: auto 1fr 1fr; gap: 3px 10px; font-size: 13px; }
+.kv3 span:nth-child(3n+1) { color: var(--dim); }
+.kv3 span:not(:nth-child(3n+1)) { font-family: var(--mono); text-align: right; }
+.kv3 span.hd { font-family: inherit; color: var(--dim); font-size: 11px; }
+
+.subsys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; grid-column: span 12; }
+@media (max-width: 1400px) { .subsys { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 760px) { .subsys { grid-template-columns: 1fr; } }
 
 .cells { display: flex; gap: 6px; margin-top: 8px; }
@@ -363,6 +368,18 @@ button.primary { background: #2d1f4d; border-color: var(--desired); }
         <span>heading</span><span id="or-hdg">–</span>
         <span>roll</span><span id="or-roll">–</span>
         <span>pitch</span><span id="or-pitch">–</span>
+      </div>
+    </section>
+    <section class="card">
+      <h2 title="Each radio's measurement of the other's packets">LoRa link</h2>
+      <div class="kv3">
+        <span></span>
+        <span class="hd" title="How the boat hears the ground station (commands), from telemetry">at boat</span>
+        <span class="hd" title="How the bridge hears the boat (telemetry), from the bridge's stats">at GS</span>
+        <span>signal</span><span id="lr-b-rssi">–</span><span id="lr-g-rssi">–</span>
+        <span>SNR</span><span id="lr-b-snr">–</span><span id="lr-g-snr">–</span>
+        <span>noise</span><span id="lr-b-noise">–</span><span id="lr-g-noise">–</span>
+        <span>heard</span><span id="lr-b-age">–</span><span id="lr-g-age">–</span>
       </div>
     </section>
   </div>
@@ -680,6 +697,8 @@ function render() {
   $('or-roll').textContent = deg(t.roll);
   $('or-pitch').textContent = deg(t.pitch);
 
+  renderRadio();
+
   // servos
   setServo('sv-rudder-fill', 'sv-rudder', t.rudder_servo_angle);
   setServo('sv-sail-fill', 'sv-sail', t.sail_servo_angle);
@@ -797,6 +816,22 @@ async function toggleConnect() {
   await fetch('/connect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ port }) });
 }
 
+// LoRa link: each radio's measurement of the other's packets. At boat = ground station → boat (commands), from
+// telemetry; at GS = boat → ground station (telemetry), from the stats frame the bridge adds after each packet
+function renderRadio() {
+  const t = telem, b = link && link.bridge;
+  const heard = t && t.rx_age_s !== 255;
+  const dbm = v => (v > -150 && v < 0 ? `${v} dBm` : '–');
+  $('lr-b-rssi').textContent = heard ? dbm(t.rx_last_rssi) : '–';
+  $('lr-b-snr').textContent = heard ? `${t.rx_last_snr.toFixed(1)} dB` : '–';
+  $('lr-b-noise').textContent = t ? dbm(t.rx_noise) : '–';
+  $('lr-b-age').textContent = !t ? '–' : heard ? `${t.rx_age_s} s ago` : 'never';
+  $('lr-g-rssi').textContent = b ? dbm(b.rssi) : '–';
+  $('lr-g-snr').textContent = b ? `${b.snr.toFixed(1)} dB` : '–';
+  $('lr-g-noise').textContent = b ? dbm(b.noise) : '–';
+  $('lr-g-age').textContent = b ? `${Math.max(0, Math.round(Date.now() / 1000 - b.t))} s ago` : '–';
+}
+
 // ── event stream ───────────────────────────────────────────────────────────
 const es = new EventSource('/events');
 es.addEventListener('snapshot', e => {
@@ -816,6 +851,7 @@ es.addEventListener('telem', e => {
   MAP.telem(d.telem, d.sample);
 });
 es.addEventListener('link', e => { link = JSON.parse(e.data); renderLink(); loadPorts(); });
+es.addEventListener('bridge', e => { if (link) link.bridge = JSON.parse(e.data); renderRadio(); });
 es.addEventListener('cmd', e => {
   const d = JSON.parse(e.data);
   link = d.link; cmds = d.cmds;

@@ -58,6 +58,11 @@ ADDR_GROUND = BL.ADDR_GROUND
 ADDR_BOAT   = BL.ADDR_BOAT
 HDR_LEN     = 5        # dest, src, seq, len, flags
 FLAG_RADIO_REINIT = 0x08   # header flags bit 3 (CM4 telemetryReceive.h): the boat's radio reset and was set up again
+# After each packet it forwards, the bridge (src/main.cpp) adds what its own radio measured receiving it:
+# A5 5A, int16 RSSI dBm, int8 SNR in quarter dB, int16 noise floor dBm. The boat's half of the link is rx_* in telemetry
+BRIDGE_STATS = b'\xA5\x5A'
+BRIDGE_STATS_FMT = '<hbh'
+BRIDGE_STATS_LEN = len(BRIDGE_STATS) + struct.calcsize(BRIDGE_STATS_FMT)
 HISTORY_LEN = 600      # samples kept for charts and track (~10 min at 1 Hz)
 
 # Commands
@@ -188,6 +193,7 @@ class State:
         self.radio_resets = 0           # FLAG_RADIO_REINIT going 0 -> 1 (the boat holds it for a few packets)
         self.radio_reset_t = None
         self.reinit_flag = False
+        self.bridge = None              # the bridge's view of the boat's last telemetry packet: rssi, snr, noise, t
         self.history = collections.deque(maxlen=HISTORY_LEN)
         self.clients = []
         self.want_port = None           # the port to keep open; keeper() reopens it if it drops
@@ -207,7 +213,8 @@ class State:
         return {'port': self.port, 'connected': self.fd is not None, 'error': self.error,
                 'pkts': self.pkts, 'lost': self.lost, 'junk': self.junk, 'seq': self.seq,
                 'rx_time': self.rx_time, 'cmds_sent': self.cmds_sent, 'hbs_sent': self.hbs_sent,
-                'heartbeat': self.heartbeat, 'radio_resets': self.radio_resets, 'radio_reset_t': self.radio_reset_t}
+                'heartbeat': self.heartbeat, 'radio_resets': self.radio_resets, 'radio_reset_t': self.radio_reset_t,
+                'bridge': self.bridge}
 
     def cmd_view(self):
         route = {k: ({kk: vv for kk, vv in v.items() if not kk.startswith('_')} if v else v)
@@ -295,6 +302,7 @@ def connect(path):
         S.port, S.fd, S.error = path, fd, None
         S.pkts = S.lost = S.junk = S.radio_resets = 0
         S.reinit_flag = False
+        S.bridge = None
         S.seq = None
     log_line(f'OPEN    {path}')
     threading.Thread(target=reader, args=(fd,), daemon=True).start()
@@ -362,8 +370,20 @@ def handle_packet(pkt):
     S.wake.set()
 
 
+def handle_bridge_stats(body, after_telem):
+    """The bridge's measurement of the packet it just forwarded, kept when that packet was the boat's telemetry."""
+    rssi, snr_q, noise = struct.unpack(BRIDGE_STATS_FMT, body)
+    if not after_telem:
+        return                              # some other radio's packet: not the boat's signal
+    with S.lock:
+        S.bridge = {'rssi': rssi, 'snr': snr_q / RX_SNR_SCALE, 'noise': noise, 't': time.time()}
+        bridge = S.bridge
+    S.broadcast('bridge', bridge)
+
+
 def reader(fd):
     buf = bytearray()
+    after_telem = False                     # the last thing parsed was a telemetry packet (its stats frame follows)
     while S.fd == fd:
         try:
             r, _, _ = select.select([fd], [], [], 0.5)
@@ -387,13 +407,28 @@ def reader(fd):
         log_bytes('RX-RAW', data)
         buf += data
         i = 0
-        while len(buf) - i >= PKT_LEN:
-            if buf[i] == ADDR_GROUND and buf[i + 1] == ADDR_BOAT and buf[i + 3] == 1 + TELEM_LEN:
-                handle_packet(bytes(buf[i:i + PKT_LEN]))
-                i += PKT_LEN
+        while i < len(buf):
+            rest = len(buf) - i
+            if buf[i] == BRIDGE_STATS[0] and (rest < 2 or buf[i + 1] == BRIDGE_STATS[1]):
+                if rest < BRIDGE_STATS_LEN:
+                    break                   # a stats frame, the rest still on its way
+                handle_bridge_stats(bytes(buf[i + 2:i + BRIDGE_STATS_LEN]), after_telem)
+                i += BRIDGE_STATS_LEN
+                after_telem = False
+            elif buf[i] == ADDR_GROUND:
+                if rest < PKT_LEN:
+                    break                   # maybe a telemetry packet, the rest still on its way
+                after_telem = buf[i + 1] == ADDR_BOAT and buf[i + 3] == 1 + TELEM_LEN
+                if after_telem:
+                    handle_packet(bytes(buf[i:i + PKT_LEN]))
+                    i += PKT_LEN
+                else:
+                    S.junk += 1
+                    i += 1
             else:
                 S.junk += 1
                 i += 1
+                after_telem = False
         del buf[:i]
 
 # ─── Commands ────────────────────────────────────────────────────────────────

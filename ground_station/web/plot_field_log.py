@@ -6,8 +6,9 @@ Decodes the RX-RAW / TX-RAW bytes of gs_web (or gs_term) logs with gs_web's own 
 layout always matches ../terminal/telemetry.h. One PNG per graph:
   01-16  each log's LTP run (longest stretch in AUTO): route map, cross-track error, nav state, waypoint distance,
          speed, heading PID, sail and wind, heel, point of sail, speed polar
-  17-30  every log side by side in one PNG: attitude, IMU calibration, sensor validity, GPS, battery, the boat's view
-         of the radio link, coverage map, commands, link age, radio counters, event timeline
+  17-30  every log side by side in one PNG: attitude, IMU calibration, sensor validity, GPS, battery, the radio link
+         measured at each end (the bridge's end needs its stats frames), coverage map, commands, link age, radio
+         counters, event timeline
   31-33  across all logs: signal and delivery against distance, noise floor (with any --baseline logs)
   34     every log side by side: compass heading against the course worked out from the boat's GPS fixes
 
@@ -95,7 +96,7 @@ def parse(path):
     """Telemetry packets, sent packets and event lines of one log, the same way gs_web's reader splits the stream."""
     m = re.search(r'(\d{8})_\d{6}', os.path.basename(path))
     day = datetime.strptime(m.group(1), '%Y%m%d') if m else datetime(2000, 1, 1)
-    rx, tx, events, buf = [], [], [], bytearray()
+    rx, tx, events, buf, after_telem = [], [], [], bytearray(), False
     for line in open(path, errors='replace'):
         p = line.split()
         if len(p) < 2 or not re.fullmatch(r'\d\d:\d\d:\d\d(\.\d+)?', p[0]):
@@ -109,15 +110,31 @@ def parse(path):
         elif p[1] == 'RX-RAW':
             buf += bytes(int(b, 16) for b in p[3:])
             i = 0
-            while len(buf) - i >= GW.PKT_LEN:
-                if buf[i] == GW.ADDR_GROUND and buf[i + 1] == GW.ADDR_BOAT and buf[i + 3] == 1 + GW.TELEM_LEN:
-                    pkt = bytes(buf[i:i + GW.PKT_LEN])
-                    d = GW.unpack(pkt[GW.HDR_LEN:])
-                    d.update(t=t, seq=pkt[2], flags=pkt[4])
-                    rx.append(d)
-                    i += GW.PKT_LEN
+            while i < len(buf):                     # the same split as gs_web's reader
+                rest = len(buf) - i
+                if buf[i] == GW.BRIDGE_STATS[0] and (rest < 2 or buf[i + 1] == GW.BRIDGE_STATS[1]):
+                    if rest < GW.BRIDGE_STATS_LEN:
+                        break
+                    if after_telem:                 # the bridge's measurement of the telemetry packet just before
+                        rssi, snr_q, noise = struct.unpack(GW.BRIDGE_STATS_FMT, bytes(buf[i + 2:i + GW.BRIDGE_STATS_LEN]))
+                        rx[-1].update(gs_rssi=rssi, gs_snr=snr_q / GW.RX_SNR_SCALE, gs_noise=noise)
+                    i += GW.BRIDGE_STATS_LEN
+                    after_telem = False
+                elif buf[i] == GW.ADDR_GROUND:
+                    if rest < GW.PKT_LEN:
+                        break
+                    after_telem = buf[i + 1] == GW.ADDR_BOAT and buf[i + 3] == 1 + GW.TELEM_LEN
+                    if after_telem:
+                        pkt = bytes(buf[i:i + GW.PKT_LEN])
+                        d = GW.unpack(pkt[GW.HDR_LEN:])
+                        d.update(t=t, seq=pkt[2], flags=pkt[4])
+                        rx.append(d)
+                        i += GW.PKT_LEN
+                    else:
+                        i += 1
                 else:
                     i += 1
+                    after_telem = False
             del buf[:i]
         else:
             events.append((t, p[1], ' '.join(p[2:])))
@@ -161,6 +178,10 @@ class Log:
         fresh = self.age == 0
         self.rssi = np.where(fresh, self.f('rx_last_rssi'), np.nan)
         self.snr = np.where(fresh, self.f('rx_last_snr'), np.nan)
+        # The other direction, from the bridge's stats frames (NaN in logs from before the bridge sent them)
+        g = lambda k: np.array([r.get(k, np.nan) for r in rx], float)
+        self.gs_rssi, self.gs_snr = g('gs_rssi'), g('gs_snr')
+        self.gs_noise = np.where((g('gs_noise') < -150) | (g('gs_noise') >= 0), np.nan, g('gs_noise'))
         self.cmds = self.commands()
         self.safes = self.safe_events()
 
@@ -822,21 +843,30 @@ def per_log_graphs(logs, out):
                '(1 Hz, so short dips can hide)')
         save(fig, '23_battery_at_events')
 
-    # 24 the boat's view of the ground station over time
+    # 24 the link measured at each end over time: at the boat (its rx_* telemetry, ground station -> boat) and at the
+    # ground station (the bridge's stats frames, boat -> ground station; logs from before the bridge sent them have none)
     have_d = any(np.isfinite(L.dist).any() for L in logs)
-    fig, A = cols(3 if have_d else 2, 7.4 if have_d else 5.2, sharey='row')
+    have_gs = any(np.isfinite(L.gs_rssi).any() for L in logs)
+    ends = [('at the boat: ground station → boat (commands)', S[0], 'rssi', 'noise', 'snr')]
+    if have_gs:
+        ends.append(('at the ground station: boat → ground station (telemetry)', S[1], 'gs_rssi', 'gs_noise', 'gs_snr'))
+    fig, A = cols(4 if have_d else 3, 9 if have_d else 7, sharey='row')
     for k, (L, axs) in enumerate(zip(logs, A)):
-        axs[0].plot(*gapped(L.tn, L.rssi), color=S[0], label='signal (RSSI)')
-        axs[0].plot(*gapped(L.tn, L.noise), color=S[1], label='noise floor')
-        axs[1].axhline(0, color=AXIS, linewidth=0.8); axs[1].plot(*gapped(L.tn, L.snr), color=S[0])
-        hline(axs[1], SF8_SNR_LIMIT, f'SF8 decode limit {SF8_SNR_LIMIT} dB', va='top')
-        first(k, axs[0], 'dBm'); first(k, axs[1], 'SNR (dB)')
+        for label, c, rssi, noise, snr in ends:
+            axs[0].plot(*gapped(L.tn, getattr(L, rssi)), color=c, label=label)
+            axs[1].plot(*gapped(L.tn, getattr(L, noise)), color=c)
+            axs[2].plot(*gapped(L.tn, getattr(L, snr)), color=c)
+        axs[2].axhline(0, color=AXIS, linewidth=0.8)
+        hline(axs[2], SF8_SNR_LIMIT, f'SF8 decode limit {SF8_SNR_LIMIT} dB', va='top')
+        first(k, axs[0], 'signal (dBm)'); first(k, axs[1], 'noise floor (dBm)'); first(k, axs[2], 'SNR (dB)')
         if have_d:
-            axs[2].plot(*gapped(L.tn, L.dist), color=S[0]); axs[2].set_ylim(bottom=0); first(k, axs[2], 'distance (m)')
+            axs[3].plot(*gapped(L.tn, L.dist), color=INK2); axs[3].set_ylim(bottom=0); first(k, axs[3], 'distance (m)')
         time_axis(axs[-1])
-    legend_right(A[-1][0])
-    header(fig, 'Ground station signal at the boat', f'{when}. Measured by the boat\'s radio on each packet it heard (gaps: heard nothing)')
-    save(fig, '24_uplink_signal')
+    A[-1][0].legend(loc='upper left', bbox_to_anchor=(1.0, 1.0), fontsize=7.5)
+    header(fig, 'LoRa signal at each end' if have_gs else 'Ground station signal at the boat',
+           f'{when}. Each radio\'s measurement of the packets it heard from the other (gaps: heard nothing)'
+           + ('' if have_gs else '. These logs have no bridge stats, so only the boat\'s end'))
+    save(fig, '24_link_signal')
 
     # 25 coverage map
     if have_d:
@@ -1041,23 +1071,30 @@ def compare_graphs(logs, out):
 
     # 31 signal and SNR against distance
     if with_d:
-        fig, (a1, a2) = plt.subplots(2, 1, figsize=(10, 7), sharex=True)
+        # A column per end of the link; the bridge's end only for logs that have its stats frames
+        ends = [('at the boat (ground station → boat)', 'rssi', 'snr')]
+        if any(np.isfinite(L.gs_rssi).any() for L in with_d):
+            ends.append(('at the ground station (boat → ground station)', 'gs_rssi', 'gs_snr'))
+        fig, axs = plt.subplots(2, len(ends), figsize=(10 * len(ends), 7), sharex=True, sharey='row', squeeze=False)
         dmax = max(np.nanmax(L.dist) for L in with_d)
         d = np.linspace(1, dmax, 300)
-        a1.plot(d, expected_rssi(d), color=INK2, linewidth=1.2, label='healthy-hardware estimate (17 dBm, 2 dBi each end, 1 m and 1.5 m up)')
-        for k, L in enumerate(with_d):
-            a1.scatter(L.dist, L.rssi, s=6, color=S[k], alpha=0.25, linewidths=0)
-            c, med = binned(L.dist, L.rssi, np.arange(0, dmax + 25, 25))
-            a1.plot(c, med, color=S[k], linewidth=2, label=f'{L.label} (median per 25 m)')
-            a2.scatter(L.dist, L.snr, s=6, color=S[k], alpha=0.25, linewidths=0)
-            c, med = binned(L.dist, L.snr, np.arange(0, dmax + 25, 25))
-            a2.plot(c, med, color=S[k], linewidth=2, label=L.label)
-        a1.set_ylabel('signal at the boat (dBm)'); a1.legend(loc='upper right', fontsize=7.5)
-        a2.axhline(0, color=AXIS, linewidth=0.8); hline(a2, SF8_SNR_LIMIT, f'SF8 decode limit {SF8_SNR_LIMIT} dB', va='top')
-        a2.set_ylabel('SNR (dB)'); a2.set_xlabel('distance from the ground station (m)'); a2.set_xlim(left=0)
-        a2.legend(loc='upper right', fontsize=7.5)
-        header(fig, 'Ground station signal against distance', f'{labels}. The gap to the estimate is what the radio hardware is losing{where}')
-        save(fig, '31_uplink_vs_distance')
+        edges = np.arange(0, dmax + 25, 25)
+        for j, (title, rssi, snr) in enumerate(ends):
+            a1, a2 = axs[0, j], axs[1, j]
+            a1.set_title(title, fontsize=9.5, weight='bold', color=INK)
+            a1.plot(d, expected_rssi(d), color=INK2, linewidth=1.2, label='healthy-hardware estimate (17 dBm, 2 dBi each end, 1 m and 1.5 m up)')
+            for k, L in enumerate(with_d):
+                for ax, v in ((a1, getattr(L, rssi)), (a2, getattr(L, snr))):
+                    if np.isfinite(v).any():
+                        ax.scatter(L.dist, v, s=6, color=S[k], alpha=0.25, linewidths=0)
+                        c, med = binned(L.dist, v, edges)
+                        ax.plot(c, med, color=S[k], linewidth=2, label=f'{L.label} (median per 25 m)')
+            a1.legend(loc='upper right', fontsize=7.5)
+            a2.axhline(0, color=AXIS, linewidth=0.8); hline(a2, SF8_SNR_LIMIT, f'SF8 decode limit {SF8_SNR_LIMIT} dB', va='top')
+            a2.set_xlabel('distance from the ground station (m)'); a2.set_xlim(left=0)
+        axs[0, 0].set_ylabel('signal (dBm)'); axs[1, 0].set_ylabel('SNR (dB)')
+        header(fig, 'LoRa signal against distance', f'{labels}. The gap to the estimate is what the radio hardware is losing{where}')
+        save(fig, '31_link_vs_distance')
 
     # 32 delivery in both directions against distance
     if with_d:
