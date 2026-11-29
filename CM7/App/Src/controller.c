@@ -17,7 +17,7 @@
 
 #include "sensorBattery.h"
 #include "sensorEncoder.h"
-#include "sensorGPS.h"
+#include "sensorGPS2.h"
 #include "sensorIMU.h"
 #include "sensorWind.h"
 #include "fusionOrientation.h"
@@ -70,8 +70,8 @@ void hardware_init(void) {
     sensorEncoder_hardwareInit();
     #endif
     #ifdef CM7_SENSOR_GPS_ENABLE
-    cm7_printf("sensorGPS_hardwareInit");
-    sensorGPS_hardwareInit();
+    cm7_printf("sensorGPS2_hardwareInit");
+    sensorGPS2_hardwareInit();
     #endif
     #ifdef CM7_SENSOR_IMU_ENABLE
     cm7_printf("sensorIMU_hardwareInit");
@@ -176,8 +176,8 @@ void rtos_init()
     #endif
     #ifdef CM7_SENSOR_GPS_ENABLE
     cm7_printf("sensorGPS_rtosInit");
-    if (sensorGPS_rtosInit() != RTOS_INIT_SUCCESS) { Error_Handler(); }
-    create_task(sensorGPS_handler, SENSOR_GPS_TASK, SENSOR_GPS_TASK_HEAP, SENSOR_GPS_TASK_PRIORITY, &sensorGPS_task);
+    if (sensorGPS2_rtosInit() != RTOS_INIT_SUCCESS) { Error_Handler(); }
+    create_task(sensorGPS2_handler, SENSOR_GPS2_TASK, SENSOR_GPS2_TASK_HEAP, SENSOR_GPS2_TASK_PRIORITY, &sensorGPS2_task);
     #endif
     #ifdef CM7_SENSOR_IMU_ENABLE
     cm7_printf("sensorIMU_rtosInit");

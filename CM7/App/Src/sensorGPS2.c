@@ -2,7 +2,7 @@
 //
 /////////////////////////////////////////////////////////////////////////////////////////
 
-#include "sensorGPS.h"
+#include "sensorGPS2.h"
 #include "fusionOrientation.h"
 
 #include "main.h"
@@ -122,14 +122,14 @@ static HAL_StatusTypeDef ubxSend(uint8_t cls, uint8_t id, const uint8_t *payload
 /////////////////////////////////////////////////////////////////////////////////////////
 
 HardwareInit_e sensorGPS2_hardwareInit(void) {
-    sensorGPS_printf("sensorGPS_hardwareInit start");
+    sensorGPS2_printf("sensorGPS_hardwareInit start");
     HardwareInit_e ret = HARDWARE_INIT_SUCCESS;
 
     ret += hardwareInit_clocks();
     ret += hardwareInit_gpio();
     ret += hardwareInit_initUart(SENSOR_GPS_BAUD_BOOT);
     
-    for (uint8_t i = 0; i < 5; i++) { HAL_Delay(1000); sensorGPS_printf("  ."); }
+    for (uint8_t i = 0; i < 5; i++) { HAL_Delay(1000); sensorGPS2_printf("  ."); }
     hardwareInit_gps(); // It is possible that the gps module is already at 115200 baud so this is just a best effort, the second gps init is the one that really matters
     ret += hardwareInit_deinitUart();
     ret += hardwareInit_initUart(SENSOR_GPS_BAUD);
@@ -138,18 +138,18 @@ HardwareInit_e sensorGPS2_hardwareInit(void) {
     ret += hardwareInit_dma();
     ret += hardwareInit_nvic();
 
-    sensorGPS_printf("sensorGPS_hardwareInit complete");
+    sensorGPS2_printf("sensorGPS_hardwareInit complete");
     return ret;
 }
 static HardwareInit_e hardwareInit_clocks(void) {
-    sensorGPS_printf("  - init hardware clocks");
+    sensorGPS2_printf("  - init hardware clocks");
     __HAL_RCC_GPIOF_CLK_ENABLE();
     __HAL_RCC_UART7_CLK_ENABLE();
     __HAL_RCC_DMA1_CLK_ENABLE();
     return HARDWARE_INIT_SUCCESS;
 }
 static HardwareInit_e hardwareInit_gpio(void) {
-    sensorGPS_printf("  - init hardware GPIO pins");
+    sensorGPS2_printf("  - init hardware GPIO pins");
     GPIO_InitTypeDef GPIO_InitStruct = {0};
     GPIO_InitStruct.Pin       = GPIO_PIN_6 | GPIO_PIN_7;
     GPIO_InitStruct.Mode      = GPIO_MODE_AF_PP;
@@ -160,7 +160,7 @@ static HardwareInit_e hardwareInit_gpio(void) {
     return HARDWARE_INIT_SUCCESS;
 }
 static HardwareInit_e hardwareInit_initUart(uint32_t baud) {
-    sensorGPS_printf("  - init uart communication peripheral");
+    sensorGPS2_printf("  - init uart communication peripheral");
     // --
     // The below code forces the peripheral clock to use the D2PCLK1 source for UART2,
     // UART3, UART4, UART5, UART7, and UART8 peripherals. It shouldn't be necessary,
@@ -181,31 +181,31 @@ static HardwareInit_e hardwareInit_initUart(uint32_t baud) {
     uart_handler.Init.HwFlowCtl    = UART_HWCONTROL_NONE;
     uart_handler.Init.OverSampling = UART_OVERSAMPLING_16;
     if (HAL_UART_Init(&uart_handler) != HAL_OK) {
-        sensorGPS_printf("    ERROR: UART init failed");
+        sensorGPS2_printf("    ERROR: UART init failed");
         return HARDWARE_INIT_FAIL;
     }
-    sensorGPS_printf("    UART7 initialized: SYSCLK:%lu, APB1:%lu, expected baud rate: %lu", 
+    sensorGPS2_printf("    UART7 initialized: SYSCLK:%lu, APB1:%lu, expected baud rate: %lu", 
         HAL_RCC_GetSysClockFreq(), HAL_RCC_GetPCLK1Freq(), baud);
     return HARDWARE_INIT_SUCCESS;
 }
 
 static HardwareInit_e hardwareInit_gps(void) {
-    sensorGPS_printf("  - GPS Module init");
+    sensorGPS2_printf("  - GPS Module init");
     if (ubxSend(0x06, 0x8A, ubx_cfg_payload, sizeof(ubx_cfg_payload)) != HAL_OK) {
-        sensorGPS_printf("    ERROR: UBX send failed");
+        sensorGPS2_printf("    ERROR: UBX send failed");
         return HARDWARE_INIT_FAIL;
     }
     HAL_Delay(100);
     return HARDWARE_INIT_SUCCESS;
 }
 static HardwareInit_e hardwareInit_deinitUart(void) {
-    sensorGPS_printf("  - deinit UART");
+    sensorGPS2_printf("  - deinit UART");
     HAL_UART_DeInit(&uart_handler);
     return HARDWARE_INIT_SUCCESS;
 }
 
 static HardwareInit_e hardwareInit_dma(void) {
-    sensorGPS_printf("  - init dma receive channel");
+    sensorGPS2_printf("  - init dma receive channel");
     uart_dma_handler.Instance                 = DMA1_Stream0;
     uart_dma_handler.Init.Request             = DMA_REQUEST_UART7_RX;
     uart_dma_handler.Init.Direction           = DMA_PERIPH_TO_MEMORY;
@@ -217,14 +217,14 @@ static HardwareInit_e hardwareInit_dma(void) {
     uart_dma_handler.Init.Priority            = DMA_PRIORITY_LOW;
     uart_dma_handler.Init.FIFOMode            = DMA_FIFOMODE_DISABLE;
     if (HAL_DMA_Init(&uart_dma_handler) != HAL_OK) {
-        sensorGPS_printf("    ERROR: DMA init failed");
+        sensorGPS2_printf("    ERROR: DMA init failed");
         return HARDWARE_INIT_FAIL;
     }
     __HAL_LINKDMA(&uart_handler, hdmarx, uart_dma_handler);
     return HARDWARE_INIT_SUCCESS;
 }
 static HardwareInit_e hardwareInit_nvic(void) {
-    sensorGPS_printf("  - init NVIC");
+    sensorGPS2_printf("  - init NVIC");
     HAL_NVIC_SetPriority(DMA1_Stream0_IRQn, SENSOR_GPS_IRQ_PRIORITY, 0);
     HAL_NVIC_EnableIRQ(DMA1_Stream0_IRQn);
     HAL_NVIC_SetPriority(UART7_IRQn, SENSOR_GPS_IRQ_PRIORITY, 0);
@@ -235,19 +235,19 @@ static HardwareInit_e hardwareInit_nvic(void) {
 
 
 RtosInit_e sensorGPS2_rtosInit(void) {
-    sensorGPS_printf("sensorGPS_rtosInit start");
+    sensorGPS2_printf("sensorGPS_rtosInit start");
 
     RtosInit_e ret = RTOS_INIT_SUCCESS;
     ret = rtosInit_metadata();
 
-    sensorGPS_printf("sensorGPS_rtosInit complete");
+    sensorGPS2_printf("sensorGPS_rtosInit complete");
     return ret;
 }
 static RtosInit_e rtosInit_metadata(void) {
-    sensorGPS_printf("  - init metadata");
+    sensorGPS2_printf("  - init metadata");
     if ((metadata_queue = xQueueCreate(1, sizeof(MetadataGPS2_t))) == NULL)
     {
-        sensorGPS_printf("ERROR: Failed to create queue for metadata");
+        sensorGPS2_printf("ERROR: Failed to create queue for metadata");
         return RTOS_INIT_FAIL;
     }
     return RTOS_INIT_SUCCESS;
@@ -256,33 +256,33 @@ static RtosInit_e rtosInit_metadata(void) {
 
 
 void sensorGPS2_handler(void *argument) {
-    sensorGPS_printf("sensorGPS_handler running");
+    sensorGPS2_printf("sensorGPS_handler running");
     
     // The loop below restarts the reception if this fails, so a failure here must not hang the task
     HAL_StatusTypeDef start_status = uartDMAHandler_start(); // start UART DMA reception after GPS module stabilizes
     if (start_status != HAL_OK) {
-        sensorGPS_printf("UART DMA start failed (HAL status %d), will retry", (int)start_status);
+        sensorGPS2_printf("UART DMA start failed (HAL status %d), will retry", (int)start_status);
         uart_dma_error = HAL_UART_ERROR_DMA;
     }
-    else { sensorGPS_printf("UART DMA reception started"); }
+    else { sensorGPS2_printf("UART DMA reception started"); }
 
     for (;;) {
         // Error handling for UART DMA. The HAL has already stopped the DMA before the error callback runs.
         if (uart_dma_error) {
-            sensorGPS_printf("UART DMA error detected: 0x%lx", (unsigned long)uart_dma_error);
+            sensorGPS2_printf("UART DMA error detected: 0x%lx", (unsigned long)uart_dma_error);
             uart_dma_error = 0; // Clear first so an error during the restart is not lost
             HAL_UART_AbortReceive(&uart_handler);
             HAL_StatusTypeDef status = uartDMAHandler_start();
             if (status != HAL_OK) {
-                sensorGPS_printf("UART DMA restart failed (HAL status %d), retrying", (int)status);
+                sensorGPS2_printf("UART DMA restart failed (HAL status %d), retrying", (int)status);
                 uart_dma_error = HAL_UART_ERROR_DMA;
                 vTaskDelay(pdMS_TO_TICKS(100));
                 continue;
             }
         }
         
-         if (ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(SENSOR_GPS_STALE)) == 0) {
-            sensorGPS_printf("GPS stale");
+         if (ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(SENSOR_GPS2_STALE)) == 0) {
+            sensorGPS2_printf("GPS stale");
             MetadataGPS2_t md;
             xQueuePeek(metadata_queue, &md, 0);
             md.valid = VALIDITY_UNTRUSTED_VALUE_STATIC;
@@ -323,7 +323,7 @@ static void ubxFeed(uint8_t c) {
         ubxCkAdd(c);
         ubx_idx = 0;
         if (ubx_len > sizeof(ubx_payload)) { 
-            sensorGPS_printf("WARNING: UBX payload too big, skipping.");
+            sensorGPS2_printf("WARNING: UBX payload too big, skipping.");
             ubx_state = UBX_SYNC1; 
         }
         else { ubx_state = (ubx_len == 0) ? UBX_CK_A : UBX_PAYLOAD; }
@@ -335,7 +335,7 @@ static void ubxFeed(uint8_t c) {
         break;
     case UBX_CK_A: 
         if (c != ubx_ck_a) {
-            sensorGPS_printf("UBX CK_A mismatch, discarding.");
+            sensorGPS2_printf("UBX CK_A mismatch, discarding.");
             ubx_state = UBX_SYNC1;
         } else { ubx_state = UBX_CK_B; }
         break;
@@ -350,12 +350,12 @@ static void ubxDispatch(uint8_t cls, uint8_t id, const uint8_t *p, uint16_t len)
     if (cls == 0x01 && id == 0x07) ubxDispatch_navPVT(p, len);
 }
 static void ubxDispatch_navPVT(const uint8_t *p, uint16_t len) {
-    if (len < 92) { sensorGPS_printf("navPVT too short, discarding."); return; } // navPVT is 92 bytes
+    if (len < 92) { sensorGPS2_printf("navPVT too short, discarding."); return; } // navPVT is 92 bytes
 
-    sensorGPS_printf("navPVT received, decoding...");
+    sensorGPS2_printf("navPVT received, decoding...");
     MetadataGPS2_t metadata = {0};
 
-    sensorGPS_printf("  Extracting time data...");
+    sensorGPS2_printf("  Extracting time data...");
     metadata.time.year =  rdU16(p+4);
     metadata.time.month = rdU8(p+6);
     metadata.time.day =   rdU8(p+7);
@@ -368,7 +368,7 @@ static void ubxDispatch_navPVT(const uint8_t *p, uint16_t len) {
     metadata.time.valid.mag =  (p[11] >> 3) & 0x1;
     metadata.time.accuracy = rdU32(p+12);
 
-    sensorGPS_printf("  Extracting position...");
+    sensorGPS2_printf("  Extracting position...");
     metadata.pos.lon = rdI32(p+24);
     metadata.pos.lat = rdI32(p+28);
     metadata.pos.alt = rdI32(p+32);
@@ -376,32 +376,32 @@ static void ubxDispatch_navPVT(const uint8_t *p, uint16_t len) {
     metadata.pos.accuracy_vertical   = rdU32(p+44);
     metadata.pos.pDOP = rdU16(p+76);
 
-    sensorGPS_printf("  Extracting velocity...");
+    sensorGPS2_printf("  Extracting velocity...");
     metadata.vel.north =  rdI32(p+48);
     metadata.vel.east =   rdI32(p+52);
     metadata.vel.down =   rdI32(p+56);
     metadata.vel.ground = rdI32(p+60);
     metadata.vel.accuracy = rdU32(p+68);
 
-    sensorGPS_printf("  Extracting heading...");
+    sensorGPS2_printf("  Extracting heading...");
     metadata.heading.heading = rdI32(p+64);
     metadata.heading.accuracy = rdU32(p+72);
 
-    sensorGPS_printf("  Extracting weird data...");
+    sensorGPS2_printf("  Extracting weird data...");
     metadata.pos.valid.fix =          (p[21] >> 0) & 0x1;
     metadata.pos.valid.differential = (p[21] >> 1) & 0x1;
     metadata.pos.valid.invalid =      (p[78] >> 0) & 0x1;
     metadata.fixType = p[20];
     metadata.satellites = rdU8(p+23);
 
-    sensorGPS_printf("  Saving Metadata...");
+    sensorGPS2_printf("  Saving Metadata...");
     metadata.timestamp = HAL_GetTick();
     metadata.valid = (!metadata.pos.valid.invalid && metadata.pos.valid.fix) ? VALIDITY_VALID : VALIDITY_INVALID_GPS;
     metadata.sequence = metadata_sequence++;
 
     #ifdef CM7_SENSOR_GPS_DEBUG
     char metadata_str[METADATA_GPS_STR_SIZE];
-    sensorGPS_printf("%s", MetadataGPS_toString(&metadata, metadata_str));
+    sensorGPS2_printf("%s", MetadataGPS_toString(&metadata, metadata_str));
     #endif
     xQueueOverwrite(metadata_queue, &metadata);
 }
@@ -424,35 +424,35 @@ static HAL_StatusTypeDef uartDMAHandler_start(void) {
 
 /////////////////////////////////////////////////////////////////////////////////////////
 
-// // Called on DMA half-transfer, transfer-complete, and UART idle line
-// void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size) {
-//     if (huart->Instance != UART7) { return; }
+// Called on DMA half-transfer, transfer-complete, and UART idle line
+void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size) {
+    if (huart->Instance != UART7) { return; }
 
-//     uart_dma_head = size % SENSOR_GPS_DMA_BUFFER_SIZE;
-//     if (sensorGPS2_task != NULL)
-//     {
-//         BaseType_t woken = pdFALSE;
-//         vTaskNotifyGiveFromISR(sensorGPS2_task, &woken);
-//         portYIELD_FROM_ISR(woken);
-//     }
-// }
+    uart_dma_head = size % SENSOR_GPS_DMA_BUFFER_SIZE;
+    if (sensorGPS2_task != NULL)
+    {
+        BaseType_t woken = pdFALSE;
+        vTaskNotifyGiveFromISR(sensorGPS2_task, &woken);
+        portYIELD_FROM_ISR(woken);
+    }
+}
 
-// // Overrun, framing, noise, or DMA errors stop the reception. The HAL has already aborted the DMA at
-// // this point, so only record the error and wake the task, which restarts the reception.
-// void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart) {
-//     if (huart->Instance != UART7) { return; }
+// Overrun, framing, noise, or DMA errors stop the reception. The HAL has already aborted the DMA at
+// this point, so only record the error and wake the task, which restarts the reception.
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart) {
+    if (huart->Instance != UART7) { return; }
 
-//     uart_dma_error = huart->ErrorCode != HAL_UART_ERROR_NONE ? huart->ErrorCode : HAL_UART_ERROR_DMA;
-//     if (sensorGPS2_task != NULL)
-//     {
-//         BaseType_t woken = pdFALSE;
-//         vTaskNotifyGiveFromISR(sensorGPS2_task, &woken);
-//         portYIELD_FROM_ISR(woken);
-//     }
-// }
+    uart_dma_error = huart->ErrorCode != HAL_UART_ERROR_NONE ? huart->ErrorCode : HAL_UART_ERROR_DMA;
+    if (sensorGPS2_task != NULL)
+    {
+        BaseType_t woken = pdFALSE;
+        vTaskNotifyGiveFromISR(sensorGPS2_task, &woken);
+        portYIELD_FROM_ISR(woken);
+    }
+}
 
-// void UART7_IRQHandler(void) { HAL_UART_IRQHandler(&uart_handler); }
-// void DMA1_Stream0_IRQHandler(void) { HAL_DMA_IRQHandler(&uart_dma_handler); }
+void UART7_IRQHandler(void) { HAL_UART_IRQHandler(&uart_handler); }
+void DMA1_Stream0_IRQHandler(void) { HAL_DMA_IRQHandler(&uart_dma_handler); }
 
 /////////////////////////////////////////////////////////////////////////////////////////
 
