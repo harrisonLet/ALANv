@@ -42,6 +42,6 @@ typedef enum {
 } HardwareInit_e;
 
 typedef enum {
-    RTOS_INIT_SUCCESS,
-    RTOS_INIT_FAIL
+    RTOS_INIT_SUCCESS = 0x0,
+    RTOS_INIT_FAIL    = 0x1
 } RtosInit_e;

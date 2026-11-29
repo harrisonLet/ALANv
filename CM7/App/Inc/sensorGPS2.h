@@ -19,12 +19,12 @@
 #define SENSOR_GPS_WINDOW 3u // num readings
 #define SENSOR_GPS_STALE 5000u // ms before data is considered stale
 
-extern TaskHandle_t sensorGPS_task;
+extern TaskHandle_t sensorGPS2_task;
 
-HardwareInit_e sensorGPS_hardwareInit(void);
-RtosInit_e sensorGPS_rtosInit(void);
-void sensorGPS_handler(void *argument);
+HardwareInit_e sensorGPS2_hardwareInit(void);
+RtosInit_e sensorGPS2_rtosInit(void);
+void sensorGPS2_handler(void *argument);
 
-bool sensorGPS_getMetadata(MetadataGPS_t *metadata);
+bool sensorGPS2_getMetadata(MetadataGPS2_t *metadata);
 
 #endif
