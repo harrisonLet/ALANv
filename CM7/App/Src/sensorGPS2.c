@@ -17,7 +17,20 @@
 
 #define SENSOR_GPS_DMA_BUFFER_SIZE 256u
 #define SENSOR_GPS_IRQ_PRIORITY 6u // must be >= configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY
-#define SENSOR_GPS_BAUD 9600u
+#define SENSOR_GPS_BAUD_BOOT 9600u
+#define SENSOR_GPS_BAUD 115200u
+
+#define UBX_MAX_PAYLOAD 64u
+
+static const uint8_t ubx_cfg_payload[] = {
+    0x00,             // version
+    0x01,             // layers: RAM only
+    0x00, 0x00,       // reserved
+    0x07,0x00,0x91,0x20, 0x01,                 // CFG-MSGOUT-UBX_NAV_PVT_UART1 (0x20910007) = 1
+    0x02,0x00,0x74,0x10, 0x00,                 // CFG-UART1OUTPROT-NMEA (0x10740002) = 0
+    0x01,0x00,0x21,0x30, 0x64,0x00,            // CFG-RATE-MEAS (0x30210001) = 100 ms (10 Hz)
+    0x01,0x00,0x52,0x40, 0x00,0xC2,0x01,0x00   // CFG-UART1-BAUDRATE (0x40520001) = 115200
+};
 
 /////////////////////////////////////////////////////////////////////////////////////////
 
@@ -36,23 +49,64 @@ static volatile uint16_t uart_dma_head; // next write position, updated in ISR
 static uint16_t uart_dma_tail;          // next read position, owned by the consumer task
 static volatile uint32_t uart_dma_error; // HAL error code set by the ISR, non-zero means reception must be restarted
 
+static HardwareInit_e hardwareInit_clocks(void);
+static HardwareInit_e hardwareInit_gpio(void);
+static HardwareInit_e hardwareInit_initUart(uint32_t baud);
+static HardwareInit_e hardwareInit_dma(void);
+static HardwareInit_e hardwareInit_nvic(void);
+static HardwareInit_e hardwareInit_gps(void);
+static HardwareInit_e hardwareInit_deinitUart(void);
 
 static HAL_StatusTypeDef uartDMAHandler_start(void);
 
+static HAL_StatusTypeDef ubxSend(uint8_t cls, uint8_t id, const uint8_t *payload, uint16_t len)
+{
+    if (len > UBX_MAX_PAYLOAD) { return HAL_ERROR; }
+    
+    uint8_t frame[6 + UBX_MAX_PAYLOAD + 2];
+    frame[0] = 0xB5; frame[1] = 0x62;
+    frame[2] = cls;  frame[3] = id;
+    frame[4] = len & 0xFF; frame[5] = len >> 8;
+    memcpy(&frame[6], payload, len);
+
+    uint8_t a = 0, b = 0;
+    for (uint16_t i = 2; i < 6 + len; i++) { a += frame[i]; b += a; }
+    frame[6 + len] = a; frame[6 + len + 1] = b;
+
+    return HAL_UART_Transmit(&uart_handler, frame, 8 + len, 100); // blocks until sent
+}
 
 /////////////////////////////////////////////////////////////////////////////////////////
 
 HardwareInit_e sensorGPS_hardwareInit(void) {
     sensorGPS_printf("sensorGPS_hardwareInit start");
+    HardwareInit_e ret = HARDWARE_INIT_SUCCESS;
 
-    // Initialize hardware clocks
-    sensorGPS_printf("    - init hardware clocks");
+    ret += hardwareInit_clocks();
+    ret += hardwareInit_gpio();
+    ret += hardwareInit_initUart(SENSOR_GPS_BAUD_BOOT);
+    
+    for (uint8_t i = 0; i < 5; i++) { HAL_Delay(1000); sensorGPS_printf("  ."); }
+    hardwareInit_gps(); // It is possible that the gps module is already at 115200 baud so this is just a best effort, the second gps init is the one that really matters
+    ret += hardwareInit_deinitUart();
+    ret += hardwareInit_initUart(SENSOR_GPS_BAUD);
+    ret += hardwareInit_gps();
+    
+    ret += hardwareInit_dma();
+    ret += hardwareInit_nvic();
+
+    sensorGPS_printf("sensorGPS_hardwareInit complete");
+    return ret;
+}
+static HardwareInit_e hardwareInit_clocks(void) {
+    sensorGPS_printf("  - init hardware clocks");
     __HAL_RCC_GPIOF_CLK_ENABLE();
     __HAL_RCC_UART7_CLK_ENABLE();
     __HAL_RCC_DMA1_CLK_ENABLE();
-
-    // Initialize GPIOs, using PF6 as RX and PF7 as TX
-    sensorGPS_printf("    - init hardware GPIO pins");
+    return HARDWARE_INIT_SUCCESS;
+}
+static HardwareInit_e hardwareInit_gpio(void) {
+    sensorGPS_printf("  - init hardware GPIO pins");
     GPIO_InitTypeDef GPIO_InitStruct = {0};
     GPIO_InitStruct.Pin       = GPIO_PIN_6 | GPIO_PIN_7;
     GPIO_InitStruct.Mode      = GPIO_MODE_AF_PP;
@@ -60,9 +114,10 @@ HardwareInit_e sensorGPS_hardwareInit(void) {
     GPIO_InitStruct.Speed     = GPIO_SPEED_FREQ_LOW;
     GPIO_InitStruct.Alternate = GPIO_AF7_UART7;
     HAL_GPIO_Init(GPIOF, &GPIO_InitStruct);
-
-    // Initialize UART7 peripheral
-    sensorGPS_printf("    - init uart communication peripheral");
+    return HARDWARE_INIT_SUCCESS;
+}
+static HardwareInit_e hardwareInit_initUart(uint32_t baud) {
+    sensorGPS_printf("  - init uart communication peripheral");
     // --
     // The below code forces the peripheral clock to use the D2PCLK1 source for UART2,
     // UART3, UART4, UART5, UART7, and UART8 peripherals. It shouldn't be necessary,
@@ -75,17 +130,39 @@ HardwareInit_e sensorGPS_hardwareInit(void) {
     // if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK) { Error_Handler(); }
     // --
     uart_handler.Instance          = UART7;
-    uart_handler.Init.BaudRate     = SENSOR_GPS_BAUD;
+    uart_handler.Init.BaudRate     = baud;
     uart_handler.Init.WordLength   = UART_WORDLENGTH_8B;
     uart_handler.Init.StopBits     = UART_STOPBITS_1;
     uart_handler.Init.Parity       = UART_PARITY_NONE;
     uart_handler.Init.Mode         = UART_MODE_TX_RX;
     uart_handler.Init.HwFlowCtl    = UART_HWCONTROL_NONE;
     uart_handler.Init.OverSampling = UART_OVERSAMPLING_16;
-    if (HAL_UART_Init(&uart_handler) != HAL_OK) { Error_Handler(); }
+    if (HAL_UART_Init(&uart_handler) != HAL_OK) {
+        sensorGPS_printf("    ERROR: UART init failed");
+        return HARDWARE_INIT_FAIL;
+    }
+    sensorGPS_printf("    UART7 initialized: SYSCLK:%lu, APB1:%lu, expected baud rate: %lu", 
+        HAL_RCC_GetSysClockFreq(), HAL_RCC_GetPCLK1Freq(), baud);
+    return HARDWARE_INIT_SUCCESS;
+}
 
-    // Initialize DMA1 stream 0 as a circular UART7 RX channel
-    sensorGPS_printf("    - init dma receive channel");
+static HardwareInit_e hardwareInit_gps(void) {
+    sensorGPS_printf("  - GPS Module init");
+    if (ubxSend(0x06, 0x8A, ubx_cfg_payload, sizeof(ubx_cfg_payload)) != HAL_OK) {
+        sensorGPS_printf("    ERROR: UBX send failed");
+        return HARDWARE_INIT_FAIL;
+    }
+    HAL_Delay(100);
+    return HARDWARE_INIT_SUCCESS;
+}
+static HardwareInit_e hardwareInit_deinitUart(void) {
+    sensorGPS_printf("  - deinit UART");
+    HAL_UART_DeInit(&uart_handler);
+    return HARDWARE_INIT_SUCCESS;
+}
+
+static HardwareInit_e hardwareInit_dma(void) {
+    sensorGPS_printf("  - init dma receive channel");
     uart_dma_handler.Instance                 = DMA1_Stream0;
     uart_dma_handler.Init.Request             = DMA_REQUEST_UART7_RX;
     uart_dma_handler.Init.Direction           = DMA_PERIPH_TO_MEMORY;
@@ -96,17 +173,19 @@ HardwareInit_e sensorGPS_hardwareInit(void) {
     uart_dma_handler.Init.Mode                = DMA_CIRCULAR;
     uart_dma_handler.Init.Priority            = DMA_PRIORITY_LOW;
     uart_dma_handler.Init.FIFOMode            = DMA_FIFOMODE_DISABLE;
-    if (HAL_DMA_Init(&uart_dma_handler) != HAL_OK) { Error_Handler(); }
+    if (HAL_DMA_Init(&uart_dma_handler) != HAL_OK) {
+        sensorGPS_printf("    ERROR: DMA init failed");
+        return HARDWARE_INIT_FAIL;
+    }
     __HAL_LINKDMA(&uart_handler, hdmarx, uart_dma_handler);
-
+    return HARDWARE_INIT_SUCCESS;
+}
+static HardwareInit_e hardwareInit_nvic(void) {
+    sensorGPS_printf("  - init NVIC");
     HAL_NVIC_SetPriority(DMA1_Stream0_IRQn, SENSOR_GPS_IRQ_PRIORITY, 0);
     HAL_NVIC_EnableIRQ(DMA1_Stream0_IRQn);
     HAL_NVIC_SetPriority(UART7_IRQn, SENSOR_GPS_IRQ_PRIORITY, 0);
     HAL_NVIC_EnableIRQ(UART7_IRQn);
-    sensorGPS_printf("    - UART7 initialized: SYSCLK:%lu, APB1:%lu, expected baud rate: %lu", 
-        HAL_RCC_GetSysClockFreq(), HAL_RCC_GetPCLK1Freq(), SENSOR_GPS_BAUD);
-
-    sensorGPS_printf("sensorGPS_hardwareInit complete");
     return HARDWARE_INIT_SUCCESS;
 }
 
@@ -139,7 +218,6 @@ RtosInit_e sensorGPS_rtosInit(void)
 
 void sensorGPS_handler(void *argument) {
     sensorGPS_printf("sensorGPS_handler running");
-    vTaskDelay(pdMS_TO_TICKS(5000)); // 5 seconds delay for the GPS module to stabilize
     
     // The loop below restarts the reception if this fails, so a failure here must not hang the task
     HAL_StatusTypeDef start_status = uartDMAHandler_start(); // start UART DMA reception after GPS module stabilizes

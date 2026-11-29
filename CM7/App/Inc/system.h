@@ -37,8 +37,8 @@ _Static_assert(SYSTEM_TICK_RATE_HZ == configTICK_RATE_HZ, "SYSTEM_TICK_RATE_HZ m
 #define RTOS_MIN_STACK 128
 
 typedef enum {
-    HARDWARE_INIT_SUCCESS,
-    HARDWARE_INIT_FAIL
+    HARDWARE_INIT_SUCCESS = 0x0,
+    HARDWARE_INIT_FAIL    = 0x1
 } HardwareInit_e;
 
 typedef enum {
