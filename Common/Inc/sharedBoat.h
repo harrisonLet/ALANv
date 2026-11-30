@@ -150,6 +150,28 @@ typedef struct {
      * - Precision: 4e-6 to 8e-6 degree but in practice it can really only give 1 meter accuracy
      */
     double longitude;
+
+    /**
+     * Linear velocity downwards. Obtained from the GPS.
+     *
+     * - Operational Range: +/- 32 m/s
+     * - Precision: 1 mm/s
+     */
+    int16_t linV_down;
+    /**
+     * Linear velocity northwards. Obtained from the GPS.
+     *
+     * - Operational Range: +/- 32 m/s
+     * - Precision: 1 mm/s
+     */
+    int16_t linV_north;
+    /**
+     * Linear velocity eastwards. Obtained from the GPS.
+     *
+     * - Operational Range: +/- 32 m/s
+     * - Precision: 1 mm/s
+     */
+    int16_t linV_east;
 } TelemetryBoatGlobalOrientation_t;
 
 #define TELEMETRY_BOAT_GLOBAL_ORIENTATION_STR_SIZE 128u

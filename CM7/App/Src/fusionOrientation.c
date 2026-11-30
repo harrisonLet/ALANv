@@ -38,6 +38,9 @@ typedef enum {
 #define KF_MAX_DT_S           5.0   // gap between fixes beyond which the filter restarts
 #define KF_REANCHOR_DIST_M    1000.0 // move the local origin to the boat once it is this far from it
 
+// Meters per second to millimeters per second, clamped to int16_t
+#define MPS_TO_MMPS(mps) ((int16_t)fmax(INT16_MIN, fmin(INT16_MAX, lround((mps) * 1000.0))))
+
 /////////////////////////////////////////////////////////////////////////////////////////
 
 TaskHandle_t fusionOrientation_task;
@@ -70,6 +73,7 @@ static void gpsFilter_start(const MetadataGPS2_t *gps);
 static void gpsFilter_step(const MetadataGPS2_t *gps);
 static void gpsFilter_reanchor(void);
 static void gpsFilter_position(double *latitude, double *longitude);
+static void gpsFilter_velocity(int16_t *north_mmps, int16_t *east_mmps);
 static void gpsFilter_relativeVelocity(uint16_t heading_deg, int16_t *surge_mmps, int16_t *sway_mmps);
 
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -144,6 +148,7 @@ void fusionOrientation_handler(void *argument)
             if (kf_init)
             {
                 gpsFilter_position(&globalOrientation.latitude, &globalOrientation.longitude);
+                gpsFilter_velocity(&globalOrientation.linV_north, &globalOrientation.linV_east);
                 gpsFilter_relativeVelocity(globalOrientation.angP_heading, &relativeOrientation.linV_surge, &relativeOrientation.linV_sway);
             }
             telemetry_setBoatRelativeOrientation(&relativeOrientation);
@@ -234,15 +239,18 @@ static void gpsFilter_position(double *latitude, double *longitude) {
     *longitude = (kf_lon0 + kf_e.p / kf_m_per_e7_lon) * 1e-7;
 }
 
+// Filtered ground velocity in the earth frame. linV_down is not filtered, so it is left at 0.
+static void gpsFilter_velocity(int16_t *north_mmps, int16_t *east_mmps) {
+    *north_mmps = MPS_TO_MMPS(kf_n.v);
+    *east_mmps  = MPS_TO_MMPS(kf_e.v);
+}
+
 // Rotates the filtered ground velocity (north/east) into the boat frame: surge forward, sway to starboard.
 // This is velocity over the ground, so current and leeway show up in it.
 static void gpsFilter_relativeVelocity(uint16_t heading_deg, int16_t *surge_mmps, int16_t *sway_mmps) {
     double h = heading_deg * DEG2RAD;
-    double surge = (kf_n.v * cos(h) + kf_e.v * sin(h)) * 1000.0;
-    double sway  = (-kf_n.v * sin(h) + kf_e.v * cos(h)) * 1000.0;
-
-    *surge_mmps = (int16_t)fmax(INT16_MIN, fmin(INT16_MAX, lround(surge)));
-    *sway_mmps  = (int16_t)fmax(INT16_MIN, fmin(INT16_MAX, lround(sway)));
+    *surge_mmps = MPS_TO_MMPS( kf_n.v * cos(h) + kf_e.v * sin(h));
+    *sway_mmps  = MPS_TO_MMPS(-kf_n.v * sin(h) + kf_e.v * cos(h));
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////
