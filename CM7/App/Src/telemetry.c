@@ -9,7 +9,7 @@
 
 #include "sensorBattery.h"
 #include "sensorEncoder.h"
-#include "sensorGPS.h"
+#include "sensorGPS2.h"
 #include "sensorIMU.h"
 #include "sensorWind.h"
 #include "telemetry.h"
@@ -174,17 +174,24 @@ static bool telemetry_pack(
         if (metadata_wind.valid != 0 && metadata_wind.valid < 0x10) { telemetry->wind_valid |= LORA_TELEMETRY_METADATA_VALID; }
     }
 
-    MetadataGPS_t metadata_gps;
-    if (sensorGPS_getMetadata(&metadata_gps))
+    MetadataGPS2_t metadata_gps;
+    if (sensorGPS2_getMetadata(&metadata_gps))
     {
-        telemetry->altitude = (int16_t)lroundf(metadata_gps.altitude * LORA_GPS_ALT_SCALE);
-        telemetry->sats_fix = LORA_GPS_SATS_FIX(metadata_gps.satellites, metadata_gps.fix_valid);
-        telemetry->utc_hours = metadata_gps.hours;
-        telemetry->utc_minutes = metadata_gps.minutes;
-        telemetry->utc_seconds = metadata_gps.seconds;
+        // GGA-style quality: 0 = no fix, 1 = GPS, 2 = differential
+        uint8_t fix_quality = 0;
+        if (metadata_gps.fixType >= 2 && metadata_gps.pos.valid.fix && !metadata_gps.pos.valid.invalid)
+        {
+            fix_quality = metadata_gps.pos.valid.differential ? 2 : 1;
+        }
+
+        telemetry->altitude    = (int16_t)(metadata_gps.pos.alt / 100); // mm -> dm
+        telemetry->sats_fix    = LORA_GPS_SATS_FIX(metadata_gps.satellites, fix_quality);
+        telemetry->utc_hours   = metadata_gps.time.hour;
+        telemetry->utc_minutes = metadata_gps.time.min;
+        telemetry->utc_seconds = metadata_gps.time.sec;
         if (metadata_gps.valid != 0 && metadata_gps.valid < 0x10) { telemetry->gps_valid |= LORA_TELEMETRY_METADATA_VALID; }
     }
-
+    
     MetadataIMU_t metadata_imu;
     if (sensorIMU_getMetadata(&metadata_imu))
     {

@@ -396,7 +396,7 @@ static void ubxDispatch_navPVT(const uint8_t *p, uint16_t len) {
 
     sensorGPS2_printf("  Saving Metadata...");
     metadata.timestamp = HAL_GetTick();
-    metadata.valid = (!metadata.pos.valid.invalid && metadata.pos.valid.fix) ? VALIDITY_VALID : VALIDITY_INVALID_GPS;
+    metadata.valid = (!metadata.pos.valid.invalid && metadata.pos.valid.fix && metadata.fixType == GNSSFIX_3D) ? VALIDITY_VALID : VALIDITY_INVALID_GPS;
     metadata.sequence = metadata_sequence++;
 
     #ifdef CM7_SENSOR_GPS_DEBUG
