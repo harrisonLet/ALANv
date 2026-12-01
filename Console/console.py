@@ -129,8 +129,14 @@ def send(cmd):
 
 
 def random_command(bad):
-    options = [f"heading {random.randint(0, 359)}", f"rudder {random.randint(-90, 90)}",
-               f"tail {random.randint(-90, 90)}", f"sail {random.randint(-180, 180)}", "status", "center"]
+    options = [
+        # f"heading {random.randint(0, 359)}", 
+        f"rudder {random.randint(-90, 90)}",
+        # f"tail {random.randint(-90, 90)}", 
+        # f"sail {random.randint(-180, 180)}", 
+        # "status", 
+        # "center"
+    ]
     if bad:
         options += ["heading 99999", "heading -5", "heading", "xyzzy " + "A" * 80]
     return random.choice(options)
