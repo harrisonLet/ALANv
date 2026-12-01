@@ -237,7 +237,7 @@ S = State()
 # ─── Log file ────────────────────────────────────────────────────────────────
 # Every byte in and out, plus OPEN / LOST / REOPEN lines. Same format as gs_term's log
 
-LOG_DIR = os.path.join(HERE, 'log')
+LOG_DIR = os.path.join(HERE, f'log_{time.strftime("%Y%m%d")}')
 LOG_LOCK = threading.Lock()     # the serial, sender and web threads all write to it
 log_file = None
 
