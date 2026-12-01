@@ -131,6 +131,12 @@
         border: 1px solid #333
     }
 
+    canvas.dial {
+        width: 100%;
+        max-width: 240px;
+        height: 240px
+    }
+
     textarea {
         width: 100%;
         height: 140px;
@@ -229,23 +235,48 @@
     function drawAll(id) {
         for (const k in series) if (series[k].ext === id) draw(series[k]);
     }
+    function drawDial(s, p) {
+        if (!s.canvas) { s.canvas = document.createElement('canvas'); s.canvas.className = 'dial'; p.querySelector('.charts').prepend(s.canvas); }
+        const c = s.canvas, w = c.width = c.clientWidth * 2, h = c.height = c.clientHeight * 2, x = c.getContext('2d');
+        const v = Object.values(s.traces)[0].v, deg = v[v.length - 1], r = Math.min(w, h) / 2 - 30, cx = w / 2, cy = h / 2 + 8;
+        const rad = d => d * Math.PI / 180, heading = s.name === 'heading';
+        x.font = '20px monospace'; x.fillStyle = '#aaa'; x.fillText(s.name + ' ' + deg + '°', 10, 22);
+        x.strokeStyle = '#555'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
+        for (let a = 0; a < 360; a += 30) { // fixed ticks; the top one is the 0 / level reference
+            const ux = Math.sin(rad(a)), uy = -Math.cos(rad(a));
+            x.strokeStyle = a ? '#444' : '#c44'; x.beginPath();
+            x.moveTo(cx + ux * (r - 12), cy + uy * (r - 12)); x.lineTo(cx + ux * r, cy + uy * r); x.stroke();
+        }
+        x.save(); x.translate(cx, cy); x.rotate(rad(deg)); x.lineWidth = 4;
+        if (heading) { // needle points to the heading
+            x.strokeStyle = x.fillStyle = '#4af'; x.beginPath(); x.moveTo(0, r - 6); x.lineTo(0, -r + 20); x.stroke();
+            x.beginPath(); x.moveTo(0, -r + 6); x.lineTo(-10, -r + 30); x.lineTo(10, -r + 30); x.fill();
+        } else { // horizon bar rotates; level when horizontal
+            x.strokeStyle = '#7fdc7f'; x.beginPath(); x.moveTo(-r + 6, 0); x.lineTo(r - 6, 0); x.stroke();
+            x.fillStyle = '#7fdc7f'; x.beginPath(); x.arc(0, -14, 6, 0, 7); x.fill();
+        }
+        x.restore();
+    }
     function draw(s) {
         const ext = exts.find(e => e.id === s.ext), p = pane(s.ext), labels = Object.keys(s.traces);
-        if (!s.card) {
+        if (!s.card && ext && ext.cards === false) { /* cards hidden for this extractor */ }
+        else if (!s.card) {
             s.card = document.createElement('div'); s.card.className = 'card'; s.card.innerHTML = '<span></span><b></b>';
             p.querySelector('.cards').appendChild(s.card);
         }
-        s.card.firstChild.textContent = s.name;
-        s.card.lastChild.textContent = labels.map(l => {
+        if (s.card) s.card.firstChild.textContent = s.name;
+        if (s.card) s.card.lastChild.textContent = labels.map(l => {
             const v = s.traces[l].v; return (l ? l + ' ' : '') + v[v.length - 1];
         }).join(' / ') + (s.total != null ? ' / ' + s.total : '');
         if (!ext || ext.display !== 'graphs' || p.hidden) return;
+        if (ext.dials && ext.dials.includes(s.name)) return drawDial(s, p);
         if (!s.canvas) { s.canvas = document.createElement('canvas'); p.querySelector('.charts').appendChild(s.canvas); }
         const c = s.canvas, w = c.width = c.clientWidth * 2, h = c.height = c.clientHeight * 2, x = c.getContext('2d');
         if (ext.window) for (const l of labels) { const tr = s.traces[l]; while (tr.t.length > 1 && tr.t[0] < nowT - ext.window) { tr.t.shift(); tr.v.shift(); } }
         const all = labels.flatMap(l => s.traces[l].v);
         let lo = Math.min(...all), hi = Math.max(...all); if (s.total != null) hi = Math.max(hi, s.total);
         if (ext.ymin != null) lo = ext.ymin; if (ext.ymax != null) hi = ext.ymax;
+        const yr = ext.yranges && ext.yranges[s.name]; if (yr) { lo = yr[0]; hi = yr[1]; }
         if (lo == hi) { lo -= 1; hi += 1 }
         const first = labels[0], tEnd = s.traces[first].t;
         const t1 = ext.window ? Math.max(nowT, ext.window) : tEnd[tEnd.length - 1], t0 = ext.window ? t1 - ext.window : tEnd[0];

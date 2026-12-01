@@ -20,6 +20,8 @@ drawn as separate lines on that same graph (e.g. "now" and "peak").
 
 DISPLAY chooses how the extractor's tab renders its series: "graphs" (default: a current-value
 card plus a graph over time per series) or "value" (current-value cards only).
+CARDS = False hides the current-value cards; YRANGES = {series: (min, max)} fixes the axis per series.
+DIALS (optional list of series names) draws those series as spinning dials (0 degrees = level/north) instead of graphs.
 Graph options (all optional): WINDOW (seconds; graph rolls and shows only the last N seconds
 instead of the whole run), YMIN / YMAX (fixed vertical axis limits).
 Each enabled extractor gets its own tab in the page.
@@ -69,7 +71,7 @@ def load_extractors():
         if path.name.startswith("_"):
             continue
         eid = path.stem
-        entry = {"id": eid, "name": eid, "short": eid, "description": "", "display": "graphs", "window": None, "ymin": None, "ymax": None, "module": None, "error": "", "enabled": eid in enabled}
+        entry = {"id": eid, "name": eid, "short": eid, "description": "", "display": "graphs", "window": None, "dials": [], "cards": True, "yranges": {}, "ymin": None, "ymax": None, "module": None, "error": "", "enabled": eid in enabled}
         try:
             spec = importlib.util.spec_from_file_location(f"extractor_{eid}", path)
             mod = importlib.util.module_from_spec(spec)
@@ -77,7 +79,7 @@ def load_extractors():
             if not callable(getattr(mod, "extract", None)):
                 raise AttributeError("missing extract(line) function")
             entry.update(module=mod, name=getattr(mod, "NAME", eid), short=getattr(mod, "SHORT", getattr(mod, "NAME", eid)), description=getattr(mod, "DESCRIPTION", ""),
-                         display=getattr(mod, "DISPLAY", "graphs"), window=getattr(mod, "WINDOW", None),
+                         display=getattr(mod, "DISPLAY", "graphs"), window=getattr(mod, "WINDOW", None), dials=list(getattr(mod, "DIALS", [])), cards=getattr(mod, "CARDS", True), yranges=dict(getattr(mod, "YRANGES", {})),
                          ymin=getattr(mod, "YMIN", None), ymax=getattr(mod, "YMAX", None))
         except Exception as e:
             entry["error"] = f"{type(e).__name__}: {e}"
@@ -96,7 +98,7 @@ def set_enabled(ids):
 
 def extractor_list():
     with lock:
-        return [{k: e[k] for k in ("id", "name", "short", "description", "display", "window", "ymin", "ymax", "error", "enabled")} for e in extractors.values()]
+        return [{k: e[k] for k in ("id", "name", "short", "description", "display", "window", "dials", "cards", "yranges", "ymin", "ymax", "error", "enabled")} for e in extractors.values()]
 
 
 def handle_line(line):
