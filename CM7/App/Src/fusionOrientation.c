@@ -26,7 +26,7 @@ typedef enum {
 
 // Change the below value to set the magnetic declination
 #define MAGNORTH_DECLINATION MAGNORTH_DECLINATION_SLC
-#define COMPASS_OFFSET 187
+#define COMPASS_OFFSET 0
 
 // GPS position/velocity Kalman filter tuning
 #define KF_ACCEL_SIGMA_MPS2   0.3   // assumed unmodeled boat acceleration. Lower = smoother and slower to react
