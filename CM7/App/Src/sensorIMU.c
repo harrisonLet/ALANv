@@ -383,16 +383,19 @@ void sensorIMU_handler(void *argument)
             metadata.valid = VALIDITY_VALID;
         }
         #ifdef CM7_SENSOR_IMU_DEBUG
-        char metadata_str[METADATA_IMU_STR_SIZE];
-        sensorIMU_printf("%s", MetadataIMU_toString(&metadata, metadata_str));
-        #ifdef CM7_SENSOR_IMU_FULL_DATA
-        sensorIMU_printf("\r\n    acc: %+04d, %+04d, %+04d\r\n    mag: %+04d, %+04d, %+04d\r\n    gyr: %+04d, %+04d, %+04d\r\n    eulr: %+04d, %+04d, %+04d\r\n    grav: %+04d, %+04d, %+04d",
-                         acc[0], acc[1], acc[2],
-                         mag[0], mag[1], mag[2],
-                         gyr[0]/16, gyr[1]/16, gyr[2]/16,
-                         eulr[0]/16, eulr[1]/16, eulr[2]/16,
-                         grav[0], grav[1], grav[2]);
-        #endif
+        if (metadata.valid != VALIDITY_VALID) { sensorIMU_printf("%02x: IMU invalid (%02x)", metadata.sequence, metadata.valid); }
+        else if (metadata.sequence % SENSOR_IMU_FREQUENCY == 0) {
+            char metadata_str[METADATA_IMU_STR_SIZE];
+            sensorIMU_printf("%s", MetadataIMU_toString(&metadata, metadata_str));
+            #ifdef CM7_SENSOR_IMU_FULL_DATA
+            sensorIMU_printf("IMU_EXTENDED    acc: %+04d, %+04d, %+04d    mag: %+04d, %+04d, %+04d    gyr: %+04d, %+04d, %+04d    eulr: %+04d, %+04d, %+04d    grav: %+04d, %+04d, %+04d",
+                            acc[0], acc[1], acc[2],
+                            mag[0], mag[1], mag[2],
+                            gyr[0]/16, gyr[1]/16, gyr[2]/16,
+                            eulr[0]/16, eulr[1]/16, eulr[2]/16,
+                            grav[0], grav[1], grav[2]);
+            #endif
+        }
         #endif
         xQueueOverwrite(metadata_queue, &metadata);
         if (fusionOrientation_task != NULL)
