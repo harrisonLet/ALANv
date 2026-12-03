@@ -194,6 +194,7 @@ class State:
         self.radio_reset_t = None
         self.reinit_flag = False
         self.bridge = None              # the bridge's view of the boat's last telemetry packet: rssi, snr, noise, t
+        self.gs_pos = None              # ground station position, marked from the boat's GPS: lat, lon, n, t
         self.history = collections.deque(maxlen=HISTORY_LEN)
         self.clients = []
         self.want_port = None           # the port to keep open; keeper() reopens it if it drops
@@ -214,7 +215,7 @@ class State:
                 'pkts': self.pkts, 'lost': self.lost, 'junk': self.junk, 'seq': self.seq,
                 'rx_time': self.rx_time, 'cmds_sent': self.cmds_sent, 'hbs_sent': self.hbs_sent,
                 'heartbeat': self.heartbeat, 'radio_resets': self.radio_resets, 'radio_reset_t': self.radio_reset_t,
-                'bridge': self.bridge}
+                'bridge': self.bridge, 'gs_pos': self.gs_pos}
 
     def cmd_view(self):
         route = {k: ({kk: vv for kk, vv in v.items() if not kk.startswith('_')} if v else v)
@@ -523,6 +524,22 @@ def finish(c, status, result=None):
         up['status'] = f"failed: {c.label} {result or status}"
 
 
+def mark_gs():
+    """The boat sits next to the ground station: log the mean of its last 10 s of fixes as the ground station
+    position (a GSPOS line, which plot_field_log.py measures distances from). Same GPS as the track, so its offset cancels."""
+    now = time.time()
+    with S.lock:
+        fixes = [(h['latitude'], h['longitude']) for h in S.history if h['gps_ok'] and now - h['t'] <= 10]
+        if not fixes:
+            return 'no boat GPS fix in the last 10 s'
+        lat, lon = (sum(f[i] for f in fixes) / len(fixes) for i in (0, 1))
+        S.gs_pos = {'lat': lat, 'lon': lon, 'n': len(fixes), 't': now}
+        link = S.link()
+    log_line(f'GSPOS   {lat:.7f} {lon:.7f} n={len(fixes)}')
+    S.broadcast('link', link)
+    return None
+
+
 def boat_position():
     t = S.telem
     return {'lat': t['latitude'], 'lon': t['longitude']} if t and gps_ok(t) else None
@@ -788,6 +805,8 @@ class Handler(BaseHTTPRequestHandler):
                 res, err = cmd_route(req.get('waypoints', []), req.get('arrive_m', 8), req.get('warning_m', 10),
                                      req.get('auto', False))
                 extra = res or {}
+            elif self.path == '/gs_here':
+                err = mark_gs()
             elif self.path == '/cancel':
                 cancel_queue()
             elif self.path == '/heartbeat':

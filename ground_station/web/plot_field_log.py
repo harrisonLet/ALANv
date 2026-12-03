@@ -17,8 +17,8 @@ Usage:  python3 plot_field_log.py [--out DIR] [--ref LAT,LON] [--baseline LABEL=
             --baseline bench=log/gs_log_20261124_142747.txt
 A --baseline log (a bench run) only joins the noise-floor comparison: no per-log graphs, no distances.
 Output: DIR (default: plots_<date of the first log>/ next to it), NN_name.png (LTP graphs: NN_name_<label>.png)
-Distances are from --ref, or else from the boat's first GPS fix in each log, which is the ground station only
-if it stayed where the boat started.
+Distances are from --ref, else from the log's last GSPOS line (gs_web's "Ground station is here" button), else from
+the boat's first GPS fix in each log, which is the ground station only if it stayed where the boat started.
 """
 import argparse
 import math
@@ -162,6 +162,9 @@ class Log:
         self.age = self.f('rx_age_s')
         fix = np.array([bool(r['gps_valid'] == 3 and (r['latitude'] or r['longitude'])) for r in rx])
         lat, lon = np.where(fix, self.f('latitude'), np.nan), np.where(fix, self.f('longitude'), np.nan)
+        # The last 'Ground station is here' mark in the log (gs_web GSPOS line) beats the first fix
+        gspos = [tuple(float(v) for v in e[2].split()[:2]) for e in self.events if e[1] == 'GSPOS']
+        ref = ref or (gspos[-1] if gspos else None)
         self.ref = ref or ((lat[fix][0], lon[fix][0]) if fix.any() else None)
         self.ref_given = ref is not None
         if self.ref:
@@ -1158,7 +1161,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('logs', nargs='+', metavar='LABEL=LOG', help='a log, optionally named: water=log/gs_log_....txt')
     ap.add_argument('--out', help='output folder (default: plots_<date of the first log>/ next to it)')
-    ap.add_argument('--ref', help='ground station position LAT,LON (default: the boat\'s first GPS fix in each log)')
+    ap.add_argument('--ref', help='ground station position LAT,LON (default: the log\'s GSPOS mark, else the boat\'s first GPS fix)')
     ap.add_argument('--baseline', action='append', default=[], metavar='LABEL=LOG',
                     help='a log used only in the noise-floor comparison, e.g. a bench run (no per-log graphs, no distances)')
     args = ap.parse_args()

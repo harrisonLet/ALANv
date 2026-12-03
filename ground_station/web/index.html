@@ -381,6 +381,10 @@ button.primary { background: #2d1f4d; border-color: var(--desired); }
         <span>noise</span><span id="lr-b-noise">–</span><span id="lr-g-noise">–</span>
         <span>heard</span><span id="lr-b-age">–</span><span id="lr-g-age">–</span>
       </div>
+      <div class="kv" style="margin-top:6px">
+        <span title="Boat's distance from the marked ground station position">to GS</span><span id="lr-dist">not marked</span>
+      </div>
+      <button onclick="markGs()" title="With the boat next to the ground station: log the mean of the boat's last 10 s of GPS fixes as the ground station position">Ground station is here</button>
     </section>
   </div>
 
@@ -830,6 +834,15 @@ function renderRadio() {
   $('lr-g-snr').textContent = b ? `${b.snr.toFixed(1)} dB` : '–';
   $('lr-g-noise').textContent = b ? dbm(b.noise) : '–';
   $('lr-g-age').textContent = b ? `${Math.max(0, Math.round(Date.now() / 1000 - b.t))} s ago` : '–';
+  const g = link && link.gs_pos, fix = t && t.gps_valid >= 1 && t.gps_valid < 16 && (t.latitude || t.longitude);
+  $('lr-dist').textContent = !g ? 'not marked' : fix
+    ? `${Math.round(Math.hypot((t.latitude - g.lat) * 111320, (t.longitude - g.lon) * 111320 * Math.cos(g.lat * Math.PI / 180)))} m`
+    : 'no boat fix';
+}
+
+async function markGs() {
+  const res = await fetch('/gs_here', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  if (!res.ok) alert('Ground station not marked: ' + (await res.json()).error);
 }
 
 // ── event stream ───────────────────────────────────────────────────────────

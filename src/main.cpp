@@ -60,10 +60,10 @@ void setup() {
     while (1);
   }
 
-  // Must match the boat's radio (CM4 LoRa_init): SF8, 250 kHz, CR 4/5, CRC on
+  // Must match the boat's radio (CM4 LoRa_init): SF8, 250 kHz, CR 4/7, CRC on
   LoRa.setSpreadingFactor(8);      // SF8 (SF7 = fastest, lowest range)
   LoRa.setSignalBandwidth(250E3);  // 250 kHz bandwidth
-  LoRa.setCodingRate4(5);          // 4/5 coding rate
+  LoRa.setCodingRate4(7);          // 4/7 coding rate: corrects one bad bit per 4, more margin at the edge of range
   LoRa.enableCrc();                // boat checks the payload CRC, so a corrupted command is dropped, not run
   LoRa.setTxPower(17);             // dBm, 2–20 valid
 
