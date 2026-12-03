@@ -42,6 +42,7 @@ _Static_assert(sizeof(LoRaTelemetry_t) == 76, "LoRaTelemetry_t must be 76 bytes"
 #define ADDR_BOAT      0xBB
 #define HDR_LEN        5   /* dest, src, seq, len, flags */
 #define PKT_LEN        (HDR_LEN + sizeof(LoRaTelemetry_t))
+#define BRIDGE_STATS_LEN 7 /* A5 5A + the bridge's RSSI/SNR/noise after each packet (src/main.cpp); gs_web shows it */
 #define CMD_PKT_MAX    (HDR_LEN + CMD_PAYLOAD_MAX)   /* largest packet the CM4 accepts */
 #define ANGLE_LEN      2                             /* int16 degrees */
 #define NO_SIGNAL_MS   3000
@@ -698,6 +699,8 @@ static void parse(void)
             if (junk_run) { log_note("JUNK    %zu bytes skipped before this packet", junk_run); junk_run = 0; }
             handle_packet(p);
             i += PKT_LEN;
+        } else if (p[0] == 0xA5 && p[1] == 0x5A) {
+            i += BRIDGE_STATS_LEN;   /* not junk, just not shown here */
         } else {
             s_junk++;
             junk_run++;

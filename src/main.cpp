@@ -52,6 +52,7 @@ static void onRx(int size) {
 void setup() {
   SerialUSB.begin(115200);
   while (!SerialUSB);  // wait for USB serial to come up
+  Watchdog.enable(4000);           // reboot if setup() or loop() stops for 4 s, so a radio that fails to start is retried
 
   LoRa.setPins(RFM95_CS, RFM95_RST, RFM95_INT);
 
@@ -73,8 +74,6 @@ void setup() {
   LoRa.receive();
   delay(5);                        // let the receiver settle before the first noise reading
   noiseDbm = (int16_t)LoRa.rssi();
-
-  Watchdog.enable(4000);           // reboot if loop() stops running for 4 s
 }
 
 static void flushTx() {

@@ -29,7 +29,7 @@ HEADING_MAX = 359
 def _enums(path):
     """{NAME: value} for every `NAME = 0x..` line in the header."""
     src = re.sub(r'/\*.*?\*/', '', open(path).read(), flags=re.S)
-    return {name: int(val, 0) for name, val in re.findall(r'\b([A-Z][A-Z0-9_]+)\s*=\s*(0x[0-9A-Fa-f]+|\d+)', src)}
+    return {name: int(val, 0) for name, val in re.findall(r'\b([A-Z][A-Z0-9_]+)\s*=\s*(0[xX][0-9A-Fa-f]+|\d+)', src)}  # the boat's header writes 0X21
 
 
 _E = _enums(COMMANDS_H)

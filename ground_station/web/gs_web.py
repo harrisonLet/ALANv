@@ -114,6 +114,9 @@ def header_number(path, name, default):
 
 FMT, FIELDS = load_layout(HEADER)
 TELEM_LEN = struct.calcsize(FMT)
+# The boat pins this with a _Static_assert in loraTelemetry.h. A field the regex can't read (an array sized by a
+# #define) drops out and every packet would be thrown away as junk, so stop here instead
+assert TELEM_LEN == 76, f'{HEADER} gives {TELEM_LEN} bytes, the boat sends 76: check its array sizes are numbers'
 PKT_LEN = HDR_LEN + TELEM_LEN
 GPS_DEG_SCALE = header_number(HEADER, 'LORA_GPS_DEG_SCALE', 1e7)
 GPS_ALT_SCALE = header_number(HEADER, 'LORA_GPS_ALT_SCALE', 10.0)
@@ -762,8 +765,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def read_json(self):
-        n = int(self.headers.get('Content-Length', 0))
         try:
+            n = int(self.headers.get('Content-Length', 0))
             return json.loads(self.rfile.read(n) or b'{}')
         except ValueError:
             return {}
