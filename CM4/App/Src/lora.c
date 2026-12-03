@@ -235,6 +235,7 @@
 #define REG_FRF_MID              0x07
 #define REG_FRF_LSB              0x08
 #define REG_PA_CONFIG            0x09
+#define REG_LNA                  0x0C
 #define REG_FIFO_ADDR_PTR        0x0D
 #define REG_FIFO_TX_BASE_ADDR    0x0E
 #define REG_FIFO_RX_BASE_ADDR    0x0F
@@ -260,12 +261,24 @@
 /* ─── RX registers (added for receive support) ───────────────────── */
 #define REG_FIFO_RX_CURRENT_ADDR 0x10   /* FIFO address of start of last received packet */
 #define REG_RX_NB_BYTES          0x13   /* number of bytes in last received payload */
+#define REG_PKT_SNR_VALUE        0x19   /* SNR of last packet, signed, quarter dB */
+#define REG_PKT_RSSI_VALUE       0x1A   /* RSSI of last packet, dBm = RSSI_OFFSET_HF + value */
+#define REG_RSSI_VALUE           0x1B   /* current channel RSSI, dBm = RSSI_OFFSET_HF + value */
 #define REG_DIO_MAPPING_1        0x40   /* DIO0 mapping: 0x00=RxDone, 0x40=TxDone */
+#define REG_HOP_CHANNEL          0x1C   /* bit 6 CrcOnPayload: the last received header said a CRC follows */
+#define HOP_CHANNEL_CRC_ON       0x40
+
+#define RSSI_OFFSET_HF           (-157) /* RSSI register offset on the 862-1020 MHz port (SX1276 datasheet 5.5.5) */
 
 /* IRQ flag bits */
 #define IRQ_RX_DONE              0x40
 #define IRQ_PAYLOAD_CRC_ERROR    0x20
 #define IRQ_TX_DONE              0x08
+
+#define OP_MODE_LONG_RANGE       0x80   /* RegOpMode bit 7, LoRa mode. A power-on reset clears it (RegOpMode 0x09, FSK) */
+/* A telemetry packet is ~170 ms on air at SF8/250 kHz, so a TX still running after this never finishes.
+Recalculate if LoRa settings are changed!! */
+#define LORA_TX_TIMEOUT_MS       500U
 
 /* Helper functions */
 
@@ -281,10 +294,12 @@ extern SPI_HandleTypeDef hspi1;
 /* ─── State machine ──────────────────────────────────────────────── */
 typedef enum { LORA_STATE_IDLE, LORA_STATE_TX, LORA_STATE_RX } LoRaState_t;
 static volatile LoRaState_t s_state = LORA_STATE_IDLE;
+static uint32_t             s_tx_start;   /* HAL tick when the current LoRa's TX started */
 
 static uint8_t          s_rx_buf[64];
 static uint8_t          s_rx_len;
 static volatile uint8_t s_rx_ready;
+static LoRaRxStats_t    s_rx_stats;
 
 static void read_rx_packet(void);
 
@@ -390,13 +405,23 @@ int LoRa_init(void){
 
     // writing important transmit configuraations
     // REGMODEM CONFIG 1 IS 0X1D
-    SPI_tx_byte(REG_MODEM_CFG_1, 0x72);
+    // BW 250 kHz, CR 4/7, explicit header. CR 4/7 is a Hamming code that corrects one bad bit in every
+    // 4-bit chunk, and the interleaver spreads each symbol over different chunks, so one bad symbol per
+    // block of 7 is corrected. It only sets what the boat sends with: in explicit header mode each
+    // packet's header carries its coding rate, and the receiver follows it.
+    SPI_tx_byte(REG_MODEM_CFG_1, 0x86);
     HAL_Delay(1);
 
-    SPI_tx_byte(REG_MODEM_CFG_2, 0x84); // sf 8, crc on
+    SPI_tx_byte(REG_MODEM_CFG_2, 0x84); // sf 8, crc on: the radio adds and checks a CRC-16 after the 4/7 correction
     HAL_Delay(1);
 
     SPI_tx_byte(REG_MODEM_CFG_3, 0x04);
+    HAL_Delay(1);
+
+    // LNA: max gain (the AGC above overrides it) and LnaBoostHf on (150% LNA current), the setting
+    // Semtech recommends on the 915 MHz port. Reset leaves the boost off; the ground station bridge
+    // (arduino-LoRa) turns it on, so without this the boat was the less sensitive receiver
+    SPI_tx_byte(REG_LNA, 0x23);
     HAL_Delay(1);
 
     // setting base address
@@ -413,7 +438,17 @@ int LoRa_init(void){
 }
 
 void LoRa_Send(uint8_t *data, uint8_t len){
-    if (s_state == LORA_STATE_TX) return;   /* previous TX still in flight */
+    // Check if radio is still sending after 500ms (telemetry shoudl only take 170ms)
+    if (s_state == LORA_STATE_TX && HAL_GetTick() - s_tx_start < LORA_TX_TIMEOUT_MS) return;   /* previous TX still in flight */
+
+    /* If radio resets itself, it boots with default settings and never raises TxDone so boat goes silent.
+       In this case completetly reinint LoRa with CM4's settings */
+    if (s_state == LORA_STATE_TX || !(SPI_rx_byte(REG_OP_MODE) & OP_MODE_LONG_RANGE)) {
+        printf("LoRa: radio lost its setup (state %u), re-init\r\n", (unsigned)s_state);
+        s_rx_stats.last_reinit_tick = HAL_GetTick();   /* reported to the ground station as FLAG_RADIO_REINIT */
+        s_state = LORA_STATE_IDLE;
+        if (LoRa_init() != 0) return;   /* radio not answering: try again on the next send */
+    }
 
     /* Packet might have arrived during send handling finish reading packet before 
         wiping receive buffer on transmit*/
@@ -421,6 +456,8 @@ void LoRa_Send(uint8_t *data, uint8_t len){
         uint8_t irq = SPI_rx_byte(REG_IRQ_FLAGS);
         if ((irq & IRQ_RX_DONE) && !(irq & IRQ_PAYLOAD_CRC_ERROR)) {
             read_rx_packet();
+        } else if ((irq & IRQ_RX_DONE) && (irq & IRQ_PAYLOAD_CRC_ERROR)) {
+            s_rx_stats.crc_err++;
         }
     }
 
@@ -433,6 +470,7 @@ void LoRa_Send(uint8_t *data, uint8_t len){
     SPI_tx_byte(REG_IRQ_FLAGS, 0xFF);        /* clear stale flags */
     SPI_tx_byte(REG_DIO_MAPPING_1, 0x40);   /* DIO0 = TxDone */
 
+    s_tx_start = HAL_GetTick();
     s_state = LORA_STATE_TX;
     SPI_tx_byte(REG_OP_MODE, 0x83);         /* TX — returns immediately, DIO0 fires when done */
 }
@@ -497,6 +535,7 @@ void LoRa_ProcessDIO0(void)
 
     if (s_state == LORA_STATE_RX) {
         if (irq & IRQ_PAYLOAD_CRC_ERROR) {
+            s_rx_stats.crc_err++;
             LoRa_StartRX();     // crc error
             return;
         }
@@ -511,6 +550,14 @@ void LoRa_ProcessDIO0(void)
    The chip writes each packet at a variable offset, RegFifoRxCurrentAddr says where. */
 static void read_rx_packet(void)
 {
+    // The radio only checks a CRC the sender included (the header says whether there is one), so a
+    // packet sent without one would reach the CM7 unchecked. Drop it, counted with the bad CRCs.
+    // The ground station bridge must send with CRC on.
+    if (!(SPI_rx_byte(REG_HOP_CHANNEL) & HOP_CHANNEL_CRC_ON)) {
+        s_rx_stats.crc_err++;
+        return;
+    }
+
     uint8_t pkt_addr = SPI_rx_byte(REG_FIFO_RX_CURRENT_ADDR);
     uint8_t pkt_len  = SPI_rx_byte(REG_RX_NB_BYTES);
     if (pkt_len > sizeof(s_rx_buf)) pkt_len = sizeof(s_rx_buf);
@@ -519,6 +566,26 @@ static void read_rx_packet(void)
     SPI_FIFO_rx(s_rx_buf, pkt_len);
     s_rx_len   = pkt_len;
     s_rx_ready = 1;
+
+    // Packet strength (SX1276 datasheet 5.5.5): below the noise floor (SNR < 0) the SNR is added on,
+    // above it the RSSI register reads a little low and is scaled by 16/15
+    int8_t  snr  = (int8_t)SPI_rx_byte(REG_PKT_SNR_VALUE);
+    int16_t rssi = SPI_rx_byte(REG_PKT_RSSI_VALUE);
+    s_rx_stats.last_rssi    = (int16_t)(RSSI_OFFSET_HF + ((snr < 0) ? rssi + snr / 4 : (rssi * 16) / 15));
+    s_rx_stats.last_snr     = snr;
+    s_rx_stats.last_rx_tick = HAL_GetTick();
+    s_rx_stats.ok++;
+}
+
+/* Copy out the receive stats, see LoRaRxStats_t.
+   Call it right before LoRa_Send: while the radio is still listening it also samples the channel noise */
+void LoRa_GetRxStats(LoRaRxStats_t *stats)
+{
+    if (s_state == LORA_STATE_RX) {
+        // Channel RSSI right now, the noise floor unless a packet happens to be arriving
+        s_rx_stats.noise = (int16_t)(RSSI_OFFSET_HF + SPI_rx_byte(REG_RSSI_VALUE));
+    }
+    *stats = s_rx_stats;
 }
 
 /*
