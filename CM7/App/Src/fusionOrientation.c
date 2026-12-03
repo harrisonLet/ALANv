@@ -154,6 +154,7 @@ void fusionOrientation_handler(void *argument)
 
             MetadataGPS2_t gps = {0};
             if (!sensorGPS2_getMetadata(&gps)) { fusionOrientation_printf("Failed to get GPS2 metadata"); }
+            #ifdef CM7_FUSION_ORIENTATION_ADV_POS
             else if (gps.valid != 0 && gps.valid < 0x10 && gps.sequence != gps_sequence_prev)
             {
                 gps_sequence_prev = gps.sequence;
@@ -166,6 +167,19 @@ void fusionOrientation_handler(void *argument)
                 gpsFilter_velocity(&globalOrientation.linV_north, &globalOrientation.linV_east);
                 gpsFilter_relativeVelocity(globalOrientation.angP_heading, &relativeOrientation.linV_surge, &relativeOrientation.linV_sway);
             }
+            #else
+            else if (gps.valid != 0 && gps.valid < 0x10 && gps.sequence != gps_sequence_prev)
+            {
+                gps_sequence_prev = gps.sequence;
+                globalOrientation.latitude = gps.pos.lat;
+                globalOrientation.longitude = gps.pos.lon;
+                globalOrientation.linV_north = gps.vel.north;
+                globalOrientation.linV_east = gps.vel.east;
+                relativeOrientation.linV_surge = 0;
+                relativeOrientation.linV_sway = 0;
+            }
+            #endif
+
             telemetry_setBoatRelativeOrientation(&relativeOrientation);
             telemetry_setBoatGlobalOrientation(&globalOrientation);
         }

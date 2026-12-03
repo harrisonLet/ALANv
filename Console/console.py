@@ -21,6 +21,7 @@ drawn as separate lines on that same graph (e.g. "now" and "peak").
 DISPLAY chooses how the extractor's tab renders its series: "graphs" (default: a current-value
 card plus a graph over time per series) or "value" (current-value cards only).
 CARDS = False hides the current-value cards; YRANGES = {series: (min, max)} fixes the axis per series.
+DISPLAY = "map" draws series named "<path> lat" / "<path> lon" as paths on a map using tiles/.
 DIALS (optional list of series names) draws those series as spinning dials (0 degrees = level/north) instead of graphs.
 Graph options (all optional): WINDOW (seconds; graph rolls and shows only the last N seconds
 instead of the whole run), YMIN / YMAX (fixed vertical axis limits).
@@ -48,6 +49,7 @@ import serial
 
 HERE = Path(__file__).parent
 EXTRACTOR_DIR = HERE / "extractors"
+TILE_DIR = HERE / "tiles"  # map tiles, same z/x/y.jpg layout as ground_station/tiles
 ENABLED_PATH = HERE / "extractors_enabled.json"
 LOG_DIR = HERE / ("log_" + datetime.now().strftime("%Y%m%d"))
 DEFAULT_ENABLED = ["stack"]
@@ -202,6 +204,13 @@ class Handler(BaseHTTPRequestHandler):
                                         "stress": {"running": stress["running"], "sent": stress["sent"]}}))
         elif u.path == "/api/extractors":
             self.reply(json.dumps(extractor_list()))
+        elif u.path.startswith("/tiles/"):
+            parts = u.path[len("/tiles/"):].split("/")
+            tile = TILE_DIR.joinpath(*parts).with_suffix(".jpg") if len(parts) == 3 and all(x.isdigit() for x in parts) else None
+            if tile and tile.is_file():
+                self.reply(tile.read_bytes(), "image/jpeg")
+            else:
+                self.reply("no tile", "text/plain", 404)
         else:
             self.reply("not found", "text/plain", 404)
 

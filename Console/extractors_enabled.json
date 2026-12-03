@@ -1,1 +1,1 @@
-["imu", "telemetry"]
+["cpu", "gps_graphs", "gps_map", "telemetry"]

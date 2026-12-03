@@ -487,9 +487,11 @@ static void ubxDispatch_navPVT(const uint8_t *p, uint16_t len) {
     metadata.sequence = metadata_sequence++;
 
     #ifdef CM7_SENSOR_GPS_DEBUG
-    sensorGPS2_printf("Metadata valid: %d", metadata.valid);
-    // char metadata_str[METADATA_GPS_STR_SIZE];
-    // sensorGPS2_printf("%s", MetadataGPS_toString(&metadata, metadata_str));
+    if (metadata.valid != VALIDITY_VALID) { sensorGPS2_printf("%02X: GPS Invalid (%02X)", metadata.sequence, metadata.valid); }
+    else if (metadata.sequence % SENSOR_GPS2_FREQUENCY == 0) {
+        char metadata_str[METADATA_GPS2_STR_SIZE];
+        sensorGPS2_printf("%s", MetadataGPS2_toString(&metadata, metadata_str));
+    }
     #endif
     xQueueOverwrite(metadata_queue, &metadata);
     gps_last_msg_ms = metadata.timestamp;

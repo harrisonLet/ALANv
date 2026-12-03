@@ -194,6 +194,9 @@ typedef struct {
 #define METADATA_GPS_STR_SIZE 256u
 char *MetadataGPS_toString(const MetadataGPS_t *metadata, char buf[METADATA_GPS_STR_SIZE]);
 
+#define METADATA_GPS2_STR_SIZE 256u
+char *MetadataGPS2_toString(const MetadataGPS2_t *metadata, char buf[METADATA_GPS2_STR_SIZE]);
+
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -205,6 +208,7 @@ char *MetadataGPS_toString(const MetadataGPS_t *metadata, char buf[METADATA_GPS_
  * SENSOR: Inertial Measurement Unit (IMU)
  */
 typedef struct {
+    int16_t mag[3];    /**< Magnetometer readings */
     int16_t quat[4];   /**< Fused quaternion readings, measured at a scale of 16384 units to one quaternion, i.e it's a fixed point decimal with 14 decimal places of precision, there is no easy conversion here */
     int16_t lnAc[3];   /**< Fused linear acceleration readings */
     int8_t tmp[1];     /**< Temperature reading */
