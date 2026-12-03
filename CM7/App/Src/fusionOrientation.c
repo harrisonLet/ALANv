@@ -26,7 +26,12 @@ typedef enum {
 
 // Change the below value to set the magnetic declination
 #define MAGNORTH_DECLINATION MAGNORTH_DECLINATION_SLC
-#define COMPASS_OFFSET 0
+#define COMPASS_OFFSET 90
+
+// Heading Correction
+#define HDG_GAIN 0.01f
+#define HDG_JUMP_RAD 0.5236f
+#define HDG_JUMP_COUNT 10
 
 // GPS position/velocity Kalman filter tuning
 #define KF_ACCEL_SIGMA_MPS2   0.3   // assumed unmodeled boat acceleration. Lower = smoother and slower to react
@@ -54,19 +59,23 @@ static int16_t quaternion[SENSOR_IMU_WINDOW][4];
 static Ring_o  quaternion_ring;
 static int32_t quaternion_sum[4] = {0};
 
+__attribute__((unused)) static float hdg_offset = 0.0;
+__attribute__((unused)) static bool hdg_init = false;
+__attribute__((unused)) static uint8_t hdg_outliers = 0;
+
 // GPS filter, kept in meters north/east of a local origin
-static KF1D_t kf_n, kf_e;
-static int32_t kf_lat0, kf_lon0 = 0;           // origin, deg * 1e-7
-static double kf_m_per_e7_lat, kf_m_per_e7_lon = 1.0; // meters per 1e-7 deg at the origin
-static bool kf_init = false;
-static uint32_t kf_timestamp_prev = 0;
-static uint8_t kf_rejects = 0;
+__attribute__((unused)) static KF1D_t kf_n, kf_e;
+__attribute__((unused)) static int32_t kf_lat0, kf_lon0 = 0;           // origin, deg * 1e-7
+__attribute__((unused)) static double kf_m_per_e7_lat, kf_m_per_e7_lon = 1.0; // meters per 1e-7 deg at the origin
+__attribute__((unused)) static bool kf_init = false;
+__attribute__((unused)) static uint32_t kf_timestamp_prev = 0;
+__attribute__((unused)) static uint8_t kf_rejects = 0;
 
 static RtosInit_e rtosInit_quaternion(void);
 
 static FusionResult_e quaternion_align(int16_t quat[4]);
 static FusionResult_e quaternion_normalize(int32_t quat[4], float quat_norm[4]);
-static FusionResult_e quaternion_toEuler(float quat[4], int16_t euler[3]);
+static FusionResult_e quaternion_toEuler(float quat[4], int16_t mag[3], int16_t euler[3]);
 
 static void gpsFilter_setOrigin(int32_t lat, int32_t lon);
 static void gpsFilter_start(const MetadataGPS2_t *gps);
@@ -75,6 +84,12 @@ static void gpsFilter_reanchor(void);
 static void gpsFilter_position(double *latitude, double *longitude);
 static void gpsFilter_velocity(int16_t *north_mmps, int16_t *east_mmps);
 static void gpsFilter_relativeVelocity(uint16_t heading_deg, int16_t *surge_mmps, int16_t *sway_mmps);
+
+// Wraps an angle in radians to [-pi, pi)
+__attribute__((unused)) static float wrap_pi(float a) { 
+    a = fmodf(a + PI_F, TWO_PI_F); 
+    return (a < 0.0f ? a + TWO_PI_F : a) - PI_F; 
+}
 
 /////////////////////////////////////////////////////////////////////////////////////////
 
@@ -132,10 +147,10 @@ void fusionOrientation_handler(void *argument)
             float quat_norm[4];
             if (quaternion_normalize(quaternion_sum, quat_norm) != RESULT_SUCCESS) { fusionOrientation_printf("Failed to normalize quaternion"); continue; }
             int16_t euler[3];
-            if (quaternion_toEuler(quat_norm, euler) != RESULT_SUCCESS) { fusionOrientation_printf("Failed to convert quaternion to euler"); continue; }
+            if (quaternion_toEuler(quat_norm, imu.mag, euler) != RESULT_SUCCESS) { fusionOrientation_printf("Failed to convert quaternion to euler"); continue; }
             globalOrientation.angP_roll = ANG_WRAP_180(euler[0]);
             globalOrientation.angP_pitch = ANG_WRAP_180(euler[1]);
-            globalOrientation.angP_heading = ANG_WRAP_360(euler[2] + MAGNORTH_DECLINATION - COMPASS_OFFSET);
+            globalOrientation.angP_heading = ANG_WRAP_360(euler[2] + MAGNORTH_DECLINATION + COMPASS_OFFSET);
 
             MetadataGPS2_t gps = {0};
             if (!sensorGPS2_getMetadata(&gps)) { fusionOrientation_printf("Failed to get GPS2 metadata"); }
@@ -285,17 +300,47 @@ static FusionResult_e quaternion_normalize(int32_t quat[4], float quat_norm[4]) 
     return RESULT_SUCCESS;
 }
 
-static FusionResult_e quaternion_toEuler(float quat[4], int16_t euler[3]) {
-    float pitch = atan2f(2.0f * (quat[0]*quat[1] + quat[2]*quat[3]), 1.0f - 2.0f * (quat[1]*quat[1] + quat[2]*quat[2]));
+static FusionResult_e quaternion_toEuler(float quat[4], int16_t mag[3], int16_t euler[3]) {
+    float roll = atan2f(2.0f * (quat[0]*quat[1] + quat[2]*quat[3]), 1.0f - 2.0f * (quat[1]*quat[1] + quat[2]*quat[2]));
     float sinp = 2.0f * (quat[0]*quat[2] - quat[3]*quat[1]);
     if (sinp >  1.0f) sinp =  1.0f;
     if (sinp < -1.0f) sinp = -1.0f;
-    float roll = asinf(sinp);
-    float yaw = atan2f(2.0f * (quat[0]*quat[3] + quat[1]*quat[2]), 1.0f - 2.0f * (quat[2]*quat[2] + quat[3]*quat[3]));
+    float pitch = asinf(sinp);
+    float yaw = -1 * atan2f(2.0f * (quat[0]*quat[3] + quat[1]*quat[2]), 1.0f - 2.0f * (quat[2]*quat[2] + quat[3]*quat[3]));
     
-    euler[0] = (int16_t)(roll * RAD2DEG * -1);
-    euler[1] = (int16_t)(pitch * RAD2DEG * -1);
-    euler[2] = (int16_t)(yaw * RAD2DEG * -1);
+    #ifdef CM7_FUSION_ORIENTATION_ADV_HEADING
+    float up[3];
+    up[0] = 2.0f * (quat[1]*quat[3] - quat[0]*quat[2]);
+    up[1] = 2.0f * (quat[2]*quat[3] + quat[0]*quat[1]);
+    up[2] = 1.0f - 2.0f * (quat[1]*quat[1] + quat[2]*quat[2]);
+
+    float e_y = mag[2]*up[0] - mag[0]*up[2];
+    float n_y = mag[1] - up[1]*(mag[0]*up[0]+mag[1]*up[1] + mag[2]*up[2]);
+    float heading = atan2f(e_y, n_y);
+
+    if (!hdg_init) {
+        hdg_offset = wrap_pi(heading - yaw);
+        hdg_init = true;
+        hdg_outliers = 0;
+    }
+    else {
+        float err = wrap_pi(heading - yaw - hdg_offset);
+        if (fabsf(err) > HDG_JUMP_RAD) {
+            if (++hdg_outliers >= HDG_JUMP_COUNT) {
+                hdg_offset += err;
+                hdg_outliers = 0;
+            }
+        }
+        else {
+            hdg_outliers = 0;
+            hdg_offset += HDG_GAIN * err;
+        }
+    }
+    #endif
+
+    euler[0] = (int16_t)(roll * RAD2DEG);
+    euler[1] = (int16_t)(pitch * RAD2DEG);
+    euler[2] = (int16_t)((yaw + hdg_offset) * RAD2DEG);
     
     return RESULT_SUCCESS;
 }

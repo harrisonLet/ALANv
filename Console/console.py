@@ -105,7 +105,7 @@ def handle_line(line):
     now = time.time() - t0
     with lock:
         log_lines.append(line)
-        raw_file.write(line + "\n")
+        raw_file.write(f"{time.strftime('%Y%m%d [%H:%M:%S]')} " + line + "\n")
         raw_file.flush()
         for e in extractors.values():
             if not e["enabled"] or e["module"] is None:

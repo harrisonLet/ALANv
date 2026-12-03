@@ -91,33 +91,39 @@
 #define BNO055_REG_OPR_MODE 0x3D // Operation mode register
 #define BNO055_REG_SYS_TRIGGER 0x3F
 
+#define BNO055_REG_AXIS_MAP_CONFIG 0x41
+#define BNO055_REG_AXIS_MAP_SIGN 0x42
+
 #define BNO055_REG_CALIB_OFFSET 0x55
 #define BNO055_REG_CALIB_OFFSET_SIZE 22u
+
 #ifdef CM7_SENSOR_IMU_PRE_CALIBRATED
+/* The below pre-calibration offsets were obtained by calibrating the full boat inside the lab */
+// static uint8_t BNO055_CALIB_OFFSETS[BNO055_REG_CALIB_OFFSET_SIZE] = 
+// {
+//     0xED, 0xFF, 0xDE, 0xFF, 0xD8, 0xFF, // accel X, Y, Z
+//     0x46, 0x02, 0x06, 0x01, 0xE3, 0xFD, // mag   X, Y, Z
+//     0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, // gyro  X, Y, Z
+//     0xE8, 0x03, 0x6E, 0x02              // accel radius, mag radius
+// };
+/* The below offsets are the average of 8 calibrations performed using just the electronics box while outside */
+// static uint8_t BNO055_CALIB_OFFSETS[BNO055_REG_CALIB_OFFSET_SIZE] = 
+// {
+//     0xF9, 0xFF, 0xEE, 0xFF, 0xEA, 0xFF, // accel X, Y, Z
+//     0x70, 0x02, 0x34, 0x01, 0xB2, 0xFD, // mag   X, Y, Z
+//     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, // gyro  X, Y, Z
+//     0xE8, 0x03, 0x22, 0x03              // accel radius, mag radius
+// };
+/* The below offsets are the average of 4 calibrations performed after altering the orientation in the chip, calibration was done outside */
 static uint8_t BNO055_CALIB_OFFSETS[BNO055_REG_CALIB_OFFSET_SIZE] = 
 {
-    0xED, 0xFF, 0xDE, 0xFF, 0xD8, 0xFF, // accel X, Y, Z
-    0x46, 0x02, 0x06, 0x01, 0xE3, 0xFD, // mag   X, Y, Z
-    0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, // gyro  X, Y, Z
-    0xE8, 0x03, 0x6E, 0x02              // accel radius, mag radius
+    0x16, 0x00, 0xF7, 0xFF, 0xE3, 0xFF, // accel X, Y, Z
+    0xC6, 0xFE, 0x7D, 0x02, 0xB4, 0xFD, // mag   X, Y, Z
+    0x02, 0x00, 0xFF, 0xFF, 0x00, 0x00, // gyro  X, Y, Z
+    0xE8, 0x03, 0x14, 0x03              // accel radius, mag radius
 };
 #endif
 
-typedef enum { // The calibration status register is actually split into 4 fields
-    BNO055_CALIB_NONE        = 0x00, // 0b00000000
-    BNO055_CALIB_MAG_SUCCESS = 0x03, // 0b00000011
-    BNO055_CALIB_ACC_SUCCESS = 0x0C, // 0b00001100
-    BNO055_CALIB_GYR_SUCCESS = 0x30, // 0b00110000
-    BNO055_CALIB_SYS_SUCCESS = 0xC0, // 0b11000000
-    BNO055_CALIB_SUCCESS     = 0xFF  // 0b11111111
-} BNO055CalibState_e;
-typedef enum { // The self-test result register is split into 4 fields
-    BNO055_ST_RESULT_ACC_SUCCESS = 0x01, // 0b00000001
-    BNO055_ST_RESULT_MAG_SUCCESS = 0x02, // 0b00000010
-    BNO055_ST_RESULT_GYR_SUCCESS = 0x04, // 0b00000100
-    BNO055_ST_RESULT_SYS_SUCCESS = 0x08, // 0b00001000
-    BNO055_ST_RESULT_FUL_SUCCESS = 0x0F  // 0b00001111
-} BNO055STResult_e;
 typedef enum {
     BNO055_SYS_STATE_IDLE        = 0x00,
     BNO055_SYS_STATE_ERROR       = 0x01,
@@ -261,6 +267,12 @@ HardwareInit_e sensorIMU_hardwareInit(void)
     }
     HAL_Delay(25); // Delay for the BNO055 to switch to CONFIG mode
 
+    sensorIMU_printf("    - set axis map");
+    uint8_t axis_map = 0x21;
+    BNO055_write(BNO055_REG_AXIS_MAP_CONFIG, &axis_map, 1);
+    uint8_t axis_sign = 0x04;
+    BNO055_write(BNO055_REG_AXIS_MAP_SIGN, &axis_sign, 1);
+
     // Prep BNO055 calibration state
     sensorIMU_printf("    - prep BNO055 calibration state");
     #ifdef CM7_SENSOR_IMU_PRE_CALIBRATED // Steps for pre-calibrating the BNO055 are found on pg 53 of the BNO055 datasheet
@@ -275,7 +287,6 @@ HardwareInit_e sensorIMU_hardwareInit(void)
         return HARDWARE_INIT_FAIL;
     }
     HAL_Delay(25); // Delay for the BNO055 to switch to NDOF mode
-    BNO055_printSystem();
 
     #ifndef CM7_SENSOR_IMU_PRE_CALIBRATED
     sensorIMU_printf("    - start BNO055 calibration");
@@ -308,15 +319,15 @@ HardwareInit_e sensorIMU_hardwareInit(void)
             return HARDWARE_INIT_FAIL;
         }
         HAL_Delay(25); // Delay for the BNO055 to switch to CONFIG mode
-        BNO055_printCalibOffset();
         if ((result = BNO055_writeOprMode(BNO055_OPR_MODE_NDOF)) != HAL_OK) {
             sensorIMU_printf("ERROR: Failed to set BNO055 to NDOF mode: %d", result);
             return HARDWARE_INIT_FAIL;
         }
         HAL_Delay(25); // Delay for the BNO055 to switch to NDOF mode
-        BNO055_printSystem();
     }
     #endif
+
+    BNO055_printSystem();
 
     sensorIMU_printf("sensorIMU_hardwareInit complete");
     return HARDWARE_INIT_SUCCESS;
@@ -365,14 +376,13 @@ void sensorIMU_handler(void *argument)
 
         #ifdef CM7_SENSOR_IMU_FULL_DATA
         int16_t acc[3]; // measured in cm/s^2, so just imagine the number as being 1/100 of it's display value
-        int16_t mag[3]; // convert to micro tesla by dividing by 16, not a clue how to make that useful
         int16_t gyr[3]; // convert to degrees/s by dividing by 16
         int16_t eulr[3]; // convert to degrees by dividing by 16
         int16_t grav[3]; // measured in cm/s^2 but the combination of all values has to equal 9.8m/s
-        HAL_StatusTypeDef status = BNO055_readAllSensors(acc, mag, gyr, eulr, metadata.quat, metadata.lnAc, grav, metadata.tmp, metadata.cal);
+        HAL_StatusTypeDef status = BNO055_readAllSensors(acc, metadata.mag, gyr, eulr, metadata.quat, metadata.lnAc, grav, metadata.tmp, metadata.cal);
         #else
         int16_t _waste[4];
-        HAL_StatusTypeDef status = BNO055_readAllSensors(_waste,_waste, _waste, _waste, metadata.quat, metadata.lnAc, _waste, metadata.tmp, metadata.cal);
+        HAL_StatusTypeDef status = BNO055_readAllSensors(_waste, metadata.mag, _waste, _waste, metadata.quat, metadata.lnAc, _waste, metadata.tmp, metadata.cal);
         #endif
         
         if (status != HAL_OK) {
@@ -390,7 +400,7 @@ void sensorIMU_handler(void *argument)
             #ifdef CM7_SENSOR_IMU_FULL_DATA
             sensorIMU_printf("IMU_EXTENDED    acc: %+04d, %+04d, %+04d    mag: %+04d, %+04d, %+04d    gyr: %+04d, %+04d, %+04d    eulr: %+04d, %+04d, %+04d    grav: %+04d, %+04d, %+04d",
                             acc[0], acc[1], acc[2],
-                            mag[0], mag[1], mag[2],
+                            metadata.mag[0], metadata.mag[1], metadata.mag[2],
                             gyr[0]/16, gyr[1]/16, gyr[2]/16,
                             eulr[0]/16, eulr[1]/16, eulr[2]/16,
                             grav[0], grav[1], grav[2]);
@@ -413,8 +423,7 @@ bool sensorIMU_getMetadata(MetadataIMU_t *metadata) { return (metadata_queue != 
 
 /////////////////////////////////////////////////////////////////////////////////////////
 
-static HAL_StatusTypeDef BNO055_read(uint8_t addr, uint8_t *buf, uint8_t len)
-{
+static HAL_StatusTypeDef BNO055_read(uint8_t addr, uint8_t *buf, uint8_t len) {
     HAL_StatusTypeDef status = HAL_I2C_Mem_Read(&i2c_handler, BNO055_ADDR << 1, addr, I2C_MEMADD_SIZE_8BIT, buf, len, len*4 + 5);
     
     if (status != HAL_OK) {
@@ -430,8 +439,7 @@ static HAL_StatusTypeDef BNO055_readAccId(uint8_t id[1])  { return BNO055_read(B
 static HAL_StatusTypeDef BNO055_readMagId(uint8_t id[1])  { return BNO055_read(BNO055_REG_MAG_ID, id, 1); }
 static HAL_StatusTypeDef BNO055_readGyroId(uint8_t id[1]) { return BNO055_read(BNO055_REG_GYRO_ID, id, 1); }
 
-static HAL_StatusTypeDef BNO055_readAccXYZ(int16_t accXYZ[3]) 
-{
+static HAL_StatusTypeDef BNO055_readAccXYZ(int16_t accXYZ[3]) {
     uint8_t buf[6];
     HAL_StatusTypeDef result = BNO055_read(BNO055_REG_ACC, buf, 6);
     accXYZ[0] = (int16_t)(buf[1] << 8 | buf[0]);
@@ -439,8 +447,7 @@ static HAL_StatusTypeDef BNO055_readAccXYZ(int16_t accXYZ[3])
     accXYZ[2] = (int16_t)(buf[5] << 8 | buf[4]);
     return result;
 }
-static HAL_StatusTypeDef BNO055_readMagXYZ(int16_t magXYZ[3])
-{
+static HAL_StatusTypeDef BNO055_readMagXYZ(int16_t magXYZ[3]) {
     uint8_t buf[6];
     HAL_StatusTypeDef result = BNO055_read(BNO055_REG_MAG, buf, 6);
     magXYZ[0] = (int16_t)(buf[1] << 8 | buf[0]);
@@ -448,8 +455,7 @@ static HAL_StatusTypeDef BNO055_readMagXYZ(int16_t magXYZ[3])
     magXYZ[2] = (int16_t)(buf[5] << 8 | buf[4]);
     return result;
 }
-static HAL_StatusTypeDef BNO055_readGyroXYZ(int16_t gyroXYZ[3])
-{
+static HAL_StatusTypeDef BNO055_readGyroXYZ(int16_t gyroXYZ[3]) {
     uint8_t buf[6];
     HAL_StatusTypeDef result = BNO055_read(BNO055_REG_GYRO, buf, 6);
     gyroXYZ[0] = (int16_t)(buf[1] << 8 | buf[0]);
@@ -457,8 +463,7 @@ static HAL_StatusTypeDef BNO055_readGyroXYZ(int16_t gyroXYZ[3])
     gyroXYZ[2] = (int16_t)(buf[5] << 8 | buf[4]);
     return result;
 }
-static HAL_StatusTypeDef BNO055_readEulerHRP(int16_t eulerHRP[3])
-{
+static HAL_StatusTypeDef BNO055_readEulerHRP(int16_t eulerHRP[3]) {
     uint8_t buf[6];
     HAL_StatusTypeDef result = BNO055_read(BNO055_REG_EUL, buf, 6);
     eulerHRP[0] = (int16_t)(buf[1] << 8 | buf[0]);
@@ -466,8 +471,7 @@ static HAL_StatusTypeDef BNO055_readEulerHRP(int16_t eulerHRP[3])
     eulerHRP[2] = (int16_t)(buf[5] << 8 | buf[4]);
     return result;
 }
-static HAL_StatusTypeDef BNO055_readQuatWXYZ(int16_t quatWXYZ[4])
-{
+static HAL_StatusTypeDef BNO055_readQuatWXYZ(int16_t quatWXYZ[4]) {
     uint8_t buf[8];
     HAL_StatusTypeDef result = BNO055_read(BNO055_REG_QUATERNION, buf, 8);
     quatWXYZ[0] = (int16_t)(buf[1] << 8 | buf[0]);
@@ -476,8 +480,7 @@ static HAL_StatusTypeDef BNO055_readQuatWXYZ(int16_t quatWXYZ[4])
     quatWXYZ[3] = (int16_t)(buf[7] << 8 | buf[6]);
     return result;
 }
-static HAL_StatusTypeDef BNO055_readLinAccXYZ(int16_t linAccXYZ[3])
-{
+static HAL_StatusTypeDef BNO055_readLinAccXYZ(int16_t linAccXYZ[3]) {
     uint8_t buf[6];
     HAL_StatusTypeDef result = BNO055_read(BNO055_REG_LINEAR_ACC, buf, 6);
     linAccXYZ[0] = (int16_t)(buf[1] << 8 | buf[0]);
@@ -485,8 +488,7 @@ static HAL_StatusTypeDef BNO055_readLinAccXYZ(int16_t linAccXYZ[3])
     linAccXYZ[2] = (int16_t)(buf[5] << 8 | buf[4]);
     return result;
 }
-static HAL_StatusTypeDef BNO055_readGravXYZ(int16_t gravXYZ[3])
-{
+static HAL_StatusTypeDef BNO055_readGravXYZ(int16_t gravXYZ[3]) {
     uint8_t buf[6];
     HAL_StatusTypeDef result = BNO055_read(BNO055_REG_GRAVITY, buf, 6);
     gravXYZ[0] = (int16_t)(buf[1] << 8 | buf[0]);
@@ -494,25 +496,26 @@ static HAL_StatusTypeDef BNO055_readGravXYZ(int16_t gravXYZ[3])
     gravXYZ[2] = (int16_t)(buf[5] << 8 | buf[4]);
     return result;
 }
-static HAL_StatusTypeDef BNO055_readTemp(int8_t temp[1])
-{
+static HAL_StatusTypeDef BNO055_readTemp(int8_t temp[1]) {
     uint8_t buf[1];
     HAL_StatusTypeDef result = BNO055_read(BNO055_REG_TEMP, buf, 1);
     temp[0] = (int8_t)buf[0];
     return result;
 }
 
-static HAL_StatusTypeDef BNO055_readAllSensors(int16_t accXYZ[3], int16_t magXYZ[3], int16_t gyroXYZ[3], int16_t eulerHRP[3], int16_t quatWXYZ[4], int16_t linAccXYZ[3], int16_t gravXYZ[3], int8_t temp[1], uint8_t cal[1])
-{
+static HAL_StatusTypeDef BNO055_readAllSensors(int16_t accXYZ[3], int16_t magXYZ[3], int16_t gyroXYZ[3], int16_t eulerHRP[3], int16_t quatWXYZ[4], int16_t linAccXYZ[3], int16_t gravXYZ[3], int8_t temp[1], uint8_t cal[1]) {
     uint8_t buf[46] = {0};
     #ifdef CM7_SENSOR_IMU_FULL_DATA
     HAL_StatusTypeDef result = BNO055_read(BNO055_REG_ACC, &buf[0], 46);
     if (result != HAL_OK) { return result; }
     #else
-    HAL_StatusTypeDef result = BNO055_read(BNO055_REG_QUATERNION, &buf[24], 14);
+    HAL_StatusTypeDef result0 = BNO055_read(BNO055_REG_MAG, &buf[6], 6);
+    HAL_StatusTypeDef result1 = BNO055_read(BNO055_REG_QUATERNION, &buf[24], 14);
     HAL_StatusTypeDef result2 = BNO055_read(BNO055_REG_TEMP, &buf[44], 2);
-    if (result != HAL_OK) { return result; }
+    if (result0 != HAL_OK) { return result0; }
+    if (result1 != HAL_OK) { return result1; }
     if (result2 != HAL_OK) { return result2; }
+    HAL_StatusTypeDef result = HAL_OK;
     #endif
     accXYZ[0] =    (int16_t)(buf[1] << 8  | buf[0]);
     accXYZ[1] =    (int16_t)(buf[3] << 8  | buf[2]);
@@ -550,8 +553,7 @@ static HAL_StatusTypeDef BNO055_readOprMode(BNO055OprMode_e *mode)        { retu
 
 
 
-static HAL_StatusTypeDef BNO055_write(uint8_t addr, uint8_t *data, uint8_t len)
-{
+static HAL_StatusTypeDef BNO055_write(uint8_t addr, uint8_t *data, uint8_t len) {
     HAL_StatusTypeDef status = HAL_I2C_Mem_Write(&i2c_handler, BNO055_ADDR << 1, addr, I2C_MEMADD_SIZE_8BIT, data, len, len*5 + 5);
     
     if (status != HAL_OK) {
@@ -566,9 +568,7 @@ static HAL_StatusTypeDef BNO055_writeOprMode(BNO055OprMode_e mode) { return BNO0
 static HAL_StatusTypeDef BNO055_writeCalibOffset(uint8_t offsets[BNO055_REG_CALIB_OFFSET_SIZE]) { return BNO055_write(BNO055_REG_CALIB_OFFSET, offsets, BNO055_REG_CALIB_OFFSET_SIZE); }
 
 
-
-static void BNO055_printSystem(void) 
-{
+static void BNO055_printSystem(void)  {
     #ifdef CM7_SENSOR_IMU_DEBUG
     BNO055OprMode_e mode = 0;      
     BNO055_readOprMode(&mode);      
@@ -577,29 +577,26 @@ static void BNO055_printSystem(void)
     BNO055SysErr_e sys_err = 0;    
     BNO055_readSysErr(&sys_err);   
     sensorIMU_printf("        - BNO055: [ %02X | %02X | %02X ]", mode, sys_sta, sys_err);
+    BNO055_printCalibOffset();
     #endif
 }
-static void BNO055_printCalibOffset(void) 
-{
+static void BNO055_printCalibOffset(void)  {
     #ifdef CM7_SENSOR_IMU_DEBUG
     HAL_StatusTypeDef result;
     uint8_t calib_offsets[BNO055_REG_CALIB_OFFSET_SIZE];
 
-    for (int i = 0; i < 60; i++) {
-        if ((result = BNO055_read(BNO055_REG_CALIB_OFFSET, calib_offsets, BNO055_REG_CALIB_OFFSET_SIZE)) != HAL_OK) 
-        {
-            sensorIMU_printf("ERROR: Failed to read BNO055 calibration offsets: %d", result);
-            return;
-        }
-
-        sensorIMU_printf("        - read BNO055 calibration offsets\r\n    {\r\n    0x%02X, 0x%02X, 0x%02X, 0x%02X, 0x%02X, 0x%02X,\r\n    0x%02X, 0x%02X, 0x%02X, 0x%02X, 0x%02X, 0x%02X,\r\n    0x%02X, 0x%02X, 0x%02X, 0x%02X, 0x%02X, 0x%02X,\r\n    0x%02X, 0x%02X, 0x%02X, 0x%02X\r\n    }",
-            calib_offsets[0], calib_offsets[1], calib_offsets[2], calib_offsets[3], calib_offsets[4], calib_offsets[5],
-            calib_offsets[6], calib_offsets[7], calib_offsets[8], calib_offsets[9], calib_offsets[10], calib_offsets[11],
-            calib_offsets[12], calib_offsets[13], calib_offsets[14], calib_offsets[15], calib_offsets[16], calib_offsets[17],
-            calib_offsets[18], calib_offsets[19], calib_offsets[20], calib_offsets[21]
-        );
-        HAL_Delay(10000);
+    if ((result = BNO055_read(BNO055_REG_CALIB_OFFSET, calib_offsets, BNO055_REG_CALIB_OFFSET_SIZE)) != HAL_OK) 
+    {
+        sensorIMU_printf("ERROR: Failed to read BNO055 calibration offsets: %d", result);
+        return;
     }
+
+    sensorIMU_printf("        - read BNO055 calibration offsets\r\n    {\r\n    0x%02X, 0x%02X, 0x%02X, 0x%02X, 0x%02X, 0x%02X,\r\n    0x%02X, 0x%02X, 0x%02X, 0x%02X, 0x%02X, 0x%02X,\r\n    0x%02X, 0x%02X, 0x%02X, 0x%02X, 0x%02X, 0x%02X,\r\n    0x%02X, 0x%02X, 0x%02X, 0x%02X\r\n    }",
+        calib_offsets[0], calib_offsets[1], calib_offsets[2], calib_offsets[3], calib_offsets[4], calib_offsets[5],
+        calib_offsets[6], calib_offsets[7], calib_offsets[8], calib_offsets[9], calib_offsets[10], calib_offsets[11],
+        calib_offsets[12], calib_offsets[13], calib_offsets[14], calib_offsets[15], calib_offsets[16], calib_offsets[17],
+        calib_offsets[18], calib_offsets[19], calib_offsets[20], calib_offsets[21]
+    );
     
     #endif
 }

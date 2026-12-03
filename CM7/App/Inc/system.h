@@ -29,6 +29,9 @@ _Static_assert(SYSTEM_TICK_RATE_HZ == configTICK_RATE_HZ, "SYSTEM_TICK_RATE_HZ m
 #define RAD2DEG 57.29577951308232f
 #define DEG2RAD 0.017453292519943295f
 
+#define TWO_PI_F 6.28318530718f
+#define PI_F 3.14159265359f
+
 // Formats the whole line into one buffer and writes it under a mutex so tasks cannot interleave output
 void debug_printf(const char *tag, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
 #define DEBUG_PRINTF(tag, fmt, ...) debug_printf(tag, fmt "\r\n", ##__VA_ARGS__)

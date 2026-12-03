@@ -25,6 +25,22 @@ _Static_assert(SENSOR_IMU_FREQUENCY > 0u && SENSOR_IMU_FREQUENCY <= 100u, "SENSO
 
 extern TaskHandle_t sensorIMU_task;
 
+typedef enum { // The calibration status register is actually split into 4 fields
+    BNO055_CALIB_NONE        = 0x00, // 0b00000000
+    BNO055_CALIB_MAG_SUCCESS = 0x03, // 0b00000011
+    BNO055_CALIB_ACC_SUCCESS = 0x0C, // 0b00001100
+    BNO055_CALIB_GYR_SUCCESS = 0x30, // 0b00110000
+    BNO055_CALIB_SYS_SUCCESS = 0xC0, // 0b11000000
+    BNO055_CALIB_SUCCESS     = 0xFF  // 0b11111111
+} BNO055CalibState_e;
+typedef enum { // The self-test result register is split into 4 fields
+    BNO055_ST_RESULT_ACC_SUCCESS = 0x01, // 0b00000001
+    BNO055_ST_RESULT_MAG_SUCCESS = 0x02, // 0b00000010
+    BNO055_ST_RESULT_GYR_SUCCESS = 0x04, // 0b00000100
+    BNO055_ST_RESULT_SYS_SUCCESS = 0x08, // 0b00001000
+    BNO055_ST_RESULT_FUL_SUCCESS = 0x0F  // 0b00001111
+} BNO055STResult_e;
+
 HardwareInit_e sensorIMU_hardwareInit(void);
 RtosInit_e sensorIMU_rtosInit(void);
 void sensorIMU_handler(void *argument);
