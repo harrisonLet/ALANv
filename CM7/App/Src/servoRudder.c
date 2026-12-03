@@ -42,10 +42,10 @@ void servoRudder_hardwareInit(void)
 
   if (HAL_TIM_PWM_Start(&servo_tim, TIM_CHANNEL_2) != HAL_OK) { Error_Handler(); }
 
-  /* Sweep to extremes on startup so you can see if servo responds */
+  /* Sweep to extremes on startup so you can see if servo responds. Not after a warm reset: the boat may be sailing */
   servoRudder_printf("%s Starting motion sweep", SERVO_RUDDER_TASK);
   int16_t test_angles[] = {-5, 5, 0};
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < 3 && !reset_was_warm; i++) {
     servoRudder_setAngle(test_angles[i]);
     HAL_Delay(1000);
   }

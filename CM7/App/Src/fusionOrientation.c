@@ -129,7 +129,10 @@ void fusionOrientation_handler(void *argument)
 
             MetadataIMU_t imu = {0};
             if (!sensorIMU_getMetadata(&imu)) { fusionOrientation_printf("Failed to get IMU metadata"); continue; }
-            if (imu.valid != 0 && imu.valid < 0x10  && imu.sequence != imu_sequence_prev)
+            // A failed read leaves mag at 0,0,0, which turns into a heading of 0 + offsets (101 deg). Publish
+            // nothing: the heading PID sees the orientation go stale and lets the arbiter center the rudder
+            if (imu.valid == VALIDITY_UNKNOWN || imu.valid >= VALIDITY_UNTRUSTED) { continue; }
+            if (imu.sequence != imu_sequence_prev)
             {
                 imu_sequence_prev = imu.sequence;
 

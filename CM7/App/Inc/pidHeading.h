@@ -20,7 +20,6 @@
 #define PID_HEADING_KD 0.0f
 #define PID_HEADING_RUDDER_LIMIT 35.0f // degree limit for either side of the rudder
 #define PID_HEADING_HOLD_DELAY 5000u  // ms after the first heading before locking the target
-#define PID_HEADING_FROZEN 3000u   // ms without any heading change before the IMU is treated as dead
 
 extern TaskHandle_t pidHeading_task;
 

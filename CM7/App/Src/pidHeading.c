@@ -2,6 +2,7 @@
 #include "pid.h"
 #include "arbiterRudder.h"
 #include "telemetry.h"
+#include "sensorIMU.h"
 
 #include <math.h>
 
@@ -44,8 +45,6 @@ void pidHeading_handler(void *argument)
 
     bool have_heading = false;
     TickType_t first_heading_tick = 0;
-    uint16_t last_heading = 0;
-    TickType_t last_change_tick = 0;
     uint32_t loop_count = 0;
 
     // loop that runs at 20 hz, reading the heading and updating the rudder
@@ -58,7 +57,6 @@ void pidHeading_handler(void *argument)
             ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
             pid_restart = true;                 // history from before it was off is stale
             lastWakeup = xTaskGetTickCount();   // do not try to catch up on the missed cycles
-            last_change_tick = lastWakeup;      // a steady heading while off is not a frozen IMU
             continue;                           // check again, it may have been turned off again already
         }
 
@@ -67,10 +65,11 @@ void pidHeading_handler(void *argument)
         }
         TickType_t now = xTaskGetTickCount();
 
-        // No heading yet so send nothing and let the arbiter center
+        // No heading, or none since the IMU stopped reading: send nothing and let the arbiter center
         TelemetryBoatGlobalOrientation_t orientation;
-        if (telemetry_getBoatGlobalOrientation(&orientation) != TELEMETRY_OK) {
-            pidHeading_printf("Global orientation unavailable.");
+        if (telemetry_getBoatGlobalOrientation(&orientation) != TELEMETRY_OK ||
+            (HAL_GetTick() - orientation.timestamp) > SENSOR_IMU_STALE) {
+            pidHeading_printf("Global orientation unavailable or stale.");
             pid_restart = true;
             continue;
         }
@@ -79,21 +78,8 @@ void pidHeading_handler(void *argument)
         if (!have_heading) {
             have_heading = true;
             first_heading_tick = now;
-            last_heading = heading;
-            last_change_tick = now;
             pidHeading_printf("First heading %u, holding in %u ms", heading, PID_HEADING_HOLD_DELAY);
         }
-
-        // the heading will wobble a little so if it hasn't changed for a while, it is dead 
-        // if (heading != last_heading) {
-        //     last_heading = heading;
-        //     last_change_tick = now;
-        // }
-        // if ((now - last_change_tick) > pdMS_TO_TICKS(PID_HEADING_FROZEN)) {
-        //     pidHeading_printf("Heading frozen.");
-        //     pid_restart = true;
-        //     continue;
-        // }
 
         // With no target from LoRa, hold whatever heading the boat settles on after boot
         if (target_heading == PID_HEADING_NO_TARGET) {

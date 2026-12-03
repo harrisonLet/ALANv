@@ -53,6 +53,7 @@ typedef struct {
      * - Precision: 1 degree
      */
     int16_t ang_wind_r;
+    uint32_t timestamp; // HAL_GetTick() when published, set by telemetry_setWind
 } TelemetryWind_t;
 
 #define TELEMETRY_WIND_STR_SIZE 64

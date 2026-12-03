@@ -1,6 +1,7 @@
 #include "processLSP.h"
 #include "pidSail.h"
 #include "telemetry.h"
+#include "sensorWind.h"
 #include "arbiterTail.h"
 
 #include <stdlib.h>
@@ -53,9 +54,9 @@ void processLSP_handler(void *argument){
             continue;
         }
 
-        // No wind reading yet, so leave pidSail on its last target
+        // No wind reading, or none since the vane stopped reading: leave pidSail on its last target
         TelemetryWind_t wind;
-        if (telemetry_getWind(&wind) != TELEMETRY_OK)
+        if (telemetry_getWind(&wind) != TELEMETRY_OK || (HAL_GetTick() - wind.timestamp) > SENSOR_WIND_STALE)
         {
             continue;
         }

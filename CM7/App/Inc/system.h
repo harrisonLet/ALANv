@@ -23,6 +23,11 @@
 
 #include "shared_configuration.h"
 
+// Set in main.c before anything else runs. Warm = the watchdog or the reset button: the sensors kept power, so the
+// sail encoder keeps its power-up zero and the servos skip the boot sweep. Cold = power cycle or a new flash
+extern bool reset_was_warm;
+extern bool boot_cm4_timeout;   // the CM4 did not answer the dual-core boot handshake
+
 #define STM32H755_CLOCK_RATE 64000000
 #define SYSTEM_TICK_RATE_HZ 1000u // configTICK_RATE_HZ contains a cast, so it cannot be used in #if checks
 _Static_assert(SYSTEM_TICK_RATE_HZ == configTICK_RATE_HZ, "SYSTEM_TICK_RATE_HZ must match configTICK_RATE_HZ");

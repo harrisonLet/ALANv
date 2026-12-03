@@ -53,6 +53,7 @@ typedef struct {
      * - Precision: 1 degree
      */
     uint16_t ang_port;
+    uint32_t timestamp; // HAL_GetTick() when published, set by telemetry_setMainSail
 } TelemetryMainSail_t;
 
 #define TELEMETRY_MAIN_SAIL_STR_SIZE 64

@@ -12,6 +12,7 @@
 #include "stm32h7xx_nucleo.h"
 
 #include "controller.h"
+#include "system.h"
 
 
 /* Private includes ----------------------------------------------------------*/
@@ -38,9 +39,15 @@
 
 COM_InitTypeDef BspCOMInit;
 
+bool reset_was_warm;      // see system.h
+bool boot_cm4_timeout;    // see system.h
+static uint32_t boot_build_id __attribute__((section(".noinit")));   // build ID of the image that ran before this reset
+extern const uint8_t g_build_id[];                                   // GNU build-id note, placed by the linker script
+
 /* Private function prototypes -----------------------------------------------*/
 
 void SystemClock_Config(void);
+static void watchdog_start(void);
 
 /* Private user code ---------------------------------------------------------*/
 
@@ -62,13 +69,22 @@ int main(void)
   // 5) Perform the hardware initialization 
   // 6) Start the RTOS scheduler.
 
-  uint16_t timeout = 0xFFFF;
+  // Cold: power cycle, brownout, software reset (a debugger flash), or a different image than last time (also a
+  // flash). Warm: the watchdog or the reset button, where the sensors kept power and the sail is not at 0
+  bool cold = __HAL_RCC_GET_FLAG(RCC_FLAG_PORRST) || __HAL_RCC_GET_FLAG(RCC_FLAG_BORRST) || __HAL_RCC_GET_FLAG(RCC_FLAG_SFTRST);
+  __HAL_RCC_CLEAR_RESET_FLAGS();   // the flags stick until cleared, so a later reset would still look like this one
+  uint32_t build_id;
+  memcpy(&build_id, g_build_id + 16, sizeof(build_id));   // first 4 bytes of the hash, after the 16-byte note header
+  reset_was_warm = !cold && boot_build_id == build_id;
+  boot_build_id = build_id;
+
+  int32_t timeout = 0xFFFF;   // signed, so the "< 0" checks below can fire
 
   #if defined(DUAL_CORE_BOOT_SYNC_SEQUENCE)
   __HAL_RCC_HSEM_CLK_ENABLE();
   HAL_HSEM_FastTake(HSEM_ID_0);
   while((__HAL_RCC_GET_FLAG(RCC_FLAG_D2CKRDY) != RESET) && (timeout-- > 0));
-  if ( timeout < 0 ) { Error_Handler(); }
+  if ( timeout < 0 ) { boot_cm4_timeout = true; }   // reported in hardware_init; the boat still runs without the radio
   #endif
   
   HAL_Init();
@@ -98,14 +114,29 @@ int main(void)
 
   #if defined(DUAL_CORE_BOOT_SYNC_SEQUENCE) && defined(CM4_ENABLE)
   HAL_HSEM_Release(HSEM_ID_0,0);
+  timeout = 0xFFFF;
   while((__HAL_RCC_GET_FLAG(RCC_FLAG_D2CKRDY) == RESET) && (timeout-- > 0));
-  if ( timeout < 0 ) { Error_Handler(); }
+  if ( timeout < 0 ) { boot_cm4_timeout = true; }
   #endif
 
   #if defined(CM7_ENABLE)
   rtos_init();
+  watchdog_start();   // after the init delays (servo sweep, GPS boot), which are longer than its timeout
   vTaskStartScheduler();
   #endif
+}
+
+// IWDG1 runs from the 32 kHz LSI: /64 = 500 Hz, 1000 counts = 2 s. The idle task refreshes it (controller.c),
+// so a fault, or any task hogging the CPU for 2 s, resets the board. 2 s leaves room for the GPS reconfigure
+static void watchdog_start(void)
+{
+  __HAL_DBGMCU_FREEZE_IWDG1();   // paused while the debugger halts the core
+  IWDG1->KR  = 0xCCCC;           // start
+  IWDG1->KR  = 0x5555;           // unlock PR and RLR
+  IWDG1->PR  = 4;                // /64
+  IWDG1->RLR = 1000;
+  while (IWDG1->SR != 0) {}      // wait for the new values to reach the watchdog
+  IWDG1->KR  = 0xAAAA;           // refresh
 }
 
 /**

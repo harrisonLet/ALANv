@@ -30,6 +30,7 @@
 #include "projdefs.h"
 #include "stm32h7xx_hal_gpio.h"
 #include "telemetry.h"
+#include "i2cRecover.h"
 
 #include "queue.h"
 
@@ -100,6 +101,11 @@ static uint8_t metadata_sequence;
 static uint16_t metadata_magnitude_cache;
 static uint8_t metadata_agc_cache;
 static uint16_t metadata_angle_offset;
+
+// The power-up zero, kept through a warm reset (watchdog, reset button) where the sail is not at 0 any more.
+// The AS5600 stays powered, so its raw angle still means the same thing. check = ~offset rejects garbage RAM
+#define ENCODER_SAVED_MAGIC 0x5A11AB1Eu
+static struct { uint32_t magic; uint16_t offset; uint16_t check; } saved_zero __attribute__((section(".noinit")));
 
 static HAL_StatusTypeDef AS5600_readRegs(uint8_t reg, uint8_t *buf, uint16_t len);
 static HAL_StatusTypeDef AS5600_writeReg(uint8_t reg, uint8_t value) __attribute__((unused)); // it is possible we will need to write offsets to the sensor in the future
@@ -207,8 +213,10 @@ void sensorEncoder_handler(void *argument)
     sensorEncoder_printf("sensorEncoder_handler start. Poll: %u ms", 1000 / SENSOR_ENCODER_FREQUENCY);
     
     sensorEncoder_printf("    - init telemetry offset");
+    bool have_saved = reset_was_warm && saved_zero.magic == ENCODER_SAVED_MAGIC && saved_zero.check == (uint16_t)~saved_zero.offset;
+    if (have_saved) { metadata_angle_offset = saved_zero.offset; sensorEncoder_printf("        - warm reset, kept the power-up zero"); }
     uint8_t buf[3];
-    for (uint8_t i = 0; i < 10; i++)
+    for (uint8_t i = 0; i < 10 && !have_saved; i++)
     {
         sensorEncoder_printf("        - attempt %u", i+1);
         if (AS5600_readRegs(AS5600_STATUS, buf, 3) != HAL_OK) 
@@ -221,8 +229,12 @@ void sensorEncoder_handler(void *argument)
         }
     }
     sensorEncoder_printf("    - telemetry offset: %u", metadata_angle_offset);
+    saved_zero.offset = metadata_angle_offset;
+    saved_zero.check = (uint16_t)~metadata_angle_offset;
+    saved_zero.magic = ENCODER_SAVED_MAGIC;
     
     TickType_t lastWake = xTaskGetTickCount();
+    uint8_t fails = 0;
     for(;;)
     {
         // Read Frequency
@@ -239,9 +251,14 @@ void sensorEncoder_handler(void *argument)
         {
             sensorEncoder_printf("ERROR: Failed to read AS5600 registers, HAL status: %d", status_read);
             metadata.valid = VALIDITY_ERROR;
+            if (++fails >= I2C_RECOVER_AFTER) {
+                fails = 0;
+                sensorEncoder_printf("I2C bus recovery: %d", i2cRecover(&i2c_handler, GPIOB, GPIO_PIN_6, GPIO_PIN_7, GPIO_AF4_I2C1, GPIO_PULLUP));
+            }
         }
         else
         {
+            fails = 0;
             // Weak magnet (ML) is only untrusted when the field is too low to read reliably
             if      (metadata.status & AS5600_STATUS_MH)                { metadata.valid = VALIDITY_UNTRUSTED_OVER_SATURATION; }
             else if ((metadata.status & AS5600_STATUS_MD) == 0)         { metadata.valid = VALIDITY_UNTRUSTED; }

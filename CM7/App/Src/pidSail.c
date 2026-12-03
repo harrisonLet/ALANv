@@ -2,6 +2,7 @@
 #include "pid.h"
 #include "arbiterTail.h"
 #include "telemetry.h"
+#include "sensorEncoder.h"
 
 #include <math.h>
 
@@ -62,9 +63,10 @@ void pidSail_handler(void *argument)
             continue;
         }
 
-        // No encoder reading yet, so send nothing
+        // No encoder reading, or none since the encoder stopped reading: send nothing and the arbiter parks the tail
         TelemetryMainSail_t main_sail;
-        if (telemetry_getMainSail(&main_sail) != TELEMETRY_OK) {
+        if (telemetry_getMainSail(&main_sail) != TELEMETRY_OK ||
+            (HAL_GetTick() - main_sail.timestamp) > SENSOR_ENCODER_STALE) {
             pid_restart = true;
             continue;
         }
