@@ -94,6 +94,15 @@ char *MetadataEncoder_toString(const MetadataEncoder_t *metadata, char buf[METAD
 // GPS Sensor
 #define METADATA_GPS_RAW_STR_SIZE 128u
 
+typedef enum {
+    GNSSFIX_NO_FIX                  = 0,
+    GNSSFIX_DEAD_RECKONING          = 1,
+    GNSSFIX_2D                      = 2,
+    GNSSFIX_3D                      = 3,
+    GNSSFIX_GNSS_AND_DEAD_RECKONING = 4,
+    GNSSFIX_TIME_ONLY               = 5
+} GNSSFixType_e;
+
 /**
  * Represents metadata associated with the GPS readings.
  *
@@ -121,10 +130,72 @@ typedef struct {
     uint8_t sequence; /**< Sequence number of the measurement, used to ensure a measurment is actually new */
 } MetadataGPS_t;
 
+typedef struct {
+    uint32_t accuracy; /**< 0xC Time accuracy estimate (UTC) in ns */
+    uint16_t year;  /**< 0x4 Year (UTC) */
+    uint8_t  month; /**< 0x6 Month, range 1..12 (UTC) */
+    uint8_t  day;   /**< 0x7 Day of month, range 1..31 (UTC) */
+    uint8_t  hour;  /**< 0x8 Hour of day, range 0..23 (UTC) */
+    uint8_t  min;   /**< 0x9 Minute of hour, range 0..59 (UTC) */
+    uint8_t  sec;   /**< 0xA Seconds of minute, range 0..60 (UTC) */
+    struct {
+        uint8_t date : 1; /**< 0xB b0 valid UTC Date */
+        uint8_t time : 1; /**< 0xB b1 valid UTC time of day */
+        uint8_t full : 1; /**< 0xB b2 UTC time of day has been fully resolved */
+        uint8_t mag  : 1; /**< 0xB b3 valid magnetic declination */
+        uint8_t      : 4;
+    } valid;
+} MetadataGPS2Time_t;
+
+typedef struct {
+    uint32_t accuracy_horizontal; /**< 0x28 Horizontal accuracy estimate (mm) */
+    uint32_t accuracy_vertical;   /**< 0x2C Vertical accuracy estimate (mm) */
+    int32_t  lon;  /**< 0x18 Longitude (deg*1e-7) */
+    int32_t  lat;  /**< 0x1C Latitude (deg*1e-7) */
+    int32_t  alt;  /**< 0x20 Height above ellipsoid (mm) */
+    uint16_t pDOP; /**< 0x4C Position DOP (1e-2) */
+    struct {
+        uint8_t fix          : 1; /**< 0x15 b0 valid fix */
+        uint8_t differential : 1; /**< 0x15 b1 differential fix */
+        uint8_t invalid      : 1; /**< 0x4E b0 invalid lon, lat, height, and hMSL */
+        uint8_t              : 5;
+    } valid;
+} MetadataGPS2Pos_t;
+
+typedef struct {
+    uint32_t accuracy; /**< 0x44 Speed accuracy estimate (mm/s) */
+    int32_t  north;  /**< 0x30 NED north velocity (mm/s) */
+    int32_t  east;   /**< 0x34 NED east velocity (mm/s) */
+    int32_t  down;   /**< 0x38 NED down velocity (mm/s) */
+    int32_t  ground; /**< 0x3C Ground speed 2D (mm/s) */
+} MetadataGPS2Vel_t;
+
+typedef struct {
+    uint32_t accuracy; /**< 0x48 Heading accuracy estimate (deg*1e-5) */
+    int32_t  heading; /**< 0x40 Heading of motion 2D (deg*1e-5) */
+} MetadataGPS2Heading_t;
+
+typedef struct {
+    MetadataGPS2Time_t time; /**< GPS time */
+    MetadataGPS2Pos_t pos; /**< GPS position */
+    MetadataGPS2Vel_t vel; /**< GPS velocity */
+    MetadataGPS2Heading_t heading; /**< GPS heading */
+    
+    uint8_t  fixType; /**< 0x14 GNSS Fix Type */
+    uint8_t  satellites; /**< 0x17 Number of stelites used in Nav Solution */
+
+    uint32_t timestamp; /**< Timestamp for when the measurement was taken, measured in ms */
+    uint8_t valid; /**< Indicates if the measurement is valid */
+    uint8_t sequence; /**< Sequence number of the measurement, used to ensure a measurment is actually new */
+} MetadataGPS2_t;
+
 #define METADATA_GPS_COG_NONE 0xFFFFu // cog_deg when RMC has no course
 
 #define METADATA_GPS_STR_SIZE 256u
 char *MetadataGPS_toString(const MetadataGPS_t *metadata, char buf[METADATA_GPS_STR_SIZE]);
+
+#define METADATA_GPS2_STR_SIZE 256u
+char *MetadataGPS2_toString(const MetadataGPS2_t *metadata, char buf[METADATA_GPS2_STR_SIZE]);
 
 
 
@@ -137,6 +208,7 @@ char *MetadataGPS_toString(const MetadataGPS_t *metadata, char buf[METADATA_GPS_
  * SENSOR: Inertial Measurement Unit (IMU)
  */
 typedef struct {
+    int16_t mag[3];    /**< Magnetometer readings */
     int16_t quat[4];   /**< Fused quaternion readings, measured at a scale of 16384 units to one quaternion, i.e it's a fixed point decimal with 14 decimal places of precision, there is no easy conversion here */
     int16_t lnAc[3];   /**< Fused linear acceleration readings */
     int8_t tmp[1];     /**< Temperature reading */

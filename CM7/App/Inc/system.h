@@ -29,7 +29,12 @@ _Static_assert(SYSTEM_TICK_RATE_HZ == configTICK_RATE_HZ, "SYSTEM_TICK_RATE_HZ m
 #define RAD2DEG 57.29577951308232f
 #define DEG2RAD 0.017453292519943295f
 
-#define DEBUG_PRINTF(tag, fmt, ...) printf("%s " fmt "\r\n", tag, ##__VA_ARGS__)
+#define TWO_PI_F 6.28318530718f
+#define PI_F 3.14159265359f
+
+// Formats the whole line into one buffer and writes it under a mutex so tasks cannot interleave output
+void debug_printf(const char *tag, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+#define DEBUG_PRINTF(tag, fmt, ...) debug_printf(tag, fmt "\r\n", ##__VA_ARGS__)
 
 #define ANG_WRAP_180(angle) ((int16_t)(((((angle) + 180) % 360 + 360) % 360) - 180))
 #define ANG_WRAP_360(angle) ((uint16_t)((((angle) % 360) + 360) % 360))
@@ -37,11 +42,11 @@ _Static_assert(SYSTEM_TICK_RATE_HZ == configTICK_RATE_HZ, "SYSTEM_TICK_RATE_HZ m
 #define RTOS_MIN_STACK 128
 
 typedef enum {
-    HARDWARE_INIT_SUCCESS,
-    HARDWARE_INIT_FAIL
+    HARDWARE_INIT_SUCCESS = 0x0,
+    HARDWARE_INIT_FAIL    = 0x1
 } HardwareInit_e;
 
 typedef enum {
-    RTOS_INIT_SUCCESS,
-    RTOS_INIT_FAIL
+    RTOS_INIT_SUCCESS = 0x0,
+    RTOS_INIT_FAIL    = 0x1
 } RtosInit_e;

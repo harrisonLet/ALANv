@@ -131,6 +131,12 @@
         border: 1px solid #333
     }
 
+    canvas.dial {
+        width: 100%;
+        max-width: 240px;
+        height: 240px
+    }
+
     textarea {
         width: 100%;
         height: 140px;
@@ -227,25 +233,145 @@
     }
     const COLORS = ['#4af', '#fa4', '#7fdc7f', '#e7e', '#ee6'];
     function drawAll(id) {
+        if (exts.find(e => e.id === id)?.display === 'map') return drawMap(id);
         for (const k in series) if (series[k].ext === id) draw(series[k]);
+    }
+    function drawDial(s, p) {
+        if (!s.canvas) { s.canvas = document.createElement('canvas'); s.canvas.className = 'dial'; p.querySelector('.charts').prepend(s.canvas); }
+        const c = s.canvas, w = c.width = c.clientWidth * 2, h = c.height = c.clientHeight * 2, x = c.getContext('2d');
+        const labels = Object.keys(s.traces), last = l => { const v = s.traces[l].v; return v[v.length - 1]; };
+        const deg = last(labels[0]), r = Math.min(w, h) / 2 - 30, cx = w / 2, cy = h / 2 + 8;
+        const rad = d => d * Math.PI / 180, heading = s.name === 'heading';
+        x.font = '20px monospace'; x.fillStyle = '#aaa';
+        x.fillText(s.name + ' ' + labels.map(l => (l ? l + ' ' : '') + last(l)).join(' / ') + '°', 10, 22);
+        x.strokeStyle = '#555'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
+        for (let a = 0; a < 360; a += 30) { // fixed ticks; the top one is the 0 / level reference
+            const ux = Math.sin(rad(a)), uy = -Math.cos(rad(a));
+            x.strokeStyle = a ? '#444' : '#c44'; x.beginPath();
+            x.moveTo(cx + ux * (r - 12), cy + uy * (r - 12)); x.lineTo(cx + ux * r, cy + uy * r); x.stroke();
+        }
+        (heading ? labels : [labels[0]]).forEach((l, k) => {
+            x.save(); x.translate(cx, cy); x.rotate(rad(last(l))); x.lineWidth = 4;
+            if (heading) { // one needle per source, pointing to its heading
+                x.strokeStyle = x.fillStyle = COLORS[k % COLORS.length]; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -r + 20); x.stroke();
+                x.beginPath(); x.moveTo(0, -r + 6); x.lineTo(-10, -r + 30); x.lineTo(10, -r + 30); x.fill();
+            } else { // horizon bar rotates; level when horizontal
+                x.strokeStyle = '#7fdc7f'; x.beginPath(); x.moveTo(-r + 6, 0); x.lineTo(r - 6, 0); x.stroke();
+                x.fillStyle = '#7fdc7f'; x.beginPath(); x.arc(0, -14, 6, 0, 7); x.fill();
+            }
+            x.restore();
+            if (heading && l) { x.fillStyle = COLORS[k % COLORS.length]; x.fillText(l, 10, 46 + 22 * k); }
+        });
+    }
+
+    // ── GPS map: series "<path> lat" / "<path> lon" become paths over cached tiles ──
+    const maps = {}, tileImgs = new Map(), TS = 256, TILE_MAX_Z = 19;
+    const mercator = (lat, lon, z) => {
+        const n = TS * 2 ** z, sn = Math.sin(lat * Math.PI / 180);
+        return [(lon + 180) / 360 * n, (0.5 - Math.log((1 + sn) / (1 - sn)) / (4 * Math.PI)) * n];
+    };
+    function mapPaths(id) {
+        const out = [];
+        for (const k in series) {
+            const e = series[k]; if (e.ext !== id || !e.name.endsWith(' lat')) continue;
+            const base = e.name.slice(0, -4), lon = series[id + '/' + base + ' lon'];
+            if (!lon) continue;
+            const la = e.traces[''], lo = lon.traces[''], n = Math.min(la.v.length, lo.v.length);
+            out.push({ name: base, lat: la.v.slice(0, n), lon: lo.v.slice(0, n) });
+        }
+        return out;
+    }
+    function mapTile(z, x, y) {
+        const key = `${z}/${x}/${y}`; let t = tileImgs.get(key);
+        if (!t) {
+            t = { img: new Image(), ok: false };
+            t.img.onload = () => { t.ok = true; for (const id in maps) drawMap(id); };
+            t.img.src = '/tiles/' + key; tileImgs.set(key, t);
+        }
+        return t;
+    }
+    function drawMap(id) {
+        const p = pane(id); if (p.hidden) return;
+        const m = maps[id] ??= { view: null, follow: true };
+        if (!m.canvas) {
+            p.querySelector('.cards').remove();
+            const wrap = document.createElement('div'); wrap.style.cssText = 'position:relative';
+            m.canvas = document.createElement('canvas'); m.canvas.style.cssText = 'display:block;width:100%;height:calc(100vh - 170px);cursor:grab';
+            m.btn = document.createElement('button'); m.btn.textContent = 'Fit to data';
+            m.btn.style.cssText = 'position:absolute;top:8px;right:8px';
+            m.btn.onclick = () => { m.view = null; drawMap(id); };
+            wrap.append(m.canvas, m.btn); p.querySelector('.charts').replaceWith(wrap);
+            let drag = null;
+            m.canvas.onmousedown = e => { drag = [e.clientX, e.clientY]; m.canvas.style.cursor = 'grabbing'; };
+            window.addEventListener('mouseup', () => { drag = null; m.canvas.style.cursor = 'grab'; });
+            window.addEventListener('mousemove', e => {
+                if (!drag || !m.view) return;
+                const [cx, cy] = mercator(m.view.lat, m.view.lon, m.view.z), k = m.canvas.width / m.canvas.clientWidth;
+                const nx = cx - (e.clientX - drag[0]) * k, ny = cy - (e.clientY - drag[1]) * k, n = TS * 2 ** m.view.z;
+                m.view.lon = nx / n * 360 - 180; m.view.lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * ny / n))) * 180 / Math.PI;
+                drag = [e.clientX, e.clientY]; drawMap(id);
+            });
+            m.canvas.onwheel = e => {
+                e.preventDefault(); if (!m.view) return;
+                m.view.z = Math.max(1, Math.min(TILE_MAX_Z + 2, m.view.z + (e.deltaY < 0 ? 0.5 : -0.5))); drawMap(id);
+            };
+        }
+        const paths = mapPaths(id), c = m.canvas, w = c.width = c.clientWidth * 2, h = c.height = c.clientHeight * 2, x = c.getContext('2d');
+        if (!m.view) { // fit all points
+            const la = paths.flatMap(q => q.lat), lo = paths.flatMap(q => q.lon);
+            if (la.length) {
+                const a = Math.min(...la), b = Math.max(...la), l0 = Math.min(...lo), l1 = Math.max(...lo);
+                let z = TILE_MAX_Z;
+                for (; z > 1; z--) { const [x0, y0] = mercator(b, l0, z), [x1, y1] = mercator(a, l1, z); if (x1 - x0 < w * 0.8 && y1 - y0 < h * 0.8) break; }
+                m.view = { lat: (a + b) / 2, lon: (l0 + l1) / 2, z: Math.min(z, 18) };
+            }
+        }
+        x.fillStyle = '#0f2a3f'; x.fillRect(0, 0, w, h);
+        if (!m.view) { x.fillStyle = '#aaa'; x.font = '24px monospace'; x.fillText('waiting for GPS positions...', 20, 40); return; }
+        const v = m.view, tz = Math.max(0, Math.min(TILE_MAX_Z, Math.round(v.z)));
+        const toScreen = (lat, lon) => { const [px, py] = mercator(lat, lon, v.z), [cx, cy] = mercator(v.lat, v.lon, v.z); return [w / 2 + px - cx, h / 2 + py - cy]; };
+        for (const z of [tz - 3, tz - 2, tz - 1, tz]) { // coarse layers first so cache gaps still show something
+            if (z < 0) continue;
+            const sc = 2 ** (v.z - z), size = TS * sc, n = 2 ** z, [cx, cy] = mercator(v.lat, v.lon, z);
+            const x0 = Math.floor((cx - w / 2 / sc) / TS), x1 = Math.floor((cx + w / 2 / sc) / TS);
+            const y0 = Math.max(0, Math.floor((cy - h / 2 / sc) / TS)), y1 = Math.min(n - 1, Math.floor((cy + h / 2 / sc) / TS));
+            if ((x1 - x0 + 1) * (y1 - y0 + 1) > 150) continue;
+            for (let tx = x0; tx <= x1; tx++) for (let ty = y0; ty <= y1; ty++) {
+                const t = mapTile(z, ((tx % n) + n) % n, ty); if (!t.ok) continue;
+                x.drawImage(t.img, Math.floor(w / 2 + (tx * TS - cx) * sc), Math.floor(h / 2 + (ty * TS - cy) * sc), Math.ceil(size) + 1, Math.ceil(size) + 1);
+            }
+        }
+        x.font = '22px monospace'; x.lineWidth = 3;
+        paths.forEach((q, k) => {
+            const col = COLORS[k % COLORS.length]; x.strokeStyle = x.fillStyle = col;
+            x.beginPath(); q.lat.forEach((la, i) => { const [sx, sy] = toScreen(la, q.lon[i]); i ? x.lineTo(sx, sy) : x.moveTo(sx, sy); }); x.stroke();
+            const n = q.lat.length - 1, [ex, ey] = toScreen(q.lat[n], q.lon[n]);
+            x.beginPath(); x.arc(ex, ey, 8, 0, 7); x.fill();
+            x.fillStyle = '#000'; x.fillRect(12, 12 + 30 * k, 360, 28); x.fillStyle = col;
+            x.fillText(`${q.name}: ${q.lat[n].toFixed(6)}, ${q.lon[n].toFixed(6)}`, 16, 34 + 30 * k);
+        });
     }
     function draw(s) {
         const ext = exts.find(e => e.id === s.ext), p = pane(s.ext), labels = Object.keys(s.traces);
-        if (!s.card) {
+        if (!s.card && ext && ext.cards === false) { /* cards hidden for this extractor */ }
+        else if (!s.card) {
             s.card = document.createElement('div'); s.card.className = 'card'; s.card.innerHTML = '<span></span><b></b>';
             p.querySelector('.cards').appendChild(s.card);
         }
-        s.card.firstChild.textContent = s.name;
-        s.card.lastChild.textContent = labels.map(l => {
+        if (s.card) s.card.firstChild.textContent = s.name;
+        if (s.card) s.card.lastChild.textContent = labels.map(l => {
             const v = s.traces[l].v; return (l ? l + ' ' : '') + v[v.length - 1];
         }).join(' / ') + (s.total != null ? ' / ' + s.total : '');
+        if (ext && ext.display === 'map') return drawMap(s.ext);
         if (!ext || ext.display !== 'graphs' || p.hidden) return;
+        if (ext.dials && ext.dials.includes(s.name)) return drawDial(s, p);
         if (!s.canvas) { s.canvas = document.createElement('canvas'); p.querySelector('.charts').appendChild(s.canvas); }
         const c = s.canvas, w = c.width = c.clientWidth * 2, h = c.height = c.clientHeight * 2, x = c.getContext('2d');
         if (ext.window) for (const l of labels) { const tr = s.traces[l]; while (tr.t.length > 1 && tr.t[0] < nowT - ext.window) { tr.t.shift(); tr.v.shift(); } }
         const all = labels.flatMap(l => s.traces[l].v);
         let lo = Math.min(...all), hi = Math.max(...all); if (s.total != null) hi = Math.max(hi, s.total);
         if (ext.ymin != null) lo = ext.ymin; if (ext.ymax != null) hi = ext.ymax;
+        const yr = ext.yranges && ext.yranges[s.name]; if (yr) { lo = yr[0]; hi = yr[1]; }
         if (lo == hi) { lo -= 1; hi += 1 }
         const first = labels[0], tEnd = s.traces[first].t;
         const t1 = ext.window ? Math.max(nowT, ext.window) : tEnd[tEnd.length - 1], t0 = ext.window ? t1 - ext.window : tEnd[0];

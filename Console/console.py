@@ -20,6 +20,9 @@ drawn as separate lines on that same graph (e.g. "now" and "peak").
 
 DISPLAY chooses how the extractor's tab renders its series: "graphs" (default: a current-value
 card plus a graph over time per series) or "value" (current-value cards only).
+CARDS = False hides the current-value cards; YRANGES = {series: (min, max)} fixes the axis per series.
+DISPLAY = "map" draws series named "<path> lat" / "<path> lon" as paths on a map using tiles/.
+DIALS (optional list of series names) draws those series as spinning dials (0 degrees = level/north) instead of graphs.
 Graph options (all optional): WINDOW (seconds; graph rolls and shows only the last N seconds
 instead of the whole run), YMIN / YMAX (fixed vertical axis limits).
 Each enabled extractor gets its own tab in the page.
@@ -46,6 +49,7 @@ import serial
 
 HERE = Path(__file__).parent
 EXTRACTOR_DIR = HERE / "extractors"
+TILE_DIR = HERE / "tiles"  # map tiles, same z/x/y.jpg layout as ground_station/tiles
 ENABLED_PATH = HERE / "extractors_enabled.json"
 LOG_DIR = HERE / ("log_" + datetime.now().strftime("%Y%m%d"))
 DEFAULT_ENABLED = ["stack"]
@@ -69,7 +73,7 @@ def load_extractors():
         if path.name.startswith("_"):
             continue
         eid = path.stem
-        entry = {"id": eid, "name": eid, "short": eid, "description": "", "display": "graphs", "window": None, "ymin": None, "ymax": None, "module": None, "error": "", "enabled": eid in enabled}
+        entry = {"id": eid, "name": eid, "short": eid, "description": "", "display": "graphs", "window": None, "dials": [], "cards": True, "yranges": {}, "ymin": None, "ymax": None, "module": None, "error": "", "enabled": eid in enabled}
         try:
             spec = importlib.util.spec_from_file_location(f"extractor_{eid}", path)
             mod = importlib.util.module_from_spec(spec)
@@ -77,7 +81,7 @@ def load_extractors():
             if not callable(getattr(mod, "extract", None)):
                 raise AttributeError("missing extract(line) function")
             entry.update(module=mod, name=getattr(mod, "NAME", eid), short=getattr(mod, "SHORT", getattr(mod, "NAME", eid)), description=getattr(mod, "DESCRIPTION", ""),
-                         display=getattr(mod, "DISPLAY", "graphs"), window=getattr(mod, "WINDOW", None),
+                         display=getattr(mod, "DISPLAY", "graphs"), window=getattr(mod, "WINDOW", None), dials=list(getattr(mod, "DIALS", [])), cards=getattr(mod, "CARDS", True), yranges=dict(getattr(mod, "YRANGES", {})),
                          ymin=getattr(mod, "YMIN", None), ymax=getattr(mod, "YMAX", None))
         except Exception as e:
             entry["error"] = f"{type(e).__name__}: {e}"
@@ -96,14 +100,14 @@ def set_enabled(ids):
 
 def extractor_list():
     with lock:
-        return [{k: e[k] for k in ("id", "name", "short", "description", "display", "window", "ymin", "ymax", "error", "enabled")} for e in extractors.values()]
+        return [{k: e[k] for k in ("id", "name", "short", "description", "display", "window", "dials", "cards", "yranges", "ymin", "ymax", "error", "enabled")} for e in extractors.values()]
 
 
 def handle_line(line):
     now = time.time() - t0
     with lock:
         log_lines.append(line)
-        raw_file.write(line + "\n")
+        raw_file.write(f"{time.strftime('%Y%m%d [%H:%M:%S]')} " + line + "\n")
         raw_file.flush()
         for e in extractors.values():
             if not e["enabled"] or e["module"] is None:
@@ -129,8 +133,14 @@ def send(cmd):
 
 
 def random_command(bad):
-    options = [f"heading {random.randint(0, 359)}", f"rudder {random.randint(-90, 90)}",
-               f"tail {random.randint(-90, 90)}", f"sail {random.randint(-180, 180)}", "status", "center"]
+    options = [
+        # f"heading {random.randint(0, 359)}", 
+        f"rudder {random.randint(-90, 90)}",
+        # f"tail {random.randint(-90, 90)}", 
+        # f"sail {random.randint(-180, 180)}", 
+        # "status", 
+        # "center"
+    ]
     if bad:
         options += ["heading 99999", "heading -5", "heading", "xyzzy " + "A" * 80]
     return random.choice(options)
@@ -194,6 +204,13 @@ class Handler(BaseHTTPRequestHandler):
                                         "stress": {"running": stress["running"], "sent": stress["sent"]}}))
         elif u.path == "/api/extractors":
             self.reply(json.dumps(extractor_list()))
+        elif u.path.startswith("/tiles/"):
+            parts = u.path[len("/tiles/"):].split("/")
+            tile = TILE_DIR.joinpath(*parts).with_suffix(".jpg") if len(parts) == 3 and all(x.isdigit() for x in parts) else None
+            if tile and tile.is_file():
+                self.reply(tile.read_bytes(), "image/jpeg")
+            else:
+                self.reply("no tile", "text/plain", 404)
         else:
             self.reply("not found", "text/plain", 404)
 

@@ -39,11 +39,11 @@ typedef struct {
     double   lon;               // degrees, + = east, from fusion
     uint16_t heading;           // 0..359 deg true, from fusion
     int16_t  ang_wind;          // apparent wind, -180..180 deg vs the bow, + = from starboard
-    float    sog_mps;           // speed over ground, m/s, from GPS RMC
+    float    sog_mps;           // speed over ground, m/s, from the fused GPS velocity
     uint16_t cog_deg;           // course over ground, 0..359 true
-    bool     vel_valid;         // RMC status 'A' and fresh
+    bool     vel_valid;         // fused velocity available and the GPS fix is valid and fresh
 
-    uint8_t  gps_valid;         // Validity_e, from sensorGPS_getMetadata()
+    uint8_t  gps_valid;         // Validity_e, from sensorGPS2_getMetadata()
     uint32_t gps_timestamp;     // ms
     uint8_t  imu_valid;         // Validity_e, from sensorIMU_getMetadata()
     uint32_t imu_timestamp;     // ms

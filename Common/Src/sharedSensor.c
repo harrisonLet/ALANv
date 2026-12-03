@@ -47,6 +47,18 @@ char *MetadataGPS_toString(const MetadataGPS_t *metadata, char buf[METADATA_GPS_
     return buf;
 }
 
+char *MetadataGPS2_toString(const MetadataGPS2_t *metadata, char buf[METADATA_GPS2_STR_SIZE]) {
+    snprintf(buf, METADATA_GPS2_STR_SIZE, "MetadataGPS2: (%08lu, %02X, %03u)[%02X|%03u]: %04u-%02u-%02u %02u:%02u:%02u {%u}[%02X], %d  %d  %d {%u, %u, %u}[%02X], %d  %d  %d  %d {%u}, %d {%u}",
+        (unsigned long)metadata->timestamp, (unsigned)metadata->valid, (unsigned)metadata->sequence,
+        (unsigned)metadata->fixType, (unsigned)metadata->satellites,
+        (unsigned)metadata->time.year, (unsigned)metadata->time.month, (unsigned)metadata->time.day, (unsigned)metadata->time.hour, (unsigned)metadata->time.min, (unsigned)metadata->time.sec, (unsigned long)metadata->time.accuracy, (unsigned)metadata->valid,
+        (int)metadata->pos.lon, (int)metadata->pos.lat, (int)metadata->pos.alt, (unsigned)metadata->pos.pDOP, (unsigned long)metadata->pos.accuracy_horizontal, (unsigned long)metadata->pos.accuracy_vertical, (unsigned)metadata->pos.valid.fix,
+        (int)metadata->vel.north, (int)metadata->vel.east, (int)metadata->vel.down, (int)metadata->vel.ground, (unsigned long)metadata->vel.accuracy,
+        (unsigned)metadata->heading.heading, (unsigned long)metadata->heading.accuracy
+    );
+    return buf;
+}
+
 
 
 /////////////////////////////////////////////////////////////////////////////

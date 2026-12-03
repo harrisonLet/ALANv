@@ -7,7 +7,7 @@
 #include "pidHeading.h"
 #include "commander.h"
 #include "telemetry.h"
-#include "sensorGPS.h"
+#include "sensorGPS2.h"
 #include "sensorIMU.h"
 #include "sensorWind.h"
 
@@ -33,7 +33,7 @@ static NavRoute_t route_next;       // a new route is copied here first, so a fa
 static uint32_t route_version;      // version of route, 0 = none yet
 static NavTackState_t st;
 static TelemetryNavigation_t out;
-static MetadataGPS_t gps;
+static MetadataGPS2_t gps;
 static MetadataIMU_t imu;
 static MetadataWind_t wind_meta;
 
@@ -190,13 +190,13 @@ static void gather_inputs(NavTackInput_t *in)
     in->now_ms = HAL_GetTick();
     in->enabled = (arbiterRudder_getMode() == ARBITER_MODE_AUTO);
 
-    if (sensorGPS_getMetadata(&gps))
+    // The receiver only provides validity and freshness. Position and velocity come from the fused data below
+    bool gps_fresh = false;
+    if (sensorGPS2_getMetadata(&gps))
     {
         in->gps_valid = gps.valid;
         in->gps_timestamp = gps.timestamp;
-        in->sog_mps = gps.sog_mps;
-        in->cog_deg = gps.cog_deg;
-        in->vel_valid = (gps.vel_valid != 0) && recent(in->now_ms, gps.vel_timestamp, NAV_GPS_STALE_MS);
+        gps_fresh = (gps.valid == VALIDITY_VALID) && recent(in->now_ms, gps.timestamp, NAV_GPS_STALE_MS);
     }
     if (sensorIMU_getMetadata(&imu))
     {
@@ -216,6 +216,19 @@ static void gather_inputs(NavTackInput_t *in)
         in->lat = pose.latitude;
         in->lon = pose.longitude;
         in->heading = (uint16_t)(pose.angP_heading % 360u);
+
+        // Fusion publishes the filtered ground velocity, which is already speed and course over ground
+        if (gps_fresh)
+        {
+            double north = pose.linV_north / 1000.0;
+            double east  = pose.linV_east  / 1000.0;
+            double cog = fmod(atan2(east, north) * NAV_RAD2DEG, 360.0);
+            if (cog < 0.0) { cog += 360.0; }
+
+            in->sog_mps = (float)hypot(north, east);
+            in->cog_deg = (uint16_t)lround(cog) % 360u;
+            in->vel_valid = true;
+        }
     }
     else
     {

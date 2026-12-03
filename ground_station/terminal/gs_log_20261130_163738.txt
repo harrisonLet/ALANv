@@ -1,0 +1,1088 @@
+16:37:38.196  OPEN    /dev/ttyACM1
+16:37:38.337  RX-RAW  n=81   AA BB A0 4D 00 54 3C DD 0E 3C 0F F9 0E 3C 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 5E 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 89 89 06 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:37:38.337  RX      seq 160 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 428425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:38.337  TX-RAW  n=5    BB AA 00 01 00
+16:37:38.337  TX      seq 0   hb
+16:37:39.333  RX-RAW  n=81   AA BB A1 4D 00 54 3C D2 0E 3C 0F FE 0E 3C 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 5E 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 71 8D 06 00 00 00 00 00 00 00 FF 91 FF 00 00 00 00 00 00
+16:37:39.333  RX      seq 161 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 429425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -111 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:39.583  TX-RAW  n=5    BB AA 01 01 00
+16:37:39.583  TX      seq 1   hb
+16:37:40.329  RX-RAW  n=63   AA BB A2 4D 00 4E 3C E8 0E 30 0F E8 0E 41 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 5E 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 59
+16:37:40.329  RX-RAW  n=18   91 06 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:37:40.329  RX      seq 162 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 430425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:40.831  TX-RAW  n=5    BB AA 02 01 00
+16:37:40.831  TX      seq 2   hb
+16:37:41.325  RX-RAW  n=81   AA BB A3 4D 00 5F 3C EE 0E 25 0F E3 0E 57 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 5E 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 41 95 06 00 00 00 00 00 00 00 FF 91 FF 00 00 00 00 00 00
+16:37:41.326  RX      seq 163 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 431425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -111 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:42.323  TX-RAW  n=5    BB AA 03 01 00
+16:37:42.323  TX      seq 3   hb
+16:37:42.323  RX-RAW  n=81   AA BB A4 4D 00 5A 3C E8 0E 2B 0F E8 0E 52 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 5A 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 29 99 06 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:37:42.323  RX      seq 164 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 432425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:43.317  RX-RAW  n=81   AA BB A5 4D 00 4E 3C E3 0E 36 0F EE 0E 3C 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 4D 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 11 9D 06 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:37:43.317  RX      seq 165 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 433425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:43.567  TX-RAW  n=5    BB AA 04 01 00
+16:37:43.567  TX      seq 4   hb
+16:37:44.312  RX-RAW  n=81   AA BB A6 4D 00 5A 3C E8 0E 20 0F FE 0E 4C 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 47 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 F9 A0 06 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:37:44.312  RX      seq 166 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 434425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:44.814  TX-RAW  n=5    BB AA 05 01 00
+16:37:44.814  TX      seq 5   hb
+16:37:45.308  RX-RAW  n=81   AA BB A7 4D 00 80 3C E8 0E 15 0F E3 0E 94 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 45 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 E1 A4 06 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:37:45.308  RX      seq 167 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 435425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:46.305  TX-RAW  n=5    BB AA 06 01 00
+16:37:46.305  TX      seq 6   hb
+16:37:46.305  RX-RAW  n=81   AA BB A8 4D 00 86 3C E3 0E 1A 0F DD 0E A5 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 BC 19 03 45 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 C9 A8 06 00 00 00 00 00 00 00 FF 91 FF 00 00 00 00 00 00
+16:37:46.305  RX      seq 168 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 436425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -111 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:47.301  RX-RAW  n=81   AA BB A9 4D 00 86 3C DD 0E 20 0F D8 0E AB 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 5C 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 B1 AC 06 00 00 00 00 00 00 00 FF 98 FF 00 00 00 00 00 00
+16:37:47.301  RX      seq 169 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 437425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -104 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:47.552  TX-RAW  n=5    BB AA 07 01 00
+16:37:47.552  TX      seq 7   hb
+16:37:48.296  RX-RAW  n=81   AA BB AA 4D 00 7B 3C D8 0E 30 0F DD 0E 8F 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 0B 00 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 99 B0 06 00 00 00 00 00 00 00 FF 9A FF 00 00 00 00 00 00
+16:37:48.297  RX      seq 170 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 438425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -102 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:48.798  TX-RAW  n=5    BB AA 08 01 00
+16:37:48.798  TX      seq 8   hb
+16:37:49.291  RX-RAW  n=81   AA BB AB 4D 00 80 3C D8 0E 2B 0F D8 0E 94 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 0B 00 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 81 B4 06 00 00 00 00 00 00 00 FF 97 FF 00 00 00 00 00 00
+16:37:49.291  RX      seq 171 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 439425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -105 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:50.289  TX-RAW  n=5    BB AA 09 01 00
+16:37:50.289  TX      seq 9   hb
+16:37:50.289  RX-RAW  n=81   AA BB AC 4D 00 75 3C DD 0E 3C 0F CC 0E 89 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 66 01 01 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 69 B8 06 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:37:50.289  RX      seq 172 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 440425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:51.284  RX-RAW  n=81   AA BB AD 4D 00 6A 3C E3 0E 30 0F C1 0E 89 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 5D 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 51 BC 06 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:37:51.284  RX      seq 173 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 441425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:51.535  TX-RAW  n=5    BB AA 0A 01 00
+16:37:51.535  TX      seq 10  hb
+16:37:52.280  RX-RAW  n=81   AA BB AE 4D 00 6A 3C C1 0E 57 0F DD 0E 6E 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 62 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 39 C0 06 00 00 00 00 00 00 00 FF 9A FF 00 00 00 00 00 00
+16:37:52.280  RX      seq 174 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 442425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -102 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:52.782  TX-RAW  n=5    BB AA 0B 01 00
+16:37:52.782  TX      seq 11  hb
+16:37:53.275  RX-RAW  n=81   AA BB AF 4D 00 86 3C C7 0E 4C 0F E3 0E 89 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 0A 00 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 21 C4 06 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:37:53.275  RX      seq 175 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 443425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:54.272  TX-RAW  n=5    BB AA 0C 01 00
+16:37:54.272  TX      seq 12  hb
+16:37:54.273  RX-RAW  n=81   AA BB B0 4D 00 97 3C D8 0E 36 0F D8 0E A5 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 09 C8 06 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:37:54.273  RX      seq 176 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 444425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:55.268  RX-RAW  n=81   AA BB B1 4D 00 80 3C CC 0E 47 0F D8 0E 89 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 F1 CB 06 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:37:55.268  RX      seq 177 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 445425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:55.519  TX-RAW  n=5    BB AA 0D 01 00
+16:37:55.519  TX      seq 13  hb
+16:37:56.264  RX-RAW  n=63   AA BB B2 4D 00 54 3C C1 0E 5D 0F EE 0E 47 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 D9
+16:37:56.264  RX-RAW  n=18   CF 06 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:37:56.264  RX      seq 178 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 446425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:56.765  TX-RAW  n=5    BB AA 0E 01 00
+16:37:56.765  TX      seq 14  hb
+16:37:57.260  RX-RAW  n=81   AA BB B3 4D 00 4E 3C C7 0E 57 0F F3 0E 36 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 C1 D3 06 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:37:57.260  RX      seq 179 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 447425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:58.257  TX-RAW  n=5    BB AA 0F 01 00
+16:37:58.257  TX      seq 15  hb
+16:37:58.257  RX-RAW  n=81   AA BB B4 4D 00 43 3C C7 0E 5D 0F FE 0E 1A 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 A9 D7 06 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:37:58.257  RX      seq 180 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 448425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:59.253  RX-RAW  n=81   AA BB B5 4D 00 49 3C D2 0E 47 0F F3 0E 30 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 91 DB 06 00 00 00 00 00 00 00 FF 91 FF 00 00 00 00 00 00
+16:37:59.253  RX      seq 181 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 449425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -111 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:37:59.505  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:37:59.756  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:00.250  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:00.250  RX-RAW  n=81   AA BB B6 4D 00 49 3C C7 0E 57 0F F9 0E 2B 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 79 DF 06 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:38:00.250  RX      seq 182 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 450425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:00.250  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:00.501  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:00.752  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:01.247  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:01.248  RX-RAW  n=81   AA BB B7 4D 00 5A 3C CC 0E 41 0F FE 0E 41 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 61 E3 06 00 00 00 00 00 00 00 FF 91 FF 00 00 00 00 00 00
+16:38:01.248  RX      seq 183 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 451425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -111 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:01.248  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:01.499  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:01.749  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:02.245  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:02.245  RX-RAW  n=81   AA BB B8 4D 00 54 3C C1 0E 4C 0F 0F 0F 30 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 49 E7 06 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:38:02.245  RX      seq 184 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 452425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:02.245  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:02.495  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:02.747  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:03.242  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:03.242  RX-RAW  n=81   AA BB B9 4D 00 5F 3C D2 0E 47 0F F9 0E 47 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 31 EB 06 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:38:03.242  RX      seq 185 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 453425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:03.242  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:03.493  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:03.743  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:04.239  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:04.239  RX-RAW  n=81   AA BB BA 4D 00 49 3C D8 0E 47 0F EE 0E 36 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 19 EF 06 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:38:04.239  RX      seq 186 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 454425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:04.239  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:04.490  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:04.741  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:05.237  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:05.237  RX-RAW  n=81   AA BB BB 4D 00 43 3C CC 0E 47 0F F9 0E 30 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 01 F3 06 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:38:05.237  RX      seq 187 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 455425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:05.237  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:05.487  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:05.738  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:06.234  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:06.234  RX-RAW  n=81   AA BB BC 4D 00 54 3C D2 0E 47 0F F3 0E 41 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 E9 F6 06 00 00 00 00 00 00 00 FF 91 FF 00 00 00 00 00 00
+16:38:06.234  RX      seq 188 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 456425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -111 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:06.234  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:06.485  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:06.735  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:07.232  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:07.232  RX-RAW  n=81   AA BB BD 4D 00 65 3C D2 0E 41 0F F9 0E 52 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 D1 FA 06 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:38:07.232  RX      seq 189 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 457425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:07.232  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:07.483  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:07.734  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:08.230  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:08.230  RX-RAW  n=81   AA BB BE 4D 00 75 3C C7 0E 41 0F FE 0E 62 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 B9 FE 06 00 00 00 00 00 00 00 FF 91 FF 00 00 00 00 00 00
+16:38:08.230  RX      seq 190 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 458425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -111 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:08.230  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:08.481  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:08.731  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:09.227  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:09.228  RX-RAW  n=81   AA BB BF 4D 00 8C 3C C1 0E 41 0F F9 0E 89 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 A1 02 07 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:38:09.228  RX      seq 191 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 459425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:09.228  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:09.479  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:09.730  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:10.225  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:10.226  RX-RAW  n=81   AA BB C0 4D 00 8C 3C C1 0E 36 0F 04 0F 84 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 89 06 07 00 00 00 00 00 00 00 FF 91 FF 00 00 00 00 00 00
+16:38:10.226  RX      seq 192 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 460425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -111 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:10.226  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:10.476  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:10.728  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:11.223  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:11.223  RX-RAW  n=81   AA BB C1 4D 00 8C 3C D2 0E 1A 0F 04 0F 8F 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 71 0A 07 00 00 00 00 00 00 00 FF 91 FF 00 00 00 00 00 00
+16:38:11.223  RX      seq 193 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 461425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -111 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:11.223  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:11.474  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:11.725  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:12.220  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:12.220  RX-RAW  n=81   AA BB C2 4D 00 8C 3C CC 0E 25 0F 04 0F 89 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 5F 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 59 0E 07 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:38:12.220  RX      seq 194 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 462425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:12.220  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:12.471  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:12.722  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:13.218  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:13.218  RX-RAW  n=81   AA BB C3 4D 00 80 3C D2 0E 20 0F FE 0E 84 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 4C 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 41 12 07 00 00 00 00 00 00 00 FF 97 FF 00 00 00 00 00 00
+16:38:13.218  RX      seq 195 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 463425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -105 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:13.218  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:13.469  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:13.720  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:14.215  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:14.216  RX-RAW  n=81   AA BB C4 4D 00 7B 3C DD 0E 04 0F 15 0F 73 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 42 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 29 16 07 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:38:14.216  RX      seq 196 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 464425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:14.216  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:14.466  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:14.717  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:15.213  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:15.213  RX-RAW  n=81   AA BB C5 4D 00 7B 3C E3 0E 0F 0F 0A 0F 7E 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 BC 19 03 5C 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 11 1A 07 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:38:15.213  RX      seq 197 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 465425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:15.213  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:15.464  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:15.715  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:16.210  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:16.210  RX-RAW  n=81   AA BB C6 4D 00 7B 3C D8 0E 1A 0F 0F 0F 73 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 BC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 F9 1D 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:38:16.210  RX      seq 198 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 466425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:16.210  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:16.461  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:16.711  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:17.207  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:17.207  RX-RAW  n=81   AA BB C7 4D 00 80 3C EE 0E F9 0E 04 0F 89 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 E1 21 07 00 00 00 00 00 00 00 FF 91 FF 00 00 00 00 00 00
+16:38:17.207  RX      seq 199 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 467425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -111 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:17.207  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:17.458  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:17.709  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:18.205  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:18.205  RX-RAW  n=81   AA BB C8 4D 00 6A 3C E8 0E 0A 0F 0A 0F 68 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 C9 25 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:38:18.205  RX      seq 200 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 468425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:18.205  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:18.456  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:18.706  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:19.203  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:19.203  RX-RAW  n=81   AA BB C9 4D 00 5A 3C EE 0E 0A 0F 0F 0F 47 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 B1 29 07 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:38:19.203  RX      seq 201 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 469425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:19.203  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:19.453  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:19.704  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:20.200  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:20.200  RX-RAW  n=81   AA BB CA 4D 00 5A 3C DD 0E 25 0F 15 0F 36 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 99 2D 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:38:20.200  RX      seq 202 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 470425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:20.200  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:20.450  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:20.701  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:21.198  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:21.198  RX-RAW  n=81   AA BB CB 4D 00 65 3C D2 0E 3C 0F 04 0F 47 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 81 31 07 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:38:21.198  RX      seq 203 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 471425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:21.198  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:21.449  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:21.700  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:22.196  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:22.196  RX-RAW  n=81   AA BB CC 4D 00 4E 3C BC 0E 5D 0F FE 0E 2B 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 69 35 07 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:38:22.196  RX      seq 204 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 472425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:22.196  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:22.447  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:22.698  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:23.193  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:23.194  RX-RAW  n=81   AA BB CD 4D 00 5F 3C CC 0E 52 0F FE 0E 41 0F 03 00 00 0C 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 51 39 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:38:23.194  RX      seq 205 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 473425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:23.194  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:23.444  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:23.694  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:24.192  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:24.192  RX-RAW  n=81   AA BB CE 4D 00 5F 3C C1 0E 5D 0F F9 0E 41 0F 03 00 00 0C 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 39 3D 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:38:24.192  RX      seq 206 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 474425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:24.192  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:24.442  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:24.693  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:25.190  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:25.190  RX-RAW  n=81   AA BB CF 4D 00 6A 3C AB 0E 79 0F FE 0E 3C 0F 03 00 00 0C 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 21 41 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:38:25.190  RX      seq 207 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 475425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:25.190  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:25.441  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:25.692  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:26.188  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:26.188  RX-RAW  n=81   AA BB D0 4D 00 49 3C B1 0E 79 0F F9 0E 20 0F 03 00 00 0C 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 09 45 07 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:38:26.188  RX      seq 208 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 476425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:26.188  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:26.439  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:26.690  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:27.186  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:27.186  RX-RAW  n=81   AA BB D1 4D 00 43 3C AB 0E 7E 0F F9 0E 15 0F 03 00 00 0C 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 F1 48 07 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:38:27.186  RX      seq 209 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 477425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:27.186  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:27.436  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:27.687  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:28.184  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:28.184  RX-RAW  n=81   AA BB D2 4D 00 38 3C B1 0E 6E 0F 0F 0F 04 0F 03 00 00 0C 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 D9 4C 07 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:38:28.184  RX      seq 210 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 478425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:28.184  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:28.434  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:28.685  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:29.181  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:29.181  RX-RAW  n=81   AA BB D3 4D 00 43 3C B6 0E 62 0F 0A 0F 0F 0F 03 00 00 0C 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 C1 50 07 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:38:29.181  RX      seq 211 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 479425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:29.181  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:29.432  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:29.682  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:30.179  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:30.179  RX-RAW  n=81   AA BB D4 4D 00 3E 3C C1 0E 57 0F 0A 0F 0F 0F 03 00 00 0C 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 A9 54 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:38:30.179  RX      seq 212 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 480425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:30.179  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:30.429  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:30.680  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:31.176  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:31.176  RX-RAW  n=81   AA BB D5 4D 00 54 3C D2 0E 41 0F FE 0E 3C 0F 03 00 00 0C 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 91 58 07 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:38:31.176  RX      seq 213 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 481425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:31.176  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:31.427  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:31.677  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:32.173  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:32.174  RX-RAW  n=81   AA BB D6 4D 00 3E 3C D8 0E 3C 0F 0F 0F 15 0F 03 00 00 0C 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 79 5C 07 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:38:32.174  RX      seq 214 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 482425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:32.174  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:32.424  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:32.676  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:33.171  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:33.171  RX-RAW  n=81   AA BB D7 4D 00 43 3C D8 0E 36 0F 15 0F 15 0F 03 00 00 0C 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 61 60 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:38:33.171  RX      seq 215 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 483425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:33.171  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:33.421  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:33.672  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:34.169  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:34.169  RX-RAW  n=81   AA BB D8 4D 00 38 3C D8 0E 36 0F 1A 0F FE 0E 03 00 00 0C 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 49 64 07 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:38:34.169  RX      seq 216 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 484425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:34.169  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:34.419  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:34.670  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:35.166  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:35.166  RX-RAW  n=81   AA BB D9 4D 00 33 3C D8 0E 3C 0F 2B 0F E8 0E 03 00 00 0C 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 31 68 07 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:38:35.166  RX      seq 217 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 485425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:35.166  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:35.417  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:35.667  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:36.163  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:36.164  RX-RAW  n=81   AA BB DA 4D 00 43 3C F3 0E 20 0F 15 0F 0A 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 19 6C 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:38:36.164  RX      seq 218 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 486425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:36.164  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:36.414  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:36.664  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:37.161  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:37.161  RX-RAW  n=81   AA BB DB 4D 00 54 3C E8 0E 30 0F 0F 0F 25 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 01 70 07 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:38:37.161  RX      seq 219 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 487425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:37.161  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:37.411  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:37.662  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:38.158  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:38.158  RX-RAW  n=81   AA BB DC 4D 00 5A 3C E8 0E 25 0F 0A 0F 3C 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 E9 73 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:38:38.158  RX      seq 220 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 488425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:38.158  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:38.409  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:38.659  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:39.155  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:39.156  RX-RAW  n=81   AA BB DD 4D 00 5F 3C E3 0E 36 0F FE 0E 3C 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 D1 77 07 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:38:39.156  RX      seq 221 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 489425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:39.156  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:39.406  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:39.656  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:40.153  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:40.153  RX-RAW  n=81   AA BB DE 4D 00 54 3C D8 0E 52 0F F3 0E 30 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 B9 7B 07 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:38:40.153  RX      seq 222 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 490425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:40.153  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:40.403  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:40.654  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:41.150  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:41.150  RX-RAW  n=81   AA BB DF 4D 00 5A 3C C7 0E 5D 0F FE 0E 2B 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 A1 7F 07 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:38:41.150  RX      seq 223 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 491425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:41.150  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:41.401  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:41.651  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:42.147  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:42.148  RX-RAW  n=81   AA BB E0 4D 00 49 3C D8 0E 4C 0F 0A 0F 15 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 89 83 07 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:38:42.148  RX      seq 224 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 492425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:42.148  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:42.398  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:42.649  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:43.145  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:43.145  RX-RAW  n=81   AA BB E1 4D 00 5F 3C E3 0E 36 0F F3 0E 47 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 71 87 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:38:43.145  RX      seq 225 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 493425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:43.145  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:43.395  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:43.646  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:44.142  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:44.142  RX-RAW  n=81   AA BB E2 4D 00 54 3C E3 0E 36 0F F3 0E 3C 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 59 8B 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:38:44.142  RX      seq 226 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 494425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:44.142  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:44.393  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:44.644  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:45.140  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:45.140  RX-RAW  n=81   AA BB E3 4D 00 70 3C F3 0E 25 0F E3 0E 6E 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 41 8F 07 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:38:45.140  RX      seq 227 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 495425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:45.140  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:45.391  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:45.642  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:46.137  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:46.138  RX-RAW  n=81   AA BB E4 4D 00 7B 3C EE 0E 1A 0F E8 0E 84 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 29 93 07 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:38:46.138  RX      seq 228 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 496425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:46.138  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:46.388  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:46.639  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:47.135  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:47.135  RX-RAW  n=81   AA BB E5 4D 00 6A 3C E3 0E 2B 0F E8 0E 6E 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 11 97 07 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:38:47.136  RX      seq 229 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 497425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:47.136  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:47.386  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:47.637  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:48.133  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:48.133  RX-RAW  n=81   AA BB E6 4D 00 80 3C EE 0E 15 0F EE 0E 89 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 F9 9A 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:38:48.133  RX      seq 230 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 498425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:48.133  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:48.383  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:48.634  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:49.130  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:49.130  RX-RAW  n=81   AA BB E7 4D 00 80 3C F3 0E 15 0F FE 0E 73 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 E1 9E 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:38:49.130  RX      seq 231 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 499425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:49.130  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:49.381  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:49.542  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:49.695  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:50.127  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:50.127  RX-RAW  n=81   AA BB E8 4D 00 86 3C F9 0E 0A 0F EE 0E 8F 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 C9 A2 07 00 00 00 00 00 00 00 FF 90 FF 00 00 00 00 00 00
+16:38:50.127  RX      seq 232 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 500425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -112 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:50.128  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:50.378  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:50.585  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:51.125  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:51.126  RX-RAW  n=81   AA BB E9 4D 00 97 3C FE 0E 04 0F E3 0E AB 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 B1 A6 07 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:38:51.126  RX      seq 233 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 501425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:51.126  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:51.376  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:51.627  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:52.123  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:52.124  RX-RAW  n=81   AA BB EA 4D 00 91 3C 0A 0F F3 0E DD 0E B0 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 99 AA 07 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:38:52.124  RX      seq 234 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 502425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:52.124  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:52.374  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:52.625  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:53.122  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:53.122  RX-RAW  n=81   AA BB EB 4D 00 91 3C F3 0E 0F 0F D8 0E B0 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 81 AE 07 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:38:53.122  RX      seq 235 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 503425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:53.122  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:53.156  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:53.376  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:53.525  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:53.715  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:54.119  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:54.119  RX-RAW  n=81   AA BB EC 4D 00 91 3C E8 0E 25 0F D8 0E A0 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 69 B2 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:38:54.119  RX      seq 236 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 504425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:54.119  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:54.370  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:54.621  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:55.116  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:55.116  RX-RAW  n=81   AA BB ED 4D 00 8C 3C DD 0E 36 0F D8 0E 9A 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 51 B6 07 00 00 00 00 00 00 00 FF 91 FF 00 00 00 00 00 00
+16:38:55.116  RX      seq 237 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 505425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -111 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:55.116  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:55.368  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:55.618  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:56.114  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:56.114  RX-RAW  n=81   AA BB EE 4D 00 86 3C D2 0E 47 0F DD 0E 84 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 39 BA 07 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:38:56.114  RX      seq 238 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 506425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:56.114  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:56.365  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:56.616  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:57.112  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:57.112  RX-RAW  n=81   AA BB EF 4D 00 7B 3C D8 0E 4C 0F DD 0E 73 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 21 BE 07 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:38:57.112  RX      seq 239 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 507425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:57.112  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:57.363  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:57.614  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:58.110  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:58.110  RX-RAW  n=81   AA BB F0 4D 00 70 3C D8 0E 4C 0F E3 0E 5D 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 09 C2 07 00 00 00 00 00 00 00 FF 98 FF 00 00 00 00 00 00
+16:38:58.110  RX      seq 240 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 508425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -104 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:58.110  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:58.360  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:58.611  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:59.107  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:59.108  RX-RAW  n=81   AA BB F1 4D 00 75 3C CC 0E 5D 0F D8 0E 68 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 F1 C5 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:38:59.108  RX      seq 241 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 509425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:38:59.108  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:59.358  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:38:59.609  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:00.105  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:00.105  RX-RAW  n=81   AA BB F2 4D 00 75 3C C7 0E 57 0F DD 0E 68 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 D9 C9 07 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:39:00.105  RX      seq 242 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 510425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:00.105  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:00.356  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:00.607  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:01.102  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:01.103  RX-RAW  n=81   AA BB F3 4D 00 5F 3C BC 0E 6E 0F EE 0E 3C 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 C1 CD 07 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:39:01.103  RX      seq 243 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 511425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:01.103  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:01.353  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:01.604  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:02.100  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:02.100  RX-RAW  n=81   AA BB F4 4D 00 70 3C B1 0E 73 0F E8 0E 52 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 A9 D1 07 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:39:02.100  RX      seq 244 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 512425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:02.100  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:02.351  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:02.602  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:03.098  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:03.098  RX-RAW  n=81   AA BB F5 4D 00 5F 3C B1 0E 79 0F FE 0E 2B 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 91 D5 07 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:39:03.098  RX      seq 245 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 513425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:03.098  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:03.349  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:03.599  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:04.095  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:04.096  RX-RAW  n=81   AA BB F6 4D 00 5A 3C BC 0E 68 0F 0A 0F 25 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 79 D9 07 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:39:04.096  RX      seq 246 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 514425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:04.096  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:04.347  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:04.560  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:04.631  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:05.094  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:05.094  RX-RAW  n=81   AA BB F7 4D 00 4E 3C C7 0E 57 0F 0F 0F 1A 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 61 DD 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:39:05.094  RX      seq 247 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 515425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:05.094  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:05.344  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:05.595  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:06.092  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:06.092  RX-RAW  n=81   AA BB F8 4D 00 54 3C CC 0E 52 0F 15 0F 20 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 49 E1 07 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:39:06.092  RX      seq 248 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 516425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:06.092  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:06.343  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:06.594  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:07.090  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:07.090  RX-RAW  n=81   AA BB F9 4D 00 5A 3C D2 0E 41 0F 15 0F 2B 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 31 E5 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:39:07.090  RX      seq 249 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 517425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:07.090  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:07.341  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:07.592  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:08.088  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:08.088  RX-RAW  n=81   AA BB FA 4D 00 5F 3C DD 0E 36 0F 0F 0F 30 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 19 E9 07 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:39:08.088  RX      seq 250 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 518425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:08.088  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:08.339  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:08.590  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:09.086  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:09.086  RX-RAW  n=81   AA BB FB 4D 00 70 3C D2 0E 47 0F F9 0E 52 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 01 ED 07 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:39:09.086  RX      seq 251 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 519425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:09.086  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:09.338  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:09.474  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:09.557  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:10.084  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:10.085  RX-RAW  n=81   AA BB FC 4D 00 6A 3C DD 0E 36 0F F9 0E 52 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 E9 F0 07 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:39:10.085  RX      seq 252 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 520425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:10.085  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:10.336  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:10.391  TX      seq 16  mode FULL_SEMI  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:10.391  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:10.641  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:11.082  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:11.082  RX-RAW  n=81   AA BB FD 4D 00 5F 3C E3 0E 2B 0F 15 0F 36 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 D1 F4 07 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:39:11.082  RX      seq 253 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 521425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:11.082  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:11.333  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:11.584  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:12.080  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:12.080  RX-RAW  n=81   AA BB FE 4D 00 5A 3C F9 0E 0F 0F 15 0F 36 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 B9 F8 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:39:12.080  RX      seq 254 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 522425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:12.081  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:12.332  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:12.583  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:13.078  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:13.078  RX-RAW  n=81   AA BB FF 4D 00 5A 3C E8 0E 1A 0F 1A 0F 30 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 A1 FC 07 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:39:13.078  RX      seq 255 lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 523425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:13.078  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:13.329  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:13.579  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:14.076  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:14.076  RX-RAW  n=81   AA BB 00 4D 00 65 3C EE 0E 1A 0F 15 0F 41 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 89 00 08 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:39:14.076  RX      seq 0   lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 524425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:14.076  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:14.327  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:14.577  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:15.073  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:15.073  RX-RAW  n=81   AA BB 01 4D 00 5A 3C E3 0E 30 0F 0F 0F 30 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 71 04 08 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:39:15.073  RX      seq 1   lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 525425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:15.073  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:15.324  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:15.575  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:16.071  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:16.071  RX-RAW  n=81   AA BB 02 4D 00 6A 3C D8 0E 47 0F 04 0F 41 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 59 08 08 00 00 00 00 00 00 00 FF A2 FF 00 00 00 00 00 00
+16:39:16.071  RX      seq 2   lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 526425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -94 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:16.071  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:16.321  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:16.572  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:17.068  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:17.068  RX-RAW  n=81   AA BB 03 4D 00 5F 3C E8 0E 30 0F F9 0E 41 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 41 0C 08 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:39:17.068  RX      seq 3   lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 527425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:17.068  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:17.320  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:17.570  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:18.065  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:18.066  RX-RAW  n=81   AA BB 04 4D 00 65 3C D8 0E 4C 0F 04 0F 36 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 29 10 08 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:39:18.066  RX      seq 4   lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 528425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:18.066  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:18.316  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:18.567  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:19.064  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:19.064  RX-RAW  n=81   AA BB 05 4D 00 5A 3C C7 0E 5D 0F 0A 0F 25 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 11 14 08 00 00 00 00 00 00 00 FF 9A FF 00 00 00 00 00 00
+16:39:19.064  RX      seq 5   lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 529425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -102 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:19.064  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:19.315  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:19.565  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:20.061  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:20.062  RX-RAW  n=81   AA BB 06 4D 00 4E 3C CC 0E 52 0F 20 0F 0A 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 F9 17 08 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:39:20.062  RX      seq 6   lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 530425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:20.062  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:20.312  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:20.563  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:21.059  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:21.059  RX-RAW  n=81   AA BB 07 4D 00 5A 3C D2 0E 57 0F 04 0F 20 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 E1 1B 08 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:39:21.059  RX      seq 7   lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 531425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:21.059  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:21.310  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:21.560  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:22.056  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:22.056  RX-RAW  n=81   AA BB 08 4D 00 54 3C C1 0E 79 0F F9 0E 1A 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 C9 1F 08 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:39:22.056  RX      seq 8   lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 532425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:22.056  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:22.307  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:22.557  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:23.054  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:23.055  RX-RAW  n=81   AA BB 09 4D 00 65 3C C1 0E 79 0F E8 0E 3C 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 B1 23 08 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:39:23.055  RX      seq 9   lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 533425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:23.055  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:23.305  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:23.556  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:24.052  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:24.053  RX-RAW  n=81   AA BB 0A 4D 00 75 3C C7 0E 7E 0F C7 0E 5D 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 99 27 08 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:39:24.053  RX      seq 10  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 534425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:24.053  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:24.303  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:24.554  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:25.050  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:25.050  RX-RAW  n=81   AA BB 0B 4D 00 7B 3C C7 0E 79 0F CC 0E 62 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 81 2B 08 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:39:25.050  RX      seq 11  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 535425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:25.050  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:25.301  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:25.551  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:26.047  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:26.047  RX-RAW  n=81   AA BB 0C 4D 00 75 3C C1 0E 73 0F CC 0E 68 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 69 2F 08 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:39:26.047  RX      seq 12  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 536425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:26.047  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:26.298  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:26.548  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:27.045  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:27.046  RX-RAW  n=81   AA BB 0D 4D 00 86 3C BC 0E 73 0F DD 0E 73 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 51 33 08 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:39:27.046  RX      seq 13  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 537425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:27.046  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:27.296  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:27.547  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:28.043  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:28.044  RX-RAW  n=81   AA BB 0E 4D 00 86 3C CC 0E 57 0F D8 0E 84 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 39 37 08 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:39:28.044  RX      seq 14  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 538425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:28.044  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:28.294  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:28.546  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:29.042  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:29.042  RX-RAW  n=81   AA BB 0F 4D 00 7B 3C D2 0E 57 0F D8 0E 73 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 21 3B 08 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:39:29.042  RX      seq 15  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 539425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:29.042  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:29.293  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:29.544  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:30.039  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:30.039  RX-RAW  n=81   AA BB 10 4D 00 86 3C D8 0E 52 0F D8 0E 79 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 09 3F 08 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:39:30.039  RX      seq 16  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 540425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:30.039  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:30.290  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:30.540  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:31.037  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:31.037  RX-RAW  n=81   AA BB 11 4D 00 86 3C CC 0E 4C 0F E3 0E 7E 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 F1 42 08 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:39:31.037  RX      seq 17  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 541425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:31.037  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:31.288  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:31.538  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:32.034  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:32.034  RX-RAW  n=81   AA BB 12 4D 00 86 3C C7 0E 52 0F D8 0E 89 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 D9 46 08 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:39:32.034  RX      seq 18  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 542425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:32.034  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:32.285  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:32.535  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:33.032  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:33.032  RX-RAW  n=81   AA BB 13 4D 00 91 3C D2 0E 4C 0F D2 0E 9A 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 C1 4A 08 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:39:33.032  RX      seq 19  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 543425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:33.032  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:33.282  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:33.533  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:34.029  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:34.029  RX-RAW  n=81   AA BB 14 4D 00 70 3C CC 0E 47 0F F9 0E 5D 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 A9 4E 08 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:39:34.029  RX      seq 20  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 544425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:34.029  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:34.280  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:34.531  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:35.026  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:35.028  RX-RAW  n=81   AA BB 15 4D 00 5A 3C C7 0E 57 0F F3 0E 41 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 91 52 08 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:39:35.028  RX      seq 21  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 545425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:35.028  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:35.279  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:35.530  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:36.025  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:36.025  RX-RAW  n=81   AA BB 16 4D 00 65 3C C7 0E 47 0F 04 0F 47 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 79 56 08 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:39:36.025  RX      seq 22  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 546425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:36.026  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:36.276  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:36.527  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:37.023  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:37.023  RX-RAW  n=81   AA BB 17 4D 00 6A 3C CC 0E 47 0F F9 0E 52 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 61 5A 08 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:39:37.023  RX      seq 23  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 547425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:37.023  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:37.273  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:37.524  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:38.020  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:38.020  RX-RAW  n=81   AA BB 18 4D 00 75 3C D2 0E 41 0F F3 0E 68 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 49 5E 08 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:39:38.020  RX      seq 24  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 548425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:38.020  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:38.271  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:38.521  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:39.017  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:39.018  RX-RAW  n=81   AA BB 19 4D 00 65 3C CC 0E 4C 0F F3 0E 57 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 31 62 08 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:39:39.018  RX      seq 25  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 549425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:39.018  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:39.268  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:39.519  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:40.015  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:40.015  RX-RAW  n=81   AA BB 1A 4D 00 75 3C D8 0E 3C 0F E8 0E 79 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 19 66 08 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:39:40.015  RX      seq 26  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 550425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:40.015  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:40.265  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:40.516  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:41.012  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:41.012  RX-RAW  n=81   AA BB 1B 4D 00 65 3C D2 0E 4C 0F E8 0E 57 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 01 6A 08 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:39:41.012  RX      seq 27  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 551425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:41.012  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:41.263  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:41.513  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:42.010  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:42.010  RX-RAW  n=81   AA BB 1C 4D 00 70 3C DD 0E 4C 0F D8 0E 62 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 E9 6D 08 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:39:42.010  RX      seq 28  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 552425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:42.010  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:42.260  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:42.511  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:43.007  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:43.007  RX-RAW  n=81   AA BB 1D 4D 00 7B 3C E8 0E 30 0F DD 0E 7E 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 D1 71 08 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:39:43.007  RX      seq 29  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 553425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:43.007  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:43.258  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:43.509  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:44.005  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:44.005  RX-RAW  n=81   AA BB 1E 4D 00 86 3C E3 0E 36 0F D8 0E 89 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 B9 75 08 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:39:44.005  RX      seq 30  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 554425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:44.005  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:44.256  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:44.507  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:45.002  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:45.002  RX-RAW  n=81   AA BB 1F 4D 00 8C 3C F3 0E 20 0F D8 0E A0 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 A1 79 08 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:39:45.002  RX      seq 31  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 555425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:45.002  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:45.253  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:45.504  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:46.000  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:46.000  RX-RAW  n=81   AA BB 20 4D 00 97 3C E8 0E 25 0F D8 0E A5 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 89 7D 08 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:39:46.000  RX      seq 32  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 556425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:46.000  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:46.250  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:46.501  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:46.997  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:46.997  RX-RAW  n=81   AA BB 21 4D 00 7B 3C E3 0E 30 0F E3 0E 7E 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 71 81 08 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:39:46.997  RX      seq 33  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 557425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:46.997  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:47.248  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:47.498  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:47.995  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:47.995  RX-RAW  n=81   AA BB 22 4D 00 75 3C DD 0E 47 0F D8 0E 73 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 59 85 08 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:39:47.995  RX      seq 34  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 558425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:47.995  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:48.246  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:48.496  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:48.993  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:48.993  RX-RAW  n=81   AA BB 23 4D 00 5F 3C CC 0E 5D 0F D8 0E 52 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 41 89 08 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:39:48.993  RX      seq 35  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 559425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:48.993  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:49.243  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:49.494  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:49.990  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:49.990  RX-RAW  n=81   AA BB 24 4D 00 65 3C D2 0E 4C 0F D8 0E 68 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 29 8D 08 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:39:49.990  RX      seq 36  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 560425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:49.990  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:50.241  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:50.492  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:50.987  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:50.987  RX-RAW  n=81   AA BB 25 4D 00 6A 3C C1 0E 5D 0F DD 0E 62 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 11 91 08 00 00 00 00 00 00 00 FF 91 FF 00 00 00 00 00 00
+16:39:50.987  RX      seq 37  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 561425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -111 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:50.988  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:51.238  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:51.488  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:51.985  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:51.985  RX-RAW  n=81   AA BB 26 4D 00 70 3C C1 0E 5D 0F E3 0E 68 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 F9 94 08 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:39:51.985  RX      seq 38  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 562425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:51.985  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:52.236  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:52.486  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:52.982  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:52.982  RX-RAW  n=81   AA BB 27 4D 00 6A 3C BC 0E 5D 0F E8 0E 5D 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 E1 98 08 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:39:52.982  RX      seq 39  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 563425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:52.982  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:53.233  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:53.484  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:53.979  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:53.980  RX-RAW  n=81   AA BB 28 4D 00 5A 3C B6 0E 73 0F DD 0E 4C 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 C9 9C 08 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:39:53.980  RX      seq 40  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 564425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:53.980  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:54.230  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:54.481  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:54.977  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:54.977  RX-RAW  n=81   AA BB 29 4D 00 5F 3C CC 0E 57 0F CC 0E 62 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 B1 A0 08 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:39:54.977  RX      seq 41  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 565425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:54.977  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:55.228  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:55.479  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:55.974  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:55.974  RX-RAW  n=81   AA BB 2A 4D 00 65 3C B6 0E 6E 0F CC 0E 68 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 99 A4 08 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:39:55.974  RX      seq 42  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 566425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:55.974  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:56.225  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:56.475  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:56.971  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:56.971  RX-RAW  n=81   AA BB 2B 4D 00 5F 3C CC 0E 57 0F C7 0E 68 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 81 A8 08 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:39:56.971  RX      seq 43  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 567425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:56.971  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:57.222  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:57.473  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:57.969  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:57.969  RX-RAW  n=81   AA BB 2C 4D 00 54 3C C7 0E 6E 0F C7 0E 57 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 69 AC 08 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:39:57.969  RX      seq 44  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 568425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:57.969  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:58.219  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:58.470  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:58.966  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:58.966  RX-RAW  n=81   AA BB 2D 4D 00 5A 3C D2 0E 5D 0F BC 0E 62 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 51 B0 08 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:39:58.966  RX      seq 45  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 569425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:58.966  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:59.216  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:59.467  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:59.963  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:39:59.963  RX-RAW  n=81   AA BB 2E 4D 00 65 3C E3 0E 47 0F BC 0E 73 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 39 B4 08 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:39:59.963  RX      seq 46  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 570425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:39:59.963  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:00.214  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:00.464  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:00.960  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:00.961  RX-RAW  n=81   AA BB 2F 4D 00 65 3C DD 0E 52 0F B6 0E 73 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 21 B8 08 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:40:00.961  RX      seq 47  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 571425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:00.961  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:01.211  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:01.462  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:01.958  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:01.958  RX-RAW  n=81   AA BB 30 4D 00 5A 3C E3 0E 57 0F B6 0E 5D 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 09 BC 08 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:40:01.958  RX      seq 48  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 572425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:01.958  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:02.208  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:02.459  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:02.955  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:02.955  RX-RAW  n=81   AA BB 31 4D 00 65 3C E3 0E 52 0F B6 0E 6E 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 F1 BF 08 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:40:02.955  RX      seq 49  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 573425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:02.955  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:03.206  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:03.456  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:03.952  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:03.952  RX-RAW  n=81   AA BB 32 4D 00 70 3C DD 0E 5D 0F C1 0E 68 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 D9 C3 08 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:40:03.952  RX      seq 50  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 574425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:03.952  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:04.204  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:04.455  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:04.950  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:04.950  RX-RAW  n=81   AA BB 33 4D 00 6A 3C E3 0E 57 0F C1 0E 62 0F 03 00 00 0D 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 C1 C7 08 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:40:04.950  RX      seq 51  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 575425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:04.950  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:05.200  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:05.451  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:05.947  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:05.947  RX-RAW  n=81   AA BB 34 4D 00 5F 3C DD 0E 5D 0F CC 0E 52 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 A9 CB 08 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:40:05.947  RX      seq 52  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 576425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:05.947  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:06.197  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:06.448  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:06.944  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:06.944  RX-RAW  n=81   AA BB 35 4D 00 6A 3C D8 0E 62 0F C1 0E 62 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 91 CF 08 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:40:06.944  RX      seq 53  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 577425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:06.944  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:07.195  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:07.445  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:07.942  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:07.942  RX-RAW  n=81   AA BB 36 4D 00 80 3C E8 0E 41 0F BC 0E 8F 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 79 D3 08 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:40:07.942  RX      seq 54  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 578425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:07.942  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:08.192  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:08.443  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:08.939  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:08.939  RX-RAW  n=81   AA BB 37 4D 00 70 3C DD 0E 52 0F C7 0E 73 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 61 D7 08 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:40:08.939  RX      seq 55  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 579425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:08.939  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:09.190  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:09.440  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:09.936  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:09.936  RX-RAW  n=81   AA BB 38 4D 00 70 3C D8 0E 52 0F C7 0E 79 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 49 DB 08 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:40:09.937  RX      seq 56  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 580425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:09.937  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:10.187  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:10.438  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:10.934  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:10.934  RX-RAW  n=81   AA BB 39 4D 00 80 3C CC 0E 52 0F D8 0E 7E 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 31 DF 08 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:40:10.934  RX      seq 57  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 581425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:10.934  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:11.184  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:11.435  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:11.931  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:11.931  RX-RAW  n=81   AA BB 3A 4D 00 86 3C CC 0E 57 0F D8 0E 7E 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 19 E3 08 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:40:11.931  RX      seq 58  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 582425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:11.931  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:12.182  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:12.432  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:12.928  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:12.929  RX-RAW  n=81   AA BB 3B 4D 00 65 3C CC 0E 5D 0F D2 0E 68 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 01 E7 08 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:40:12.929  RX      seq 59  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 583425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:12.929  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:13.179  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:13.430  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:13.926  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:13.926  RX-RAW  n=81   AA BB 3C 4D 00 5F 3C D8 0E 41 0F D8 0E 62 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 E9 EA 08 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:40:13.926  RX      seq 60  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 584425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:13.926  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:14.176  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:14.427  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:14.923  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:14.923  RX-RAW  n=81   AA BB 3D 4D 00 65 3C CC 0E 4C 0F D8 0E 68 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 D1 EE 08 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:40:14.923  RX      seq 61  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 585425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:14.923  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:15.174  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:15.424  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:15.920  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:15.921  RX-RAW  n=81   AA BB 3E 4D 00 6A 3C CC 0E 4C 0F D8 0E 73 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 B9 F2 08 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:40:15.921  RX      seq 62  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 586425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:15.921  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:16.171  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:16.422  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:16.918  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:16.918  RX-RAW  n=81   AA BB 3F 4D 00 54 3C C7 0E 5D 0F D2 0E 4C 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 A1 F6 08 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:40:16.918  RX      seq 63  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 587425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:16.918  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:17.168  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:17.419  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:17.915  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:17.915  RX-RAW  n=81   AA BB 40 4D 00 54 3C DD 0E 4C 0F CC 0E 57 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 89 FA 08 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:40:17.915  RX      seq 64  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 588425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:17.915  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:18.166  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:18.416  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:18.913  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:18.913  RX-RAW  n=81   AA BB 41 4D 00 70 3C D2 0E 4C 0F CC 0E 7E 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 71 FE 08 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:40:18.913  RX      seq 65  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 589425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:18.913  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:19.163  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:19.414  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:19.910  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:19.910  RX-RAW  n=81   AA BB 42 4D 00 80 3C D8 0E 3C 0F D2 0E 89 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 59 02 09 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:40:19.910  RX      seq 66  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 590425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:19.910  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:20.161  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:20.411  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:20.907  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:20.908  RX-RAW  n=81   AA BB 43 4D 00 75 3C E8 0E 30 0F CC 0E 84 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 41 06 09 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:40:20.908  RX      seq 67  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 591425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:20.908  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:21.158  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:21.409  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:21.905  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:21.905  RX-RAW  n=81   AA BB 44 4D 00 70 3C E8 0E 30 0F C1 0E 89 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 29 0A 09 00 00 00 00 00 00 00 FF 9A FF 00 00 00 00 00 00
+16:40:21.905  RX      seq 68  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 592425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -102 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:21.905  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:22.155  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:22.406  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:22.902  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:22.902  RX-RAW  n=81   AA BB 45 4D 00 70 3C EE 0E 25 0F C1 0E 8F 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 11 0E 09 00 00 00 00 00 00 00 FF 91 FF 00 00 00 00 00 00
+16:40:22.902  RX      seq 69  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 593425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -111 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:22.902  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:23.153  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:23.403  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:23.899  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:23.899  RX-RAW  n=81   AA BB 46 4D 00 7B 3C EE 0E 20 0F B6 0E B0 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 F9 11 09 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:40:23.899  RX      seq 70  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 594425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:23.899  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:24.150  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:24.400  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:24.897  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:24.897  RX-RAW  n=81   AA BB 47 4D 00 80 3C E3 0E 36 0F B6 0E AB 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 E1 15 09 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:40:24.897  RX      seq 71  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 595425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:24.897  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:25.147  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:25.398  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:25.894  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:25.894  RX-RAW  n=81   AA BB 48 4D 00 80 3C E8 0E 2B 0F B6 0E B0 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 C9 19 09 00 00 00 00 00 00 00 FF 91 FF 00 00 00 00 00 00
+16:40:25.894  RX      seq 72  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 596425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -111 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:25.894  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:26.145  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:26.395  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:26.891  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:26.892  RX-RAW  n=81   AA BB 49 4D 00 80 3C F3 0E 15 0F B6 0E BB 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 B1 1D 09 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:40:26.892  RX      seq 73  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 597425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:26.892  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:27.142  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:27.393  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:27.889  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:27.889  RX-RAW  n=81   AA BB 4A 4D 00 86 3C F9 0E 15 0F C1 0E B0 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 99 21 09 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:40:27.889  RX      seq 74  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 598425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:27.889  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:28.139  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:28.390  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:28.886  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:28.886  RX-RAW  n=81   AA BB 4B 4D 00 70 3C EE 0E 1A 0F C7 0E 94 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 81 25 09 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:40:28.887  RX      seq 75  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 599425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:28.887  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:29.137  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:29.387  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:29.884  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:29.884  RX-RAW  n=81   AA BB 4C 4D 00 70 3C E3 0E 25 0F C1 0E A0 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 69 29 09 00 00 00 00 00 00 00 FF 9A FF 00 00 00 00 00 00
+16:40:29.884  RX      seq 76  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 600425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -102 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:29.884  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:30.134  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:30.385  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:30.881  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:30.881  RX-RAW  n=81   AA BB 4D 4D 00 70 3C D8 0E 3C 0F D2 0E 7E 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 51 2D 09 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:40:30.881  RX      seq 77  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 601425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:30.881  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:31.132  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:31.382  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:31.878  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:31.879  RX-RAW  n=81   AA BB 4E 4D 00 70 3C E8 0E 2B 0F C1 0E 89 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 39 31 09 00 00 00 00 00 00 00 FF 96 FF 00 00 00 00 00 00
+16:40:31.879  RX      seq 78  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 602425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -106 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:31.879  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:32.129  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:32.380  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:32.876  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:32.876  RX-RAW  n=81   AA BB 4F 4D 00 65 3C EE 0E 30 0F C7 0E 79 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 21 35 09 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:40:32.876  RX      seq 79  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 603425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:32.876  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:33.126  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:33.377  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:33.873  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:33.873  RX-RAW  n=81   AA BB 50 4D 00 43 3C E8 0E 47 0F C7 0E 41 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 09 39 09 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:40:33.873  RX      seq 80  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 604425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:33.873  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:34.124  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:34.375  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:34.871  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:34.871  RX-RAW  n=81   AA BB 51 4D 00 49 3C F3 0E 41 0F C7 0E 41 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 F1 3C 09 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:40:34.871  RX      seq 81  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 605425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:34.871  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:35.121  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:35.372  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:35.868  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:35.868  RX-RAW  n=81   AA BB 52 4D 00 4E 3C FE 0E 2B 0F DD 0E 41 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 D9 40 09 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:40:35.868  RX      seq 82  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 606425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:35.868  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:36.119  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:36.369  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:36.865  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:36.866  RX-RAW  n=81   AA BB 53 4D 00 5F 3C 04 0F 15 0F DD 0E 62 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 C1 44 09 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:40:36.866  RX      seq 83  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 607425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:36.866  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:37.116  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:37.367  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:37.863  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:37.863  RX-RAW  n=81   AA BB 54 4D 00 5F 3C F3 0E 2B 0F DD 0E 5D 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 A9 48 09 00 00 00 00 00 00 00 FF 94 FF 00 00 00 00 00 00
+16:40:37.863  RX      seq 84  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 608425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -108 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:37.863  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:38.113  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:38.364  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:38.860  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:38.860  RX-RAW  n=81   AA BB 55 4D 00 5A 3C E8 0E 30 0F DD 0E 57 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 91 4C 09 00 00 00 00 00 00 00 FF 91 FF 00 00 00 00 00 00
+16:40:38.860  RX      seq 85  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 609425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -111 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:38.860  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:39.111  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:39.361  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:39.858  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:39.858  RX-RAW  n=81   AA BB 56 4D 00 65 3C E8 0E 3C 0F E8 0E 52 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 79 50 09 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:40:39.858  RX      seq 86  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 610425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:39.858  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:40.108  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:40.359  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:40.855  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:40.855  RX-RAW  n=81   AA BB 57 4D 00 70 3C E3 0E 41 0F DD 0E 62 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 61 54 09 00 00 00 00 00 00 00 FF 93 FF 00 00 00 00 00 00
+16:40:40.855  RX      seq 87  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 611425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -109 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:40.855  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:41.106  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:41.356  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:41.852  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:41.852  RX-RAW  n=81   AA BB 58 4D 00 70 3C E8 0E 2B 0F E8 0E 6E 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 49 58 09 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:40:41.852  RX      seq 88  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 612425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:41.852  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:42.103  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:42.353  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:42.603  RX-RAW  n=81   AA BB 59 4D 00 80 3C DD 0E 2B 0F E8 0E 84 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 31 5C 09 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:40:42.603  RX      seq 89  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 613425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:42.603  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:42.853  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:43.104  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:43.600  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:43.600  RX-RAW  n=81   AA BB 5A 4D 00 91 3C EE 0E 0A 0F E3 0E A5 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 19 60 09 00 00 00 00 00 00 00 FF 92 FF 00 00 00 00 00 00
+16:40:43.600  RX      seq 90  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 614425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -110 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:43.600  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:43.851  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:44.101  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:44.597  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:44.598  RX-RAW  n=81   AA BB 5B 4D 00 86 3C DD 0E 20 0F EE 0E 94 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 01 64 09 00 00 00 00 00 00 00 FF 9C FF 00 00 00 00 00 00
+16:40:44.598  RX      seq 91  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 615425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -100 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:44.598  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:44.848  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:45.099  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:45.595  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:45.595  RX-RAW  n=81   AA BB 5C 4D 00 80 3C DD 0E 2B 0F E3 0E 8F 0F 03 00 00 0E 04 30 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 FC 19 03 60 01 00 00 00 00 03 00 00 00 00 05 FF FF FF 00 00 FF 00 E9 67 09 00 00 00 00 00 00 00 FF 95 FF 00 00 00 00 00 00
+16:40:45.595  RX      seq 92  lost 0   flags 0x00  mode 5  last_cmd 255 -> NONE  uptime 616425 ms  | boat rx seq 0 type 0x00  rssi 0 dBm  snr 0.00 dB  noise -107 dBm  age 255 s  ok 0 crc 0 rej 0 drop 0
+16:40:45.595  TX      seq 16  hb  WRITE FAILED (-1 of 5 bytes): Resource temporarily unavailable
+16:40:48.482  CLOSE   quit
