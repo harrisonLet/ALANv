@@ -59,22 +59,20 @@
 
 
 #ifdef CM7_ENABLE
-// #define CM7_DEBUG
+#define CM7_DEBUG
 #endif
 
 #ifdef CM7_LIVE_ENABLE
-// #define CM7_LIVE_DEBUG
-// #define CM7_LIVE_DEBUG_STACK // CM7_LIVE_DEBUG must be enabled
-// #define CM7_LIVE_DEBUG_CPU // CM7_LIVE_DEBUG must be enabled. Prints idle % and each task's share of CPU every second
+#define CM7_LIVE_DEBUG
+#define CM7_LIVE_DEBUG_STACK // CM7_LIVE_DEBUG must be enabled
+#define CM7_LIVE_DEBUG_CPU // CM7_LIVE_DEBUG must be enabled. Prints idle % and each task's share of CPU every second
 #endif
 
 #ifdef CM7_COMMANDER_ENABLE
-// #define CM7_COMMANDER_DEBUG
-
+#define CM7_COMMANDER_DEBUG
 #ifndef RENODE_SIM
 // Manual/semi modes drop to SAFE after COMMANDER_LINK_TIMEOUT_MS with no command (heartbeats count). Off: the boat keeps its
 // last command forever if the link is lost. Off in the Renode sim, whose dashboard sends no heartbeats
-
 #define COMMANDER_LINK_TIMEOUT_ENABLE
 #endif
 // #define COMMANDER_SELFTEST // Bench test: runs a scripted command list at boot. Needs CM7_COMMANDER_DEBUG to print. Leave CM7_CONSOLE_ENABLE off
@@ -108,6 +106,8 @@
 
 #ifdef CM7_FUSION_ORIENTATION_ENABLE
 // #define CM7_FUSION_ORIENTATION_DEBUG
+#define CM7_FUSION_ORIENTATION_ADV_HEADING
+#define CM7_FUSION_ORIENTATION_ADV_POS
 #endif
 
 
