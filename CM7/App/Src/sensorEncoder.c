@@ -1,28 +1,9 @@
 /////////////////////////////////////////////////////////////////////////////////////////
-// Encoder sensor driver for reading angular position of the main sail relative to the
-// vessel.
+// Encoder sensor driver for the main sail angle relative to the hull (AS5600 on I2C1: PB6 SCL, PB7 SDA).
 //
-// I2C: PB6 (SCL), PB7 (SDA)
-//
-// Wrap safe angle:
-// The AS5600 reports 0-4095 counts per turn and jumps from 4095 back to 0 at the seam, so
-// averaging raw reads breaks near it. Instead we track a continuous "unwrapped" angle:
-//   1. First valid read: unwrapped = raw - ENCODER_FORWARD (counts relative to forward). It 
-//      is stored in an int32 so it can keep growing past +-2048 (4096 counts per turn).
-//   2. Every later read: take the difference from the previous raw read, wrap it to
-//      +-2048 (the shortest way around) and add it to unwrapped. Crossing the seam
-//      becomes a small step instead of a jump.
-//   3. A running sum of the last SENSOR_ENCODER_WINDOW unwrapped values (add the new one,
-//      subtract the one leaving the ring buffer) gives a plain average with no seam.
-//   4. The average is converted to degrees. ang_forward is that wrapped to -180..179,
-//      ang_starboard/ang_port keep the unwrapped value so they count past 180.
-//
-// Example, sail pointing nearly aft (right at the seam):
-//   raw reads:   4090  4094      3      8
-//   raw step:      --    +4  -4091     +5     (-4091 wraps to +5)
-//   unwrapped:   2042  2046   2051   2056
-// Averaging the raw reads gives ~2048, which reads as forward: the opposite side.
-// Averaging the unwrapped values gives ~2048 counts from forward = 180 deg, which is correct.
+// The mast goes back in at a different angle after every transport, so there is no fixed zero: the raw angle read
+// at power-up, with the sail held at 0, is the zero. The sail angle is (raw - zero) in degrees, wrapped to
+// -180..179, + = starboard.
 /////////////////////////////////////////////////////////////////////////////////////////
 
 #include "sensorEncoder.h"
@@ -80,10 +61,7 @@
 
 #endif /* AS5600_REGS_H */
 
-// Continuous sail angle in encoder counts relative to forward (raw 2048), it never jumps at the 0/4095 seam.
-#define ENCODER_COUNTS     4096
-#define ENCODER_HALF_TURN  2048
-#define ENCODER_FORWARD    2048
+#define ENCODER_COUNTS     4096 // counts per turn
 #define ENCODER_MIN_MAGNITUDE 500
 
 /////////////////////////////////////////////////////////////////////////////////////////

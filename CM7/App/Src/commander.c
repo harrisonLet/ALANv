@@ -105,7 +105,7 @@ void commander_handler(void *argument) {
         }
 
         // Drain every queued command, pop returns EMPTY once the ring is drained
-        while (ipc_cm7_pop_command(&state.current_cmd) == IPC_STATUS_OK) {
+        while (ipc_cmd_pop(&state.current_cmd) == IPC_STATUS_OK) {
             TickType_t now = xTaskGetTickCount();
             state.last_cmd_tick = now;
 

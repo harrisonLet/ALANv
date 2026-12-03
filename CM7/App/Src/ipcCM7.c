@@ -7,11 +7,7 @@
 #define HSEM_DOORBELL_MASK (__HAL_HSEM_SEMID_TO_MASK(IPC_HSEM_CMD_BELL))
 #define DOORBELL_IRQ_PRIORITY (6U)
 
-// How many times the CM7 should try and send telemetry before issuing a warning
-#define TELEM_BUSY_WARN_COUNT (5U)
-
 static TaskHandle_t command_task = NULL;
-static uint32_t telem_busy_count = 0;
 
 void ipc_cm7_init(void) {
     command_task = xTaskGetCurrentTaskHandle();
@@ -48,32 +44,4 @@ void HAL_HSEM_FreeCallback(uint32_t SemMask) {
         // Request context switch from RTOS if task is unblocked
         portYIELD_FROM_ISR(cmdTaskUnblocked); 
     }
-}
-
-ipc_status_t ipc_cm7_pop_command(ipc_cmd_t *cmd) {
-    ipc_status_t status = ipc_cmd_pop(cmd);
-
-    // EMPTY is the normal end of a drain loop, only CORRUPT is an error
-    if (status == IPC_STATUS_FULL) {
-        printf("%s WARN: %s | command buffer is full. popping command\r\n",
-        IPC_TASK, ipc_status_str(status));
-    }
-    return status;
-}
-
-ipc_status_t ipc_cm7_publish_telemetry(LoRaTelemetry_t *telem) {
-    ipc_status_t status = ipc_telem_write(telem);
-
-    if (status == IPC_STATUS_OK) {
-        if (telem_busy_count >= TELEM_BUSY_WARN_COUNT) {
-            ipc_printf("Telemetry publish recovered after %lu skipped rounds",
-                   (unsigned long)telem_busy_count);
-        }
-        telem_busy_count = 0;
-    }
-    else if (++telem_busy_count == TELEM_BUSY_WARN_COUNT) {
-        ipc_printf("ERROR: Telemetry publish %s %lu times in a row, CM4 may be stuck holding HSEM %u",
-               ipc_status_str(status), (unsigned long)telem_busy_count, (unsigned)IPC_HSEM_TELEM);
-    }
-    return status;
 }

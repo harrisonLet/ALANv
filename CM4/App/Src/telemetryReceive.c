@@ -34,7 +34,7 @@ bool telemetryRec_read(uint8_t *flags, LoRaTelemetry_t *telem_packet)
     }
 
     uint32_t telem_seq;
-    ipc_status_t result = ipc_cm4_read_telemetry(telem_packet, &telem_seq);
+    ipc_status_t result = ipc_telem_read(telem_packet, &telem_seq);
 
     if (result == IPC_STATUS_OK) {
         // reset busy_flag
