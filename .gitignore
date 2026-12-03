@@ -29,3 +29,5 @@ tmp_*
 secret_*
 log_*
 tiles/
+
+extractors_enabled.json
