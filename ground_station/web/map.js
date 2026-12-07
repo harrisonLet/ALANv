@@ -11,11 +11,16 @@
   const R = 6378137, M_PER_DEG = 111320;
   // drawn over satellite imagery (dark water and land), so these stay tuned for a dark background, not the page palette
   const COL = {
-    boat: '#e3b341', desired: '#bc8cff', track: 'rgba(227,179,65,.85)',
+    // the boat is ALANv orange, lifted from --brand so it reads over dark imagery (with a dark outline)
+    boat: '#ff7a1a', desired: '#bc8cff', track: 'rgba(255,122,26,.85)',
     draft: 'rgba(188,140,255,.28)', draftLine: '#bc8cff',
     active: 'rgba(63,185,80,.22)', activeLine: '#3fb950', activeLeg: 'rgba(63,185,80,.38)',
     warn: 'rgba(210,153,34,.14)', warnLine: 'rgba(210,153,34,.6)', text: '#e6edf3',
   };
+
+  const FONT = '"Saira", system-ui, sans-serif';
+  // the route is edited only on the Plan tab; Boat shows the same map read-only
+  const editing = () => document.body.dataset.tab === 'plan';
 
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -113,8 +118,9 @@
     for (let x = ((ox % p) + p) % p; x < W; x += p) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
     for (let y = ((oy % p) + p) % p; y < H; y += p) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
     ctx.fillStyle = 'rgba(139,148,158,.6)';
-    ctx.font = '12px system-ui';
-    ctx.fillText('no map tiles cached here (python3 gs_web.py --prefetch LAT,LON)', 12, 22);
+    ctx.font = `13px ${FONT}`; ctx.textAlign = 'center';
+    ctx.fillText('no map tiles cached here (python3 gs_web.py --prefetch LAT,LON)', W / 2, H / 2);
+    ctx.textAlign = 'start';
   }
 
   // ── route drawing ───────────────────────────────────────────────────────
@@ -163,7 +169,7 @@
       ctx.fillStyle = kind === 'draft' && i === selected ? 'rgba(188,140,255,.55)' : 'rgba(13,17,23,.55)';
       ctx.beginPath(); ctx.arc(x, y, rad, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
       ctx.fillStyle = COL.text;
-      ctx.font = 'bold 12px system-ui';
+      ctx.font = `bold 12px ${FONT}`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(String(i + 1), x, y);
       ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
@@ -197,23 +203,60 @@
     ctx.restore();
   }
 
+  // Chart neatline: the border of a paper chart, alternating bars one interval of latitude (sides) or longitude
+  // (top and bottom) long. The interval is the smallest step whose bars stay at least 24 px.
+  const NEAT_W = 6, NEAT_INK = '#0d1117';
+  const NEAT_STEPS = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 30, 60, 120, 300, 600];   // arc-minutes
+  const neatStep = pxPerMin => NEAT_STEPS.find(s => s * pxPerMin >= 24) || NEAT_STEPS[NEAT_STEPS.length - 1];
+  const fmtMin = m => m < 60 ? m + '′' : m / 60 + '°';
+
+  function drawNeatline() {
+    // a minute of longitude is the shorter of the two on screen (Mercator), so it sets the step
+    const step = neatStep(T * 2 ** view.z / 21600), d = step / 60;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, NEAT_W); ctx.fillRect(0, H - NEAT_W, W, NEAT_W);
+    ctx.fillRect(0, 0, NEAT_W, H); ctx.fillRect(W - NEAT_W, 0, NEAT_W, H);
+    ctx.fillStyle = NEAT_INK;
+    const lon0 = fromScreen(0, 0).lon, lon1 = fromScreen(W, 0).lon;
+    for (let k = Math.floor(lon0 / d); k * d < lon1; k++) {
+      if (k % 2) continue;
+      const x0 = toScreen(view.lat, k * d)[0], x1 = toScreen(view.lat, (k + 1) * d)[0];
+      ctx.fillRect(x0, 0, x1 - x0, NEAT_W); ctx.fillRect(x0, H - NEAT_W, x1 - x0, NEAT_W);
+    }
+    const lat0 = fromScreen(0, H).lat, lat1 = fromScreen(0, 0).lat;
+    for (let k = Math.floor(lat0 / d); k * d < lat1; k++) {
+      if (k % 2) continue;
+      const y0 = toScreen(k * d, view.lon)[1], y1 = toScreen((k + 1) * d, view.lon)[1];
+      ctx.fillRect(0, y1, NEAT_W, y0 - y1); ctx.fillRect(W - NEAT_W, y1, NEAT_W, y0 - y1);
+    }
+    ctx.strokeStyle = NEAT_INK; ctx.lineWidth = 1;
+    ctx.strokeRect(.5, .5, W - 1, H - 1);
+    ctx.strokeRect(NEAT_W + .5, NEAT_W + .5, W - 2 * NEAT_W - 1, H - 2 * NEAT_W - 1);
+    return step;
+  }
+
   function drawOverlay() {
-    const m = mpp();
+    const bars = drawNeatline();
+    const m = mpp(), x = NEAT_W + 8, y = H - NEAT_W - 8;
     const step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000].find(s => s / m > 70) || 100000;
     const len = step / m;
-    ctx.fillStyle = 'rgba(13,17,23,.7)';
-    ctx.fillRect(8, H - 34, len + 20, 26);
+    const label = `${step >= 1000 ? step / 1000 + ' km' : step + ' m'}  ·  bars ${fmtMin(bars)}`;
+    ctx.font = `12px ${FONT}`;
+    ctx.fillStyle = 'rgba(13,17,23,.75)';
+    ctx.fillRect(x, y - 28, Math.max(len, ctx.measureText(label).width) + 20, 28);
     ctx.strokeStyle = COL.text; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(18, H - 14); ctx.lineTo(18 + len, H - 14); ctx.stroke();
-    ctx.fillStyle = COL.text; ctx.font = '12px ui-monospace, monospace';
-    ctx.fillText(step >= 1000 ? step / 1000 + ' km' : step + ' m', 18, H - 19);
-    ctx.fillStyle = 'rgba(13,17,23,.7)';
-    ctx.fillRect(W - 30, 8, 22, 22);
-    ctx.fillStyle = COL.text; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText('N', W - 19, 24);
+    ctx.beginPath(); ctx.moveTo(x + 10, y - 7); ctx.lineTo(x + 10 + len, y - 7); ctx.stroke();
+    ctx.fillStyle = COL.text;
+    ctx.fillText(label, x + 10, y - 13);
+    ctx.fillStyle = 'rgba(13,17,23,.75)';
+    // north mark bottom right, above the credit: the command list covers the top right
+    ctx.fillRect(W - NEAT_W - 30, H - NEAT_W - 44, 22, 22);
+    ctx.fillStyle = COL.text; ctx.font = `bold 12px ${FONT}`; ctx.textAlign = 'center';
+    ctx.fillText('N', W - NEAT_W - 19, H - NEAT_W - 28);
+    ctx.textAlign = 'end';
+    ctx.fillStyle = 'rgba(230,237,243,.7)'; ctx.font = `10px ${FONT}`;
+    ctx.fillText('Imagery © Esri', W - NEAT_W - 6, H - NEAT_W - 5);
     ctx.textAlign = 'start';
-    ctx.fillStyle = 'rgba(230,237,243,.55)'; ctx.font = '10px system-ui';
-    ctx.fillText('Imagery © Esri', W - 82, H - 8);
   }
 
   // At most one repaint per 16 ms: tiles arrive in bursts, and each used to repaint the whole map. A timer, not
@@ -275,7 +318,7 @@
   canvas.addEventListener('pointerdown', ev => {
     if (ev.button !== 0) return;
     const [x, y] = pos(ev);
-    const i = hitWaypoint(x, y);
+    const i = editing() ? hitWaypoint(x, y) : -1;
     drag = { x, y, moved: false, wp: i, start: { ...view } };
     try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* synthetic event */ }
     canvas.focus();
@@ -283,7 +326,7 @@
   canvas.addEventListener('pointermove', ev => {
     if (!drag) {
       const [x, y] = pos(ev);
-      canvas.style.cursor = hitWaypoint(x, y) >= 0 ? 'grab' : ($('map-add').checked ? 'crosshair' : 'move');
+      canvas.style.cursor = !editing() ? 'move' : hitWaypoint(x, y) >= 0 ? 'grab' : 'crosshair';
       return;
     }
     const [x, y] = pos(ev);
@@ -308,7 +351,7 @@
     if (drag.wp >= 0) {
       selected = drag.wp;
       if (drag.moved) saveDraft(); else { renderRoute(); draw(); }
-    } else if (!drag.moved && $('map-add').checked) {
+    } else if (!drag.moved && editing()) {
       if (draft.wps.length >= maxWps) { status(`at most ${maxWps} waypoints`, true); }
       else {
         const p = fromScreen(x, y);
@@ -332,13 +375,13 @@
   window.addEventListener('blur', cancelDrag);
   canvas.addEventListener('contextmenu', ev => {
     const [x, y] = pos(ev);
-    const i = hitWaypoint(x, y);
+    const i = editing() ? hitWaypoint(x, y) : -1;
     if (i < 0) return;
     ev.preventDefault();
     removeWp(i);
   });
   canvas.addEventListener('keydown', ev => {
-    if ((ev.key === 'Delete' || ev.key === 'Backspace') && selected >= 0) { ev.preventDefault(); removeWp(selected); }
+    if ((ev.key === 'Delete' || ev.key === 'Backspace') && selected >= 0 && editing()) { ev.preventDefault(); removeWp(selected); }
   });
   canvas.addEventListener('wheel', ev => {
     ev.preventDefault();
@@ -389,12 +432,12 @@
 
   $('map-follow').checked = follow;
   $('map-follow').onchange = () => { setFollow($('map-follow').checked); const b = boatPos(); if (follow && b) centerOn(b.lat, b.lon); };
-  $('map-center').onclick = () => { const b = boatPos(); if (b) { setFollow(true); centerOn(b.lat, b.lon, Math.max(view.z, 17)); } else status('no GPS fix from the boat yet', true); };
+  $('map-center').onclick = () => { const b = boatPos(); if (b) { setFollow(true); centerOn(b.lat, b.lon, Math.max(view.z, 17)); } else status('no GPS fix from the boat yet', true, 'map-msg'); };
   $('map-fit').onclick = fit;
   $('map-locate').onclick = () => {
-    if (!navigator.geolocation) return status('this browser has no location', true);
+    if (!navigator.geolocation) return status('this browser has no location', true, 'map-msg');
     navigator.geolocation.getCurrentPosition(p => { setFollow(false); centerOn(p.coords.latitude, p.coords.longitude, 17); },
-                                             e => status('location: ' + e.message, true), { timeout: 8000 });
+                                             e => status('location: ' + e.message, true, 'map-msg'), { timeout: 8000 });
   };
 
   // ── route panel ─────────────────────────────────────────────────────────
@@ -413,11 +456,12 @@
       prev = w;
       return `<div class="wp${i === selected ? ' sel' : ''}" data-i="${i}">
         <span class="n">${i + 1}</span>
-        <span class="mono dim">${d === null ? '–' : Math.round(d) + ' m'} ${brg === null ? '' : Math.round(brg) + '°'}</span>
+        <span class="dim">${d === null ? '–' : Math.round(d) + ' m'} ${brg === null ? '' : Math.round(brg) + '°'}</span>
         <label>± <input type="number" min="1" max="255" value="${w.margin}" data-margin="${i}"> m</label>
         <button class="icon" data-del="${i}" title="Remove waypoint ${i + 1}" aria-label="Remove waypoint ${i + 1}">${ICON_X}</button></div>`;
     }).join('') || '<div class="dim">Click the map to add waypoints. Drag to move one, right-click to remove.</div>';
-    $('rt-total').textContent = draft.wps.length ? `${draft.wps.length} waypoints, ${Math.round(total)} m${b ? ' from the boat' : ''}` : '';
+    const n = draft.wps.length;
+    $('rt-total').textContent = n ? `${n} waypoint${n === 1 ? '' : 's'}, ${Math.round(total)} m${b ? ' from the boat' : ''}` : '';
     $('rt-list').querySelectorAll('[data-margin]').forEach(inp => inp.onchange = () => {
       draft.wps[+inp.dataset.margin].margin = Math.max(1, Math.min(255, Math.round(+inp.value) || 1));
       saveDraft();
@@ -429,7 +473,7 @@
     });
     const same = sameAsActive();
     $('rt-state').textContent = !draft.wps.length ? '' : same ? 'this is the route the boat has' : 'not sent yet';
-    $('rt-state').className = same ? 'ok' : 'warn';
+    $('rt-state').className = 'state ' + (same ? 'ok' : 'warn');
   }
 
   $('rt-margin').onchange = () => { draft.margin = num('rt-margin', 1, 255); saveDraft(); };
@@ -462,7 +506,12 @@
     if (d.ok) status(`sending route: ${d.commands} commands, CRC ${d.crc.toString(16).toUpperCase().padStart(4, '0')}`);
   }
 
-  function status(text, bad) { const el = $('rt-msg'); el.textContent = text; el.className = bad ? 'bad' : 'dim'; }
+  // route messages sit in the Plan panel; map-tool messages (map-msg) on the map, gone after a few seconds
+  function status(text, bad, id = 'rt-msg') {
+    const el = $(id);
+    el.textContent = text; el.className = bad ? 'bad' : 'dim';
+    if (id === 'map-msg') setTimeout(() => { if (el.textContent === text) el.textContent = ''; }, 4000);
+  }
 
   // ── modes and heading ───────────────────────────────────────────────────
   // SAFE lives in the header (and Esc), away from AUTO
@@ -516,6 +565,8 @@
       $('bt-nav').className = (t.nav_corridor || t.nav_state === 6) ? 'bad' : t.nav_tack_slow ? 'warn' : '';
     }
     $('bt-hdg').textContent = t.heading + '°';
+    // the live mode's button is marked, so you can see what you would be leaving before pressing another
+    $('md-btns').querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === t.mode_name));
     $('bt-last').textContent = `seq ${t.last_cmd_seq & 0xFF}: ${t.last_cmd_result_name}`;
     if ('rx_age_s' in t) {
       $('bt-rx').textContent = t.rx_age_s === 255 ? 'nothing yet' : `${t.rx_age_s} s ago, ${t.rx_last_rssi} dBm, SNR ${t.rx_last_snr} dB`;

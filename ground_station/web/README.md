@@ -19,9 +19,25 @@ python3 gs_web.py --prefetch 44.5646,-123.2620,800
 
 Without cached tiles the map still works, on a plain grid.
 
+## The three tabs
+
+Laid out like QGroundControl or Mission Planner: one view per job, and a toolbar on every tab with the link state,
+the boat's mode and **SAFE**.
+
+- **Boat**: the map beside one scrolling panel: mode buttons (with a second SAFE), wind and sail, heading and
+  attitude, and the manual rudder and sail commands, which show only while the boat is in a manual mode. The map
+  only views here.
+- On **Boat** and **Plan** the command list floats over the map's top right; click its title to fold it away.
+- **Plan**: the same map, now editable, and the route plan.
+- **System**: the boat's status (mode, heading, leg, battery, last command), control and servos, every sensor's status, the LoRa link, packet counts, the history charts, the GPS track and the last raw
+  packet.
+
+The address keeps the tab (`#boat`, `#plan`, `#system`), so a reload stays where you were. The page font is Saira,
+served from `fonts/` so it works offline (SIL Open Font License, `fonts/OFL.txt`).
+
 ## Sending a route
 
-1. Click the map to add waypoints, in order. Drag one to move it, right-click (or ✕) to remove it.
+1. On the **Plan** tab, click the map to add waypoints, in order. Drag one to move it, right-click (or ✕) to remove it.
 2. Set each waypoint's **margin**: how far LTP may let the boat drift off the line on the leg that ends at that
    waypoint. It tacks back at 80% of it. **Arrive** is how close counts as reaching a waypoint. **Warning** is extra
    room past the margin: beyond margin + warning the boat gives up and switches to SAFE.
@@ -41,8 +57,12 @@ CRC), then AUTO if asked. If the boat was busy reading the route (NONE) only the
 fails any other way the whole route is uploaded again, up to 3 times. The boat (ltp) reports a resent command with its
 first result instead of running it twice.
 
-**SAFE** (the red button in the header, or **Esc** anywhere on the page) skips the line: it cancels every queued
+**SAFE** (the red button at the toolbar's right end or under the mode buttons, or **Esc** on any tab) skips the line: it cancels every queued
 command, any route upload (including its AUTO) and the command waiting for its ack, and goes out next.
+
+The manual rudder and sail keys (q a z e d c, w s x r f v) work only on the **Boat** tab while the boat is in a mode
+with manual in it (Manual, or a half-manual mode set from gs_term), the same time their buttons show. A stray key
+anywhere else moves nothing.
 
 The radio framing lives in `boatlink.build_packet()`, so error correction only needs to change that function.
 Command numbers come from `../terminal/commands.h` and the telemetry layout from `../terminal/telemetry.h`.

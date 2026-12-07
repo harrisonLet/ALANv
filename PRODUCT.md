@@ -49,7 +49,9 @@ The boat sails a wing with a tail servo. In AUTO, the Live Tack Planner (LTP) sa
 
 The name is **ALANv** ("ALANv Ground Station"; session reports say "ALAN session"). There is no logo or other identity asset in the repo, and no voice was confirmed.
 
-The team's colours are **white and orange** (confirmed by the team, 2026-12-07). No exact orange is specified. The ground station uses `--brand: #b54f00`, the deepest orange that still reads at 4.5:1 on its panels in sun. It is the colour of the "ALANv" wordmark, the tile titles and the boat itself. Purple stays the colour for the desired heading and primary actions, and red is for SAFE.
+The team's colours are **white and orange** (confirmed by the team, 2026-12-07). No exact orange is specified. The ground station uses `--brand: #b54f00`, the deepest orange that still reads at 4.5:1 on its panels in sun. It is the colour of the "ALANv" wordmark, the active-tab underline, the section titles and the boat itself. Purple stays the colour for the desired heading and primary actions, and red is for SAFE.
+
+The typeface is **Saira**, self-hosted for offline use (confirmed by the team, 2026-12-07). Its stencil cut, Saira Stencil One, is used only for the ALANv wordmark, like lettering on a hull.
 
 ## Evidence on Hand
 

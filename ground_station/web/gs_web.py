@@ -49,7 +49,9 @@ import boatlink as BL
 HERE   = os.path.dirname(os.path.abspath(__file__))
 HEADER = os.path.join(HERE, '..', 'terminal', 'telemetry.h')
 INDEX  = os.path.join(HERE, 'index.html')
-STATIC = {'/map.js': ('map.js', 'text/javascript; charset=utf-8')}
+STATIC = {'/map.js': ('map.js', 'text/javascript; charset=utf-8'),
+          '/fonts/saira-latin.woff2': ('fonts/saira-latin.woff2', 'font/woff2'),
+          '/fonts/saira-stencil-latin.woff2': ('fonts/saira-stencil-latin.woff2', 'font/woff2')}
 TILE_DIR = os.path.join(HERE, 'tiles')
 TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
 TILE_MAX_ZOOM = 19
