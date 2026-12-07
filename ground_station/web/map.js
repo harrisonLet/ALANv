@@ -9,6 +9,7 @@
   const $ = id => document.getElementById(id);
   const T = 256, TILE_MAX_Z = 19, MAX_Z = 21, MIN_Z = 2;
   const R = 6378137, M_PER_DEG = 111320;
+  // drawn over satellite imagery (dark water and land), so these stay tuned for a dark background, not the page palette
   const COL = {
     boat: '#e3b341', desired: '#bc8cff', track: 'rgba(227,179,65,.85)',
     draft: 'rgba(188,140,255,.28)', draftLine: '#bc8cff',
@@ -59,16 +60,20 @@
   };
 
   // ── tiles ───────────────────────────────────────────────────────────────
+  // Decoded tiles kept in memory (~256 KB each). Above the most one frame can draw (4 layers x 120), or tiles
+  // evicted mid-frame would reload forever.
+  const TILE_CACHE = 500;
+  const ICON_X = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
   function tile(z, x, y) {
     const key = `${z}/${x}/${y}`;
     let t = tiles.get(key);
-    if (!t) {
-      t = { img: new Image(), ok: false, failed: false };
-      t.img.onload = () => { t.ok = true; draw(); };
-      t.img.onerror = () => { t.failed = true; };
-      t.img.src = '/tiles/' + key;
-      tiles.set(key, t);
-    }
+    if (t) { tiles.delete(key); tiles.set(key, t); return t; }   // most recently drawn go to the end
+    t = { img: new Image(), ok: false, failed: false };
+    t.img.onload = () => { t.ok = true; draw(); };
+    t.img.onerror = () => { t.failed = true; };
+    t.img.src = '/tiles/' + key;
+    tiles.set(key, t);
+    if (tiles.size > TILE_CACHE) tiles.delete(tiles.keys().next().value);   // drop the least recently drawn
     return t;
   }
 
@@ -175,7 +180,8 @@
     const b = boatPos();
     if (!b) return;
     const [x, y] = toScreen(b.lat, b.lon);
-    if (telem.desired_heading !== 0xFFFF) {
+    const stale = document.body.classList.contains('stale');   // set by index.html when the link is not live
+    if (!stale && telem.desired_heading !== 0xFFFF) {
       const a = telem.desired_heading * Math.PI / 180;
       ctx.strokeStyle = COL.desired; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(a) * 60, y - Math.cos(a) * 60); ctx.stroke();
@@ -186,7 +192,8 @@
     ctx.rotate(telem.heading * Math.PI / 180);
     ctx.fillStyle = COL.boat; ctx.strokeStyle = '#0d1117'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(8, 10); ctx.lineTo(0, 5); ctx.lineTo(-8, 10); ctx.closePath();
-    ctx.fill(); ctx.stroke();
+    if (stale) { ctx.strokeStyle = COL.boat; ctx.lineWidth = 2; ctx.setLineDash([3, 2]); ctx.stroke(); }   // hollow: last known
+    else { ctx.fill(); ctx.stroke(); }
     ctx.restore();
   }
 
@@ -198,7 +205,7 @@
     ctx.fillRect(8, H - 34, len + 20, 26);
     ctx.strokeStyle = COL.text; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(18, H - 14); ctx.lineTo(18 + len, H - 14); ctx.stroke();
-    ctx.fillStyle = COL.text; ctx.font = '11px ui-monospace, monospace';
+    ctx.fillStyle = COL.text; ctx.font = '12px ui-monospace, monospace';
     ctx.fillText(step >= 1000 ? step / 1000 + ' km' : step + ' m', 18, H - 19);
     ctx.fillStyle = 'rgba(13,17,23,.7)';
     ctx.fillRect(W - 30, 8, 22, 22);
@@ -209,7 +216,16 @@
     ctx.fillText('Imagery © Esri', W - 82, H - 8);
   }
 
+  // At most one repaint per 16 ms: tiles arrive in bursts, and each used to repaint the whole map. A timer, not
+  // requestAnimationFrame, because rAF can stop firing (headless, some background states) and the map must not freeze.
+  let drawQueued = false;
   function draw() {
+    if (drawQueued) return;
+    drawQueued = true;
+    setTimeout(() => { drawQueued = false; paint(); }, 16);
+  }
+
+  function paint() {
     if (!W) return;
     drawTiles();
     const act = activeRoute();
@@ -305,6 +321,15 @@
     }
     drag = null;
   });
+  // the browser took the gesture, capture was lost, or the window lost focus: end the drag where it is
+  const cancelDrag = () => {
+    if (!drag) return;
+    if (drag.moved) { if (drag.wp >= 0) saveDraft(); else saveView(); }
+    drag = null;
+  };
+  canvas.addEventListener('pointercancel', cancelDrag);
+  canvas.addEventListener('lostpointercapture', cancelDrag);
+  window.addEventListener('blur', cancelDrag);
   canvas.addEventListener('contextmenu', ev => {
     const [x, y] = pos(ev);
     const i = hitWaypoint(x, y);
@@ -390,7 +415,7 @@
         <span class="n">${i + 1}</span>
         <span class="mono dim">${d === null ? '–' : Math.round(d) + ' m'} ${brg === null ? '' : Math.round(brg) + '°'}</span>
         <label>± <input type="number" min="1" max="255" value="${w.margin}" data-margin="${i}"> m</label>
-        <button data-del="${i}" title="Remove waypoint">✕</button></div>`;
+        <button class="icon" data-del="${i}" title="Remove waypoint ${i + 1}" aria-label="Remove waypoint ${i + 1}">${ICON_X}</button></div>`;
     }).join('') || '<div class="dim">Click the map to add waypoints. Drag to move one, right-click to remove.</div>';
     $('rt-total').textContent = draft.wps.length ? `${draft.wps.length} waypoints, ${Math.round(total)} m${b ? ' from the boat' : ''}` : '';
     $('rt-list').querySelectorAll('[data-margin]').forEach(inp => inp.onchange = () => {
@@ -440,7 +465,8 @@
   function status(text, bad) { const el = $('rt-msg'); el.textContent = text; el.className = bad ? 'bad' : 'dim'; }
 
   // ── modes and heading ───────────────────────────────────────────────────
-  const MODE_BUTTONS = [['STANDBY', 'Standby'], ['AUTO', 'Auto (route)'], ['SAFE', 'Safe'], ['FULL_MAN', 'Manual'],
+  // SAFE lives in the header (and Esc), away from AUTO
+  const MODE_BUTTONS = [['STANDBY', 'Standby'], ['AUTO', 'Auto (route)'], ['FULL_MAN', 'Manual'],
                         ['SEMI_RUDDER_AUTO_SAIL', 'Hold heading']];
   $('md-btns').innerHTML = MODE_BUTTONS.map(([m, l]) => `<button data-mode="${m}">${l}</button>`).join('');
   $('md-btns').querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
@@ -518,11 +544,12 @@
     W = r.width; H = r.height;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    draw();
+    paint();   // resizing cleared the canvas: repaint now, not next frame
   }
-  window.addEventListener('resize', resize);
+  new ResizeObserver(resize).observe(canvas);
 
   window.MAP = {
+    draw,
     snapshot(d) {
       modes = d.modes || {}; headingModes = d.heading_modes || []; maxWps = (d.limits && d.limits.waypoints) || 32;
       history = d.history || []; cmds = d.cmds || null; telem = d.telem;

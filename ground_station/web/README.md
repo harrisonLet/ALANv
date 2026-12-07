@@ -41,6 +41,9 @@ CRC), then AUTO if asked. If the boat was busy reading the route (NONE) only the
 fails any other way the whole route is uploaded again, up to 3 times. The boat (ltp) reports a resent command with its
 first result instead of running it twice.
 
+**SAFE** (the red button in the header, or **Esc** anywhere on the page) skips the line: it cancels every queued
+command, any route upload (including its AUTO) and the command waiting for its ack, and goes out next.
+
 The radio framing lives in `boatlink.build_packet()`, so error correction only needs to change that function.
 Command numbers come from `../terminal/commands.h` and the telemetry layout from `../terminal/telemetry.h`.
 

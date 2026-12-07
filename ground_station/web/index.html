@@ -6,156 +6,196 @@
 <title>ALANv Ground Station</title>
 <style>
 :root {
-  --bg: #0d1117; --panel: #161b22; --panel2: #1c2330; --line: #2a3340;
-  --text: #e6edf3; --dim: #8b949e; --faint: #4b5563;
-  --ok: #3fb950; --warn: #d29922; --fail: #f85149;
-  --wind: #39c5cf; --sail: #3fb950; --boat: #e3b341; --desired: #bc8cff; --water: #0f2a3f;
+  /* day palette, for a laptop in sun: text >= 4.5:1 on panel and panel2, --field >= 3:1 (form control edges) */
+  --bg: #e6eaee; --panel: #ffffff; --panel2: #f2f4f7; --line: #c9d0d7; --field: #6b7580;
+  --text: #0d1117; --dim: #3b444e; --faint: #545e69;
+  --ok: #11702c; --warn: #875800; --fail: #c0151b;
+  /* ALANv orange: wayfinding (tile titles, wordmark) and the boat itself. Deepest orange that keeps 4.5:1 on panel2 */
+  --brand: #b54f00;
+  --wind: #00758a; --sail: #11702c; --boat: var(--brand); --desired: #6a3dc2;
+  --water: #d2e5f1; --sky: #eef5fa; --hull: #f5e6db;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* type roles, 12px floor for reading in sun: meta (captions, scales, logs, section caps), ui (labels, values,
+     controls), title, value (emphasised number), readout (headline number) */
+  --fs-meta: .75rem; --fs-ui: .875rem; --fs-title: 1rem; --fs-value: 1.125rem; --fs-readout: 1.625rem;
+  color-scheme: light; accent-color: var(--desired);
 }
+::selection { background: color-mix(in srgb, var(--desired) 25%, transparent); }
+:focus-visible { outline: 2px solid var(--desired); outline-offset: 2px; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text);
-  font: 14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  font: var(--fs-ui)/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
 .mono, .val { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 10px 16px;
   background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
-header h1 { font-size: 16px; margin: 0; letter-spacing: .08em; }
-.pill { padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; letter-spacing: .05em; }
-.pill.ok { background: #12391e; color: var(--ok); }
-.pill.warn { background: #3b2e0a; color: var(--warn); }
-.pill.fail { background: #3d1214; color: var(--fail); }
-.pill.idle { background: #262c36; color: var(--dim); }
-.stats { display: flex; gap: 14px; color: var(--dim); font-size: 13px; }
-.stats b { color: var(--text); font-weight: 600; }
+header h1 { font-size: var(--fs-title); margin: 0; letter-spacing: .08em; }
+header h1 .brand { color: var(--brand); }
+.pill { padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: var(--fs-meta); letter-spacing: .05em; }
+.pill, .pill.ok, .pill.warn, .pill.fail { color: var(--panel); }   /* beat the .ok/.warn text-colour utilities below */
+.pill.ok { background: var(--ok); }
+.pill.warn { background: var(--warn); }
+.pill.fail { background: var(--fail); }
+.pill.idle { background: var(--dim); }
+.stats { display: flex; gap: 14px; color: var(--dim); }
+.stats b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .conn { margin-left: auto; display: flex; gap: 6px; align-items: center; }
-select, input[type=text], button { background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+select, input[type=text], button { background: var(--panel2); color: var(--text); border: 1px solid var(--field);
   border-radius: 6px; padding: 5px 9px; font: inherit; }
-input[type=text] { width: 220px; font-family: var(--mono); font-size: 12px; }
+input[type=text] { width: 11rem; font-family: var(--mono); }
 button { cursor: pointer; }
 button:hover { border-color: var(--dim); }
+#safe-btn { background: var(--fail); border-color: var(--fail); color: var(--panel); font-weight: 800; letter-spacing: .08em;
+  padding: 5px 12px; }
+#safe-btn:hover { background: color-mix(in srgb, var(--fail) 82%, black); }
+#safe-btn.flash { box-shadow: 0 0 0 3px var(--text); }
+#safe-btn kbd { font: var(--fs-meta) var(--mono); margin-left: 8px; padding: 0 4px; border: 1px solid; border-radius: 3px; }
 
 main { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; padding: 12px 16px 24px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
-.card h2 { margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--dim); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.card h2 { margin: 0 0 8px; font-size: var(--fs-meta); font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--brand); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .span3 { grid-column: span 3; } .span4 { grid-column: span 4; } .span5 { grid-column: span 5; }
 .span6 { grid-column: span 6; } .span7 { grid-column: span 7; } .span8 { grid-column: span 8; } .span12 { grid-column: span 12; }
 @media (max-width: 1200px) { .span3, .span4, .span5 { grid-column: span 6; } .span7, .span8 { grid-column: span 12; } }
 @media (max-width: 760px) { main > .card { grid-column: span 12; } .conn { margin-left: 0; } }
 
-.badge { font-size: 10px; padding: 2px 7px; border-radius: 4px; letter-spacing: .06em; font-family: var(--mono); }
-.badge.ok { background: #12391e; color: var(--ok); }
-.badge.warn { background: #3b2e0a; color: var(--warn); }
-.badge.fail { background: #3d1214; color: var(--fail); }
+.card h2 .note { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--dim); }
+.badge { font-size: var(--fs-meta); padding: 2px 7px; border-radius: 4px; letter-spacing: .06em; font-family: var(--mono); }
+.badge.ok { background: color-mix(in srgb, var(--ok) 12%, white); color: var(--ok); }
+.badge.warn { background: color-mix(in srgb, var(--warn) 12%, white); color: var(--warn); }
+.badge.fail { background: color-mix(in srgb, var(--fail) 12%, white); color: var(--fail); }
 
-.kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 13px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; }
 .kv span:nth-child(odd) { color: var(--dim); }
 .kv span:nth-child(even) { font-family: var(--mono); text-align: right; }
-.big { font-family: var(--mono); font-size: 26px; font-weight: 700; }
-.big small { font-size: 13px; color: var(--dim); font-weight: 400; }
+.big { font-family: var(--mono); font-size: var(--fs-readout); font-weight: 700; }
+.big small { font-size: var(--fs-ui); color: var(--dim); font-weight: 400; }
 
-.kv3 { display: grid; grid-template-columns: auto 1fr 1fr; gap: 3px 10px; font-size: 13px; }
+.kv3 { display: grid; grid-template-columns: auto 1fr 1fr; gap: 3px 10px; }
 .kv3 span:nth-child(3n+1) { color: var(--dim); }
 .kv3 span:not(:nth-child(3n+1)) { font-family: var(--mono); text-align: right; }
-.kv3 span.hd { font-family: inherit; color: var(--dim); font-size: 11px; }
+/* LoRa card: the table, then where the ground station is; side by side when the card is wide */
+.link { display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: flex-start; }
+.link .kv3 { flex: 1 1 15rem; max-width: 24rem; }
+.link .gs { display: grid; gap: 8px; flex: 0 1 15rem; }
+.kv3 span.hd { font-family: inherit; color: var(--dim); font-size: var(--fs-meta); }
 
 .subsys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; grid-column: span 12; }
-@media (max-width: 1400px) { .subsys { grid-template-columns: repeat(4, 1fr); } }
-@media (max-width: 760px) { .subsys { grid-template-columns: 1fr; } }
+@media (max-width: 1400px) { .subsys { grid-template-columns: repeat(4, 1fr); } .subsys > .card:last-child { grid-column: span 2; } }
+@media (max-width: 760px) { .subsys { grid-template-columns: 1fr; } .subsys > .card:last-child { grid-column: auto; } }
 
 .cells { display: flex; gap: 6px; margin-top: 8px; }
-.cell { flex: 1; text-align: center; font-size: 11px; color: var(--dim); }
-.cell .bar { height: 46px; background: var(--panel2); border-radius: 4px; position: relative; overflow: hidden; margin-bottom: 3px; }
+.cell { flex: 1; text-align: center; font-size: var(--fs-meta); color: var(--dim); }
+.cell .bar { height: 46px; background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line); border-radius: 4px; position: relative; overflow: hidden; margin-bottom: 3px; }
 .cell .bar i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--ok); }
 .flags { display: flex; gap: 5px; margin-top: 8px; }
-.flag { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border-radius: 4px; background: var(--panel2); color: var(--faint); }
-.flag.on { color: var(--bg); background: var(--dim); }
+.flag { font-family: var(--mono); font-size: var(--fs-meta); padding: 2px 6px; border-radius: 4px; background: var(--panel2); color: var(--faint); }
+.flag.on { color: var(--panel); background: var(--dim); }
 .flag.on.good { background: var(--ok); } .flag.on.bad { background: var(--fail); }
 .cal { display: flex; gap: 6px; margin-top: 8px; }
-.cal div { flex: 1; text-align: center; font-size: 11px; color: var(--dim); }
+.cal div { flex: 1; text-align: center; font-size: var(--fs-meta); color: var(--dim); }
 .cal .pips { display: flex; gap: 2px; margin-bottom: 3px; }
-.cal .pips i { flex: 1; height: 8px; border-radius: 2px; background: var(--panel2); }
+.cal .pips i { flex: 1; height: 8px; border-radius: 2px; background: var(--line); }
 .cal .pips i.on { background: var(--ok); }
 
 .dials { display: flex; align-items: center; justify-content: space-around; gap: 8px; flex-wrap: wrap; }
 .dials svg { max-width: 100%; height: auto; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--dim); justify-content: center; margin-top: 4px; }
+.att { margin: 0; text-align: center; }
+.att figcaption { font-size: var(--fs-meta); letter-spacing: .1em; color: var(--dim); margin-top: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--dim); justify-content: center; margin-top: 4px; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
 
 .servo { margin: 8px 0 14px; }
-.servo .head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
-.track { height: 18px; background: var(--panel2); border-radius: 5px; position: relative; }
+.servo .head { display: flex; justify-content: space-between; margin-bottom: 5px; }
+.track { height: 18px; background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line); border-radius: 5px; position: relative; }
 .track .fill { position: absolute; top: 3px; bottom: 3px; background: var(--boat); border-radius: 3px; opacity: .85; }
 .track .mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--dim); }
-.scale { display: flex; justify-content: space-between; font-size: 10px; color: var(--faint); font-family: var(--mono); margin-top: 2px; }
+.scale { display: flex; justify-content: space-between; font-size: var(--fs-meta); color: var(--faint); font-family: var(--mono); margin-top: 2px; }
 
 .cmdgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.cmdgrid h3 { margin: 0 0 6px; font-size: 12px; color: var(--dim); font-weight: 600; }
+.cmdgrid h3 { margin: 0 0 6px; font-size: var(--fs-ui); color: var(--dim); font-weight: 600; }
 .btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .btns button { padding: 8px 0; font-family: var(--mono); font-weight: 700; }
-.btns button kbd { display: block; font-size: 10px; color: var(--dim); font-weight: 400; }
-.btns button.flash { background: var(--boat); color: var(--bg); }
-.ack { display: flex; gap: 18px; margin: 12px 0 8px; font-size: 13px; }
-.ack b { font-family: var(--mono); font-size: 18px; }
+.btns button kbd { display: block; font-size: var(--fs-meta); color: var(--dim); font-weight: 400; }
+.btns button.flash { background: var(--boat); color: var(--panel); }
+.ack { display: flex; gap: 18px; margin: 12px 0 8px; }
+.ack b { font-family: var(--mono); font-size: var(--fs-value); }
 .ack .bad { color: var(--fail); }
-.log { font-family: var(--mono); font-size: 12px; max-height: 150px; overflow: auto; border-top: 1px solid var(--line); padding-top: 6px; }
+.log { font-family: var(--mono); font-size: var(--fs-meta); max-height: 150px; overflow: auto; border-top: 1px solid var(--line); padding-top: 6px; }
 .log div { padding: 1px 0; color: var(--dim); }
 .log div:first-child { color: var(--text); }
 
 canvas { width: 100%; display: block; }
 .chart canvas { height: 110px; }
-#c-track { height: 300px; }
-.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#c-track { height: 240px; }
+.sub { margin: 14px 0 6px; font-size: var(--fs-ui); font-weight: 600; color: var(--dim); }
+.sub .note { font-weight: 400; }
+.charts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 16px; }
+@media (max-width: 1200px) { .charts { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 760px) { .charts { grid-template-columns: 1fr; } }
-.chart h3 { margin: 0 0 3px; font-size: 12px; color: var(--dim); font-weight: 600; display: flex; justify-content: space-between; }
+.chart h3 { margin: 0 0 3px; font-size: var(--fs-ui); color: var(--dim); font-weight: 600; display: flex; justify-content: space-between; }
 .chart h3 span { font-family: var(--mono); color: var(--text); }
-.raw { font-family: var(--mono); font-size: 12px; color: var(--dim); word-break: break-all; }
+.raw { font-family: var(--mono); font-size: var(--fs-meta); color: var(--dim); word-break: break-all; }
 
-body.stale main .live { opacity: .45; filter: grayscale(.6); }
+body.stale main .live { opacity: .6; filter: grayscale(1); }   /* values stay ~5:1, labels ~3:1 */
 
 /* map and route planner */
-.mapwrap { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 12px; }
-#map { height: 640px; border-radius: 8px; background: var(--water); touch-action: none; outline: none; }
+.mapwrap { --map-h: clamp(420px, calc(100dvh - var(--header-h, 51px) - 85px), 1000px); display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 12px; }
+#map { height: var(--map-h); border-radius: 8px; background: var(--water); touch-action: none; outline: none; }
 #map:focus-visible { box-shadow: 0 0 0 2px var(--desired); }
-.mapside { display: flex; flex-direction: column; gap: 10px; max-height: 640px; overflow: auto; }
+.mapside { display: flex; flex-direction: column; gap: 10px; max-height: var(--map-h); overflow: auto; }
 .mapside .block { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; }
-.mapside h3 { margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--dim);
+.mapside h3 { margin: 0 0 6px; font-size: var(--fs-meta); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--brand);
   display: flex; justify-content: space-between; gap: 8px; }
 .mapside h3 span { text-transform: none; letter-spacing: 0; font-weight: 400; }
-.maptools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; text-transform: none; letter-spacing: 0;
-  font-weight: 400; font-size: 12px; color: var(--text); }
+/* status beside an orange title gets the badge tint, so an amber warning doesn't read as part of the title */
+.mapside h3 span:not(:empty) { padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, currentColor 12%, white); }
+.maptools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+/* a heading with controls beside it: the controls stay out of the heading element */
+.card-head, .block-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.card-head { margin: 0 0 8px; } .block-head { margin: 0 0 6px; }
+.card-head h2, .block-head h3 { margin: 0; }
+.block-head .tools { display: flex; gap: 6px; align-items: center; font-size: var(--fs-meta); }
+button.icon { display: inline-grid; place-items: center; padding: 4px 6px; }
+button.icon svg { display: block; }
+/* the side panel scrolls on its own: fade its bottom edge while there is more below */
+.mapside.more { mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent); }
 .maptools label { display: flex; gap: 4px; align-items: center; cursor: pointer; }
 .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
-.row label { display: flex; gap: 4px; align-items: center; font-size: 12px; color: var(--dim); }
-input[type=number] { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 5px;
-  padding: 3px 5px; width: 58px; font: 12px var(--mono); }
-button.primary { background: #2d1f4d; border-color: var(--desired); }
-#md-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
-#md-btns button { padding: 6px 2px; font-size: 12px; }
-#md-btns button[data-mode=SAFE] { border-color: var(--fail); }
+.row label { display: flex; gap: 4px; align-items: center; color: var(--dim); }
+input[type=number] { background: var(--panel); color: var(--text); border: 1px solid var(--field); border-radius: 5px;
+  padding: 3px 5px; width: 62px; min-height: 26px; font: var(--fs-ui) var(--mono); }
+button.primary { background: var(--desired); border-color: var(--desired); color: var(--panel); }
+#md-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+#md-btns button { padding: 6px 2px; }
 #rt-list { display: flex; flex-direction: column; gap: 3px; max-height: 210px; overflow: auto; }
-#rt-list .wp { display: grid; grid-template-columns: 22px 1fr auto auto; gap: 6px; align-items: center; font-size: 12px;
+#rt-list .wp { display: grid; grid-template-columns: 22px 1fr auto auto; gap: 6px; align-items: center;
   padding: 2px 4px; border-radius: 5px; cursor: pointer; }
-#rt-list .wp.sel { background: rgba(188,140,255,.15); }
+#rt-list .wp.sel { background: color-mix(in srgb, var(--desired) 14%, transparent); }
 #rt-list .wp .n { font-weight: 700; color: var(--desired); text-align: center; }
-#rt-list .wp label { font-size: 12px; color: var(--dim); }
-#rt-list .wp button { padding: 1px 6px; font-size: 11px; }
+#rt-list .wp label { color: var(--dim); }
+#rt-list .wp button { min-width: 26px; min-height: 26px; padding: 0 6px; }
 #rt-upload .bar { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; margin: 6px 0 3px; }
 #rt-upload .bar i { display: block; height: 100%; background: var(--desired); }
-#rt-upload span { font-size: 12px; color: var(--dim); }
-#q-list { font-family: var(--mono); font-size: 11px; max-height: 190px; overflow: auto; }
+#rt-upload span { font-size: var(--fs-meta); color: var(--dim); }
+#q-list { font-family: var(--mono); font-size: var(--fs-meta); max-height: 190px; overflow: auto; }
 #q-list div { padding: 1px 0; }
 .dim { color: var(--dim); } .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--fail); }
 #bt-mode { font-weight: 700; }
 #bt-mode.mode-auto { color: var(--ok); } #bt-mode.mode-safe { color: var(--fail); } #bt-mode.mode-standby { color: var(--dim); }
-@media (max-width: 1100px) { .mapwrap { grid-template-columns: 1fr; } #map { height: 460px; } .mapside { max-height: none; } }
+@media (max-width: 1100px) { .mapwrap { grid-template-columns: 1fr; } #map { height: 460px; }
+  .mapside { max-height: none; display: grid; grid-template-columns: 1fr 1fr; align-items: start; } }
+@media (max-width: 760px) { .mapside { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>ALANv GROUND STATION</h1>
+  <h1><span class="brand">ALANv</span> GROUND STATION</h1>
   <span class="pill idle" id="link-pill">CONNECTING</span>
+  <button id="safe-btn" onclick="sendSafe()" title="Switch the boat to SAFE now. Cancels every queued command and route upload.">
+    <span>SAFE</span><kbd>Esc</kbd></button>
   <div class="stats">
     <span>last <b id="st-age">–</b></span>
     <span>pkts <b id="st-pkts">0</b></span>
@@ -168,7 +208,7 @@ button.primary { background: #2d1f4d; border-color: var(--desired); }
   <div class="conn">
     <select id="port-select" title="Detected serial ports"></select>
     <input type="text" id="port-input" placeholder="or type a path" title="Any serial device path">
-    <button onclick="loadPorts()" title="Rescan ports">&#8635;</button>
+    <button class="icon" onclick="loadPorts()" title="Rescan ports" aria-label="Rescan ports"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.2v3.3h-3.3"/></svg></button>
     <button id="conn-btn" onclick="toggleConnect()">Connect</button>
   </div>
 </header>
@@ -176,27 +216,31 @@ button.primary { background: #2d1f4d; border-color: var(--desired); }
 <main>
   <!-- Map and route planner -->
   <section class="card span12">
-    <h2>Map &amp; route
-      <span class="maptools">
+    <div class="card-head">
+      <h2>Map &amp; route</h2>
+      <div class="maptools">
         <label title="Click on the map to append a waypoint"><input type="checkbox" id="map-add" checked> click adds waypoints</label>
         <label><input type="checkbox" id="map-follow"> follow boat</label>
         <button id="map-center">Center on boat</button>
         <button id="map-fit">Fit route</button>
         <button id="map-locate" title="Center on this computer's location">My location</button>
-      </span>
-    </h2>
+      </div>
+    </div>
     <div class="mapwrap">
-      <canvas id="map" tabindex="0"></canvas>
+      <canvas id="map" tabindex="0" role="application"
+              aria-label="Map: click to add a waypoint, drag one to move it, Delete removes the selected one"></canvas>
       <aside class="mapside">
         <div class="block">
-          <h3>Boat</h3>
-          <div class="kv">
+          <h3>Boat <span id="bt-age" class="warn"></span></h3>
+          <div class="kv live">
             <span>mode</span><span id="bt-mode">–</span>
             <span>heading / target</span><span><span id="bt-hdg">–</span> / <span id="bt-dhdg">–</span></span>
+            <span>wind</span><span id="bt-wind">–</span>
             <span>LTP</span><span id="bt-nav">–</span>
             <span>leg</span><span id="bt-leg">–</span>
             <span>off the line</span><span id="bt-drift">–</span>
             <span>to next waypoint</span><span id="bt-dist">–</span>
+            <span>battery</span><span id="bt-bat">–</span>
             <span>last command</span><span id="bt-last">–</span>
             <span>boat heard us</span><span id="bt-rx">–</span>
           </div>
@@ -210,7 +254,7 @@ button.primary { background: #2d1f4d; border-color: var(--desired); }
         <div class="block">
           <h3>Route plan <span id="rt-state"></span></h3>
           <div id="rt-list"></div>
-          <div class="row dim" id="rt-total" style="font-size:12px"></div>
+          <div class="row dim" id="rt-total"></div>
           <div class="row">
             <label title="Corridor half-width for new waypoints">margin <input type="number" id="rt-margin" min="1" max="255"> m</label>
             <button id="rt-margin-all">Apply to all</button>
@@ -226,29 +270,33 @@ button.primary { background: #2d1f4d; border-color: var(--desired); }
             <button id="rt-clear">Clear</button>
           </div>
           <div id="rt-upload"></div>
-          <div class="row" style="font-size:12px"><span id="rt-msg" class="dim"></span></div>
+          <div class="row"><span id="rt-msg" class="dim"></span></div>
         </div>
         <div class="block">
-          <h3>Commands <span><span id="q-count" class="warn"></span>
-            <label class="dim" title="Send a heartbeat every second when idle"><input type="checkbox" id="q-hb"> heartbeat</label>
-            <button id="q-cancel">Cancel queued</button></span></h3>
+          <div class="block-head">
+            <h3>Commands <span id="q-count" class="warn"></span></h3>
+            <div class="tools">
+              <label class="dim" title="Send a heartbeat every second when idle"><input type="checkbox" id="q-hb"> heartbeat</label>
+              <button id="q-cancel">Cancel queued</button>
+            </div>
+          </div>
           <div id="q-list"></div>
         </div>
       </aside>
     </div>
   </section>
   <!-- Wind / sail dial -->
-  <section class="card span5 live">
+  <section class="card span4 live">
     <h2>Wind &amp; Sail <span class="mono" id="pos-name" style="color:var(--text)">–</span></h2>
     <div class="dials">
       <svg id="dial" viewBox="-125 -125 250 250" width="330" height="330">
         <circle r="104" fill="var(--water)" stroke="var(--line)"/>
         <path id="nogo" fill="var(--fail)" opacity=".13"/>
         <g id="dial-ticks"></g>
-        <text x="0" y="-111" text-anchor="middle" fill="var(--dim)" font-size="10">BOW</text>
-        <text x="113" y="4" text-anchor="middle" fill="var(--dim)" font-size="10">S</text>
-        <text x="-113" y="4" text-anchor="middle" fill="var(--dim)" font-size="10">P</text>
-        <path d="M0,-74 C24,-46 28,14 19,66 L-19,66 C-28,14 -24,-46 0,-74Z" fill="#2b2410" stroke="var(--boat)" stroke-width="2"/>
+        <text x="0" y="-80" text-anchor="middle" fill="var(--dim)" font-size="11">BOW</text>
+        <text x="113" y="4" text-anchor="middle" fill="var(--dim)" font-size="11">S</text>
+        <text x="-113" y="4" text-anchor="middle" fill="var(--dim)" font-size="11">P</text>
+        <path d="M0,-74 C24,-46 28,14 19,66 L-19,66 C-28,14 -24,-46 0,-74Z" fill="var(--hull)" stroke="var(--boat)" stroke-width="2"/>
         <g id="sail" transform="translate(0,-14)">
           <path d="M0,-16 C7,-11 6,12 0,52 C-6,12 -7,-11 0,-16Z" fill="var(--sail)" opacity=".9"/>
         </g>
@@ -275,7 +323,7 @@ button.primary { background: #2d1f4d; border-color: var(--desired); }
   <section class="card span4 live">
     <h2>Heading &amp; Attitude</h2>
     <div class="dials">
-      <svg viewBox="-110 -110 220 220" width="210" height="210">
+      <svg viewBox="-110 -110 220 220" width="220" height="220">
         <circle r="100" fill="var(--panel2)" stroke="var(--line)"/>
         <g id="rose"></g>
         <g id="bug"><polygon points="0,-100 -8,-86 8,-86" fill="var(--desired)"/></g>
@@ -283,21 +331,23 @@ button.primary { background: #2d1f4d; border-color: var(--desired); }
         <path d="M0,-30 L12,20 L0,12 L-12,20Z" fill="var(--boat)"/>
         <text y="56" text-anchor="middle" font-size="22" font-weight="700" fill="var(--text)" class="val" id="hdg-text">–</text>
       </svg>
+      <figure class="att">
       <svg viewBox="-80 -80 160 160" width="160" height="160">
         <defs><clipPath id="att-clip"><circle r="72"/></clipPath></defs>
         <g clip-path="url(#att-clip)">
-          <rect x="-80" y="-80" width="160" height="80" fill="#1b2a3a"/>
+          <rect x="-80" y="-80" width="160" height="80" fill="var(--sky)"/>
           <rect x="-80" y="0" width="160" height="80" fill="var(--water)"/>
           <line x1="-80" x2="80" y1="0" y2="0" stroke="var(--dim)"/>
           <g id="hull-x">
-            <path d="M-38,-6 L38,-6 L26,16 L-26,16Z" fill="#2b2410" stroke="var(--boat)" stroke-width="2"/>
+            <path d="M-38,-6 L38,-6 L26,16 L-26,16Z" fill="var(--hull)" stroke="var(--boat)" stroke-width="2"/>
             <line x1="0" y1="-6" x2="0" y2="-58" stroke="var(--sail)" stroke-width="4"/>
             <line x1="0" y1="16" x2="0" y2="40" stroke="var(--boat)" stroke-width="3"/>
           </g>
         </g>
         <circle r="72" fill="none" stroke="var(--line)" stroke-width="2"/>
-        <text y="-60" text-anchor="middle" font-size="9" fill="var(--dim)">VIEW FROM ASTERN</text>
       </svg>
+      <figcaption>VIEW FROM ASTERN</figcaption>
+      </figure>
     </div>
     <div class="kv" style="margin-top:6px">
       <span>heading</span><span id="o-hdg">–</span>
@@ -308,7 +358,7 @@ button.primary { background: #2d1f4d; border-color: var(--desired); }
   </section>
 
   <!-- Control -->
-  <section class="card span3 live">
+  <section class="card span4 live">
     <h2>Control</h2>
     <div class="kv">
       <span>mode</span><span id="c-mode">–</span>
@@ -322,6 +372,17 @@ button.primary { background: #2d1f4d; border-color: var(--desired); }
       <div class="head"><span>drift from path</span><span class="val" id="c-drift2">–</span></div>
       <div class="track"><div class="mid"></div><div class="fill" id="drift-fill" style="background:var(--desired)"></div></div>
       <div class="scale"><span>-20 m port</span><span>0</span><span>stbd +20 m</span></div>
+    </div>
+    <h3 class="sub">Servos <span class="note">as driven by the boat</span></h3>
+    <div class="servo">
+      <div class="head"><span>rudder</span><span class="val" id="sv-rudder">–</span></div>
+      <div class="track"><div class="mid"></div><div class="fill" id="sv-rudder-fill"></div></div>
+      <div class="scale"><span>-135</span><span>0</span><span>+135</span></div>
+    </div>
+    <div class="servo">
+      <div class="head"><span>sail tail</span><span class="val" id="sv-sail">–</span></div>
+      <div class="track"><div class="mid"></div><div class="fill" id="sv-sail-fill" style="background:var(--sail)"></div></div>
+      <div class="scale"><span>-135</span><span>0</span><span>+135</span></div>
     </div>
   </section>
 
@@ -372,6 +433,7 @@ button.primary { background: #2d1f4d; border-color: var(--desired); }
     </section>
     <section class="card">
       <h2 title="Each radio's measurement of the other's packets">LoRa link</h2>
+      <div class="link">
       <div class="kv3">
         <span></span>
         <span class="hd" title="How the boat hears the ground station (commands), from telemetry">at boat</span>
@@ -381,31 +443,19 @@ button.primary { background: #2d1f4d; border-color: var(--desired); }
         <span>noise</span><span id="lr-b-noise">–</span><span id="lr-g-noise">–</span>
         <span>heard</span><span id="lr-b-age">–</span><span id="lr-g-age">–</span>
       </div>
-      <div class="kv" style="margin-top:6px">
+      <div class="gs">
+      <div class="kv">
         <span title="Boat's distance from the marked ground station position">to GS</span><span id="lr-dist">not marked</span>
       </div>
       <button onclick="markGs()" title="With the boat next to the ground station: log the mean of the boat's last 10 s of GPS fixes as the ground station position">Ground station is here</button>
+      </div>
+      </div>
     </section>
   </div>
 
-  <!-- Servos -->
-  <section class="card span4 live">
-    <h2>Servos <span style="text-transform:none;letter-spacing:0;font-weight:400">as driven by the boat</span></h2>
-    <div class="servo">
-      <div class="head"><span>rudder</span><span class="val" id="sv-rudder">–</span></div>
-      <div class="track"><div class="mid"></div><div class="fill" id="sv-rudder-fill"></div></div>
-      <div class="scale"><span>-135</span><span>0</span><span>+135</span></div>
-    </div>
-    <div class="servo">
-      <div class="head"><span>sail tail</span><span class="val" id="sv-sail">–</span></div>
-      <div class="track"><div class="mid"></div><div class="fill" id="sv-sail-fill" style="background:var(--sail)"></div></div>
-      <div class="scale"><span>-135</span><span>0</span><span>+135</span></div>
-    </div>
-  </section>
-
   <!-- Commands -->
   <section class="card span8">
-    <h2>Manual commands <span style="text-transform:none;letter-spacing:0;font-weight:400">keys work anywhere on the page</span></h2>
+    <h2>Manual commands <span class="note">keys work anywhere on the page</span></h2>
     <div class="cmdgrid">
       <div><h3>Rudder</h3><div class="btns" id="btns-rudder"></div></div>
       <div><h3>Sail</h3><div class="btns" id="btns-sail"></div></div>
@@ -413,14 +463,20 @@ button.primary { background: #2d1f4d; border-color: var(--desired); }
     <div class="ack">
       <span>sent <b id="ack-sent">0</b></span>
       <span>boat received <b id="ack-recv">–</b></span>
-      <span id="ack-note" style="color:var(--dim)"></span>
+      <span id="ack-note" class="dim"></span>
     </div>
     <div class="log" id="cmd-log"></div>
   </section>
 
+  <!-- Track -->
+  <section class="card span4 live">
+    <h2>GPS track <span class="note mono" id="trk-info">–</span></h2>
+    <canvas id="c-track" height="240"></canvas>
+  </section>
+
   <!-- Charts -->
-  <section class="card span7 live">
-    <h2>History <span style="text-transform:none;letter-spacing:0;font-weight:400">last 5 min</span></h2>
+  <section class="card span12 live">
+    <h2>History <span class="note">last 5 min</span></h2>
     <div class="charts">
       <div class="chart"><h3>heading / desired <span id="ch-hdg">–</span></h3><canvas id="c-hdg" height="110"></canvas></div>
       <div class="chart"><h3>apparent wind <span id="ch-wind">–</span></h3><canvas id="c-wind" height="110"></canvas></div>
@@ -429,11 +485,6 @@ button.primary { background: #2d1f4d; border-color: var(--desired); }
     </div>
   </section>
 
-  <!-- Track -->
-  <section class="card span5 live">
-    <h2>GPS track <span class="mono" style="text-transform:none;letter-spacing:0" id="trk-info">–</span></h2>
-    <canvas id="c-track" height="300"></canvas>
-  </section>
 
   <!-- Raw -->
   <section class="card span12">
@@ -445,8 +496,15 @@ button.primary { background: #2d1f4d; border-color: var(--desired); }
 <script src="/map.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+const tokens = getComputedStyle(document.documentElement);
+const C = Object.fromEntries(['line', 'field', 'dim', 'text', 'water', 'desired', 'boat', 'wind', 'ok']
+  .map(n => [n, tokens.getPropertyValue('--' + n).trim()]));
+new ResizeObserver(([e]) => document.documentElement.style.setProperty('--header-h', e.target.offsetHeight + 'px'))
+  .observe(document.querySelector('header'));
+const mapside = document.querySelector('.mapside');
 const NO_SIGNAL_MS = 3000;
 const CHART_SPAN_S = 300;
+const CELL_LOW_MV = 3500, CELL_CRIT_MV = 3300;   // LiPo cell: warn, then fail
 const POINTS_OF_SAIL = [[30, 'IN IRONS'], [50, 'CLOSE HAULED'], [75, 'CLOSE REACH'], [105, 'BEAM REACH'],
                         [130, 'BROAD REACH'], [150, 'TRAINING RUN'], [181, 'RUNNING']];
 
@@ -492,7 +550,7 @@ function polar(r, a) {   // a in degrees clockwise from up
     if (major) {
       const [tx, ty] = polar(76, a);
       const label = {0: 'N', 90: 'E', 180: 'S', 270: 'W'}[a] || a;
-      s += `<text x="${tx}" y="${ty + 4}" text-anchor="middle" font-size="${typeof label === 'string' ? 13 : 9}"
+      s += `<text x="${tx}" y="${ty + 4}" text-anchor="middle" font-size="${typeof label === 'string' ? 15 : 12}"
               font-weight="${typeof label === 'string' ? 700 : 400}" fill="${a === 0 ? 'var(--fail)' : 'var(--dim)'}"
               transform="rotate(${a},${tx},${ty})">${label}</text>`;
     }
@@ -539,18 +597,18 @@ function drawChart(id, series, fixed, unit) {
     const padv = Math.max((hi - lo) * 0.15, s_minSpan(unit));
     lo -= padv; hi += padv;
   }
-  const L = 34, R = 6, T = 6, B = 16;
+  const L = 40, R = 6, T = 6, B = 16;
   const X = t => L + (t - t0) / CHART_SPAN_S * (w - L - R);
   const Y = v => T + (hi - v) / (hi - lo) * (h - T - B);
 
-  ctx.strokeStyle = '#2a3340'; ctx.fillStyle = '#8b949e'; ctx.font = '10px ui-monospace, monospace';
+  ctx.strokeStyle = C.line; ctx.fillStyle = C.dim; ctx.font = '12px ui-monospace, monospace';
   ctx.lineWidth = 1;
   for (let i = 0; i <= 4; i++) {
     const v = lo + (hi - lo) * i / 4, y = Y(v);
     ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(w - R, y); ctx.stroke();
     ctx.fillText(fmtTick(v, unit), 0, y + 3);
   }
-  ctx.fillText('-5m', L, h - 3); ctx.fillText('now', w - R - 20, h - 3);
+  ctx.fillText('-5m', L, h - 3); ctx.fillText('now', w - R - ctx.measureText('now').width, h - 3);
 
   for (const s of series) {
     ctx.strokeStyle = s.color; ctx.lineWidth = 1.8; ctx.beginPath();
@@ -572,10 +630,10 @@ function fmtTick(v, unit) { return unit === 'V' ? v.toFixed(2) : Math.round(v); 
 function drawTrack() {
   const [ctx, w, h] = sizeCanvas($('c-track'));
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = '#0f2a3f'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = C.water; ctx.fillRect(0, 0, w, h);
   const pts = history.filter(p => p.gps_ok);
   if (!pts.length) {
-    ctx.fillStyle = '#8b949e'; ctx.font = '13px system-ui'; ctx.fillText('no valid GPS fix yet', 14, 24);
+    ctx.fillStyle = C.dim; ctx.font = '14px system-ui'; ctx.fillText('no valid GPS fix yet', 14, 24);
     $('trk-info').textContent = '–';
     return;
   }
@@ -590,15 +648,16 @@ function drawTrack() {
 
   // grid + scale bar
   const step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find(s => s * k > 60) || 5000;
-  ctx.strokeStyle = 'rgba(139,148,158,.12)'; ctx.lineWidth = 1;
+  ctx.strokeStyle = C.field; ctx.lineWidth = 1; ctx.globalAlpha = .25;
   for (let x = w / 2 % (step * k); x < w; x += step * k) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
   for (let y = h / 2 % (step * k); y < h; y += step * k) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-  ctx.strokeStyle = '#e6edf3'; ctx.lineWidth = 2;
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = C.text; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(12, h - 14); ctx.lineTo(12 + step * k, h - 14); ctx.stroke();
-  ctx.fillStyle = '#e6edf3'; ctx.font = '11px ui-monospace, monospace'; ctx.fillText(step + ' m', 12, h - 20);
+  ctx.fillStyle = C.text; ctx.font = '12px ui-monospace, monospace'; ctx.fillText(step + ' m', 12, h - 20);
   ctx.fillText('N', w - 16, 18);
 
-  ctx.strokeStyle = '#bc8cff'; ctx.lineWidth = 2; ctx.beginPath();
+  ctx.strokeStyle = C.desired; ctx.lineWidth = 2; ctx.beginPath();
   m.forEach((p, i) => { const [x, y] = P(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
   ctx.stroke();
 
@@ -606,7 +665,7 @@ function drawTrack() {
   const [bx, by] = P([0, 0]);
   const a = (last.heading || 0) * Math.PI / 180;
   ctx.save(); ctx.translate(bx, by); ctx.rotate(a);
-  ctx.fillStyle = '#e3b341'; ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(7, 8); ctx.lineTo(0, 4); ctx.lineTo(-7, 8); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = C.boat; ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(7, 8); ctx.lineTo(0, 4); ctx.lineTo(-7, 8); ctx.closePath(); ctx.fill();
   ctx.restore();
   $('trk-info').textContent = `${pts.length} fixes, view ${Math.round(span)} m`;
 }
@@ -629,6 +688,12 @@ function render() {
   $('d-dhdg').textContent = noTarget ? 'none' : `${t.desired_heading}° (${deg(dhdgRel)})`;
   const pos = pointOfSail(t.ang_wind);
   $('pos-name').textContent = pos;
+  $('bt-wind').textContent = `${deg(t.ang_wind)} ${pos.toLowerCase()}`;
+  $('bt-wind').className = pos === 'IN IRONS' ? 'bad' : '';
+  const lowCell = Math.min(...t.cell_voltage);
+  $('bt-bat').textContent = `${(t.battery_voltage / 1000).toFixed(2)} V` +
+    (t.cell_voltage.length ? `, lowest cell ${(lowCell / 1000).toFixed(2)}` : '');
+  $('bt-bat').className = lowCell < CELL_CRIT_MV ? 'bad' : lowCell < CELL_LOW_MV ? 'warn' : '';
   $('pos-name').style.color = pos === 'IN IRONS' ? 'var(--fail)' : 'var(--text)';
 
   // compass + attitude
@@ -659,7 +724,7 @@ function render() {
   $('bat-v').innerHTML = (t.battery_voltage / 1000).toFixed(2) + ' <small>V</small>';
   $('bat-cells').innerHTML = t.cell_voltage.map((mv, i) => {
     const frac = Math.max(0, Math.min(1, (mv - 3000) / 1200));
-    const col = mv < 3300 ? 'var(--fail)' : mv < 3500 ? 'var(--warn)' : 'var(--ok)';
+    const col = mv < CELL_CRIT_MV ? 'var(--fail)' : mv < CELL_LOW_MV ? 'var(--warn)' : 'var(--ok)';
     return `<div class="cell"><div class="bar"><i style="height:${frac * 100}%;background:${col}"></i></div>
             C${i + 1} <span class="val" style="color:var(--text)">${(mv / 1000).toFixed(2)}</span></div>`;
   }).join('');
@@ -717,11 +782,11 @@ function render() {
 }
 
 function renderCharts() {
-  drawChart('c-hdg', [{ get: p => p.desired_heading === 0xFFFF ? p.heading : p.desired_heading, color: '#bc8cff', wrap: 180 },
-                      { get: p => p.heading, color: '#e3b341', wrap: 180 }], [0, 360]);
-  drawChart('c-wind', [{ get: p => p.ang_wind, color: '#39c5cf', wrap: 180 }], [-180, 180]);
-  drawChart('c-roll', [{ get: p => p.roll, color: '#e3b341' }], null, 'deg');
-  drawChart('c-bat', [{ get: p => p.battery_voltage / 1000, color: '#3fb950' }], null, 'V');
+  drawChart('c-hdg', [{ get: p => p.desired_heading === 0xFFFF ? p.heading : p.desired_heading, color: C.desired, wrap: 180 },
+                      { get: p => p.heading, color: C.boat, wrap: 180 }], [0, 360]);
+  drawChart('c-wind', [{ get: p => p.ang_wind, color: C.wind, wrap: 180 }], [-180, 180]);
+  drawChart('c-roll', [{ get: p => p.roll, color: C.boat }], null, 'deg');
+  drawChart('c-bat', [{ get: p => p.battery_voltage / 1000, color: C.ok }], null, 'V');
   drawTrack();
 }
 
@@ -742,7 +807,11 @@ function renderLink() {
 function tick() {
   const pill = $('link-pill');
   let stale = true;
-  if (!link || !link.connected) {
+  if (es.readyState !== EventSource.OPEN) {
+    pill.className = 'pill fail'; pill.textContent = 'SERVER LOST';
+    pill.title = 'No connection to gs_web.py: check that it is still running, and reload this page if it is. Nothing can be sent until then.';
+    $('st-age').textContent = '–';
+  } else if (!link || !link.connected) {
     pill.className = 'pill fail';
     pill.textContent = link && link.error ? 'SERIAL ERROR' : 'DISCONNECTED';
     pill.title = (link && link.error) || '';
@@ -758,8 +827,14 @@ function tick() {
     pill.title = link.port;
     $('st-age').textContent = age.toFixed(1) + ' s';
   }
+  const wasStale = document.body.classList.contains('stale');
   document.body.classList.toggle('stale', stale && !!telem);
+  const age = link && link.rx_time ? Date.now() / 1000 - link.rx_time : null;
+  $('bt-age').textContent = !(stale && telem) ? '' : age === null ? 'not live'
+    : `last heard ${age < 120 ? Math.round(age) + ' s' : Math.round(age / 60) + ' min'} ago`;
+  if (wasStale !== (stale && !!telem)) MAP.draw();
   $('st-up').textContent = telem ? hms(telem.uptime_ms / 1000) : '–';
+  mapside.classList.toggle('more', mapside.scrollTop + mapside.clientHeight < mapside.scrollHeight - 2);
 }
 
 // ── commands ───────────────────────────────────────────────────────────────
@@ -774,14 +849,36 @@ for (const group of ['rudder', 'sail']) {
     .map(([k, l]) => `<button id="key-${k}" onclick="sendCmd('${k}')">${l}<kbd>${k}</kbd></button>`).join('');
 }
 
+// POST that never throws: { ok, error, ...reply }
+async function api(path, body) {
+  try {
+    const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    const d = await r.json().catch(() => ({}));
+    return r.ok ? { ok: true, ...d } : { ok: false, error: d.error || `HTTP ${r.status}` };
+  } catch (e) {
+    return { ok: false, error: 'gs_web.py not reachable' };
+  }
+}
+
 async function sendCmd(key) {
   const b = $('key-' + key);
   if (b) { b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 120); }
-  const res = await fetch('/cmd', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key }) });
-  if (!res.ok) $('ack-note').textContent = 'send failed: ' + (await res.json()).error;
+  const r = await api('/cmd', { key });
+  if (!r.ok) { $('ack-note').textContent = 'not sent: ' + r.error; $('ack-note').className = 'bad'; }
+}
+
+const SAFE_TITLE = $('safe-btn').title;
+async function sendSafe() {
+  const b = $('safe-btn');
+  b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 150);
+  const r = await api('/mode', { mode: 'SAFE' });
+  // stays up until a SAFE goes through, so a failed one can't be missed
+  b.firstElementChild.textContent = r.ok ? 'SAFE' : 'SAFE NOT SENT';
+  b.title = r.ok ? SAFE_TITLE : `${r.error}. Press again to retry.`;
 }
 
 document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') { ev.preventDefault(); if (!ev.repeat) sendSafe(); return; }   // works even while typing
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
   if (KEYS.has(ev.key)) { ev.preventDefault(); sendCmd(ev.key); }
@@ -793,6 +890,7 @@ function renderAck() {
   $('ack-recv').textContent = `#${telem.last_cmd_seq & 0xFF} ${telem.last_cmd_result_name}`;
   $('ack-recv').className = telem.last_cmd_result_name === 'OK' || telem.last_cmd_result_name === 'NONE' ? '' : 'bad';
   $('ack-note').textContent = cmds && cmds.queued ? `${cmds.queued} waiting for the boat` : '';
+  $('ack-note').className = 'dim';
 }
 
 function renderLog() {
@@ -806,7 +904,8 @@ function renderLog() {
 
 // ── connection ─────────────────────────────────────────────────────────────
 async function loadPorts() {
-  const data = await (await fetch('/ports')).json();
+  let data;
+  try { data = await (await fetch('/ports')).json(); } catch (e) { return; }   // server lost: the pill says so
   const sel = $('port-select');
   sel.innerHTML = data.ports.length ? data.ports.map(p => `<option>${p}</option>`).join('') : '<option value="">no ports found</option>';
   if (data.current && !data.ports.includes(data.current)) $('port-input').value = data.current;
@@ -814,10 +913,10 @@ async function loadPorts() {
 }
 
 async function toggleConnect() {
-  if (link && link.connected) { await fetch('/disconnect', { method: 'POST' }); return; }
+  if (link && link.connected) { await api('/disconnect'); return; }
   const port = $('port-input').value.trim() || $('port-select').value;
   if (!port) return;
-  await fetch('/connect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ port }) });
+  await api('/connect', { port });   // a port that won't open comes back as SERIAL ERROR in the pill
 }
 
 // LoRa link: each radio's measurement of the other's packets. At boat = ground station → boat (commands), from
@@ -841,8 +940,8 @@ function renderRadio() {
 }
 
 async function markGs() {
-  const res = await fetch('/gs_here', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-  if (!res.ok) alert('Ground station not marked: ' + (await res.json()).error);
+  const r = await api('/gs_here');
+  if (!r.ok) alert('Ground station not marked: ' + r.error);
 }
 
 // ── event stream ───────────────────────────────────────────────────────────
@@ -871,7 +970,6 @@ es.addEventListener('cmd', e => {
   renderLog(); renderAck(); renderLink();
   MAP.cmds(d.cmds);
 });
-es.onerror = () => { const p = $('link-pill'); p.className = 'pill fail'; p.textContent = 'SERVER LOST'; };
 
 setInterval(tick, 250);
 window.addEventListener('resize', renderCharts);

@@ -628,7 +628,21 @@ def cmd_mode(name):
     name = str(name).upper()
     if name not in BL.MODES:
         return 'unknown mode'
-    enqueue([Cmd(BL.MODE_COMMAND[name], b'', f'mode {name}', group='mode')])
+    c = Cmd(BL.MODE_COMMAND[name], b'', f'mode {name}', group='mode')
+    if name != 'SAFE':
+        enqueue([c])
+        return None
+    # SAFE goes out next. Queued behind a route upload it would wait for the whole upload, and an upload retry
+    # would queue AUTO again after it, so drop everything, including the command still waiting for its ack.
+    with S.lock:
+        drop_queued()
+        if S.inflight:
+            S.inflight.status = 'cancelled'
+            S.inflight = None
+        S.queue.append(c)
+        S.log.appendleft(c)
+    S.wake.set()
+    broadcast_cmds()
     return None
 
 
@@ -661,14 +675,19 @@ def cmd_route(waypoints, arrive_m, warning_m, auto):
     return {'crc': crc, 'commands': up['total']}, None
 
 
+def drop_queued():
+    """Cancel every queued command and any route upload in progress (lock held)."""
+    for q in S.queue:
+        q.status = 'cancelled'
+    S.queue.clear()
+    if S.route['upload']:
+        S.route['upload']['status'] = 'cancelled'
+        S.route['upload'] = None
+
+
 def cancel_queue():
     with S.lock:
-        for q in S.queue:
-            q.status = 'cancelled'
-        S.queue.clear()
-        if S.route['upload']:
-            S.route['upload']['status'] = 'cancelled'
-            S.route['upload'] = None
+        drop_queued()
     broadcast_cmds()
 
 
