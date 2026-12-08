@@ -369,7 +369,10 @@ def handle_packet(pkt):
                   'rudder_servo_angle': telem['rudder_servo_angle'], 'sail_servo_angle': telem['sail_servo_angle'],
                   'drift_distance': telem['drift_distance'], 'mode': telem['mode'],
                   'latitude': telem['latitude'], 'longitude': telem['longitude'],
-                  'gps_ok': bool(gps_ok(telem))}
+                  'gps_ok': bool(gps_ok(telem)),
+                  # how the boat heard the ground station's last command, if that was this second (charted on System)
+                  **({'rx_rssi': telem['rx_last_rssi'], 'rx_snr': telem['rx_last_snr']}
+                     if telem.get('rx_age_s', 255) <= 2 else {})}
         S.history.append(sample)
         link = S.link()
     S.broadcast('telem', {'link': link, 'telem': telem, 'raw': S.raw, 'sample': sample})
@@ -384,6 +387,9 @@ def handle_bridge_stats(body, after_telem):
     with S.lock:
         S.bridge = {'rssi': rssi, 'snr': snr_q / RX_SNR_SCALE, 'noise': noise, 't': time.time()}
         bridge = S.bridge
+        # it measured the telemetry packet just stored (unless that one was rejected): keep it with that sample
+        if S.history and bridge['t'] - S.history[-1]['t'] < 1:
+            S.history[-1].update(gs_rssi=rssi, gs_snr=bridge['snr'])
     S.broadcast('bridge', bridge)
 
 

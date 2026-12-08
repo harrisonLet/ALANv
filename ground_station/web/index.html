@@ -117,14 +117,16 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
 .sec-head .tools { display: flex; gap: 8px; align-items: center; font-size: var(--fs-meta); }
 .sub { margin: 12px 0 6px; font-size: var(--fs-ui); font-weight: 600; color: var(--dim); }
 body.stale .live { opacity: .6; filter: grayscale(1); }   /* values stay ~5:1, labels ~3:1 */
+body.stale .live .live { opacity: 1; filter: none; }   /* a copied section inside a dimmed sheet dims once */
 
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; }
 .kv span:nth-child(odd) { color: var(--dim); }
 .kv span:nth-child(even) { text-align: right; font-weight: 500; }
-.readouts { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 10px; }
+.readouts { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 4px 12px; margin-bottom: 10px; }
+.readout { min-width: 0; }   /* a long mode name wraps (at its underscores) instead of running into the next section */
 .readout small { display: block; font-size: var(--fs-meta); color: var(--dim); }
 .readout b { font-size: var(--fs-readout); font-weight: 700; line-height: 1.15; }
-.readout.r { text-align: right; }
+.readout.r { text-align: right; margin-left: auto; }
 .big { font-size: var(--fs-readout); font-weight: 700; line-height: 1.2; }
 .big small { font-size: var(--fs-ui); color: var(--dim); font-weight: 400; }
 #pos-name { font-size: var(--fs-meta); font-weight: 700; letter-spacing: .06em; }
@@ -182,6 +184,13 @@ svg { max-width: 100%; height: auto; }
 #rt-list .wp.sel { background: color-mix(in srgb, var(--desired) 14%, transparent); }
 #rt-list .wp .n { font-weight: 700; color: var(--desired); text-align: center; }
 #rt-list .wp label { color: var(--dim); }
+/* while the plan is the route the boat is sailing: reached waypoints fade, the one it is sailing to is outlined */
+#rt-list .wp.done, #rt-list .wp.done .n { color: var(--dim); }
+#rt-list .wp.next { box-shadow: inset 0 0 0 1px var(--ok); }
+#rt-list .wp.next .n { color: var(--ok); }
+body.stale #rt-list .wp.next { box-shadow: inset 0 0 0 1px var(--line); }   /* last known only */
+body.stale #rt-list .wp.next .n { color: var(--desired); }
+[data-k=rs-state] { font-size: var(--fs-ui); margin-bottom: 6px; }
 #rt-list .wp button { min-width: 26px; min-height: 26px; padding: 0 6px; }
 #rt-upload .bar { height: 6px; background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line); margin: 8px 0 3px; }
 #rt-upload .bar i { display: block; height: 100%; background: var(--desired); }
@@ -192,7 +201,7 @@ svg { max-width: 100%; height: auto; }
 .sys { display: flex; flex-wrap: wrap; overflow: hidden; }   /* rows always fill: no empty ruled cells */
 .sys > .sec { flex: 1 1 250px; border: 0; box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line); }
 .sys > .wide { flex: 2 1 500px; }
-#sys-boat { flex-basis: 310px; }
+.sys > .sys-boat { flex-basis: 310px; }
 .cells { display: flex; gap: 6px; margin-top: 8px; }
 .cell { flex: 1; text-align: center; font-size: var(--fs-meta); color: var(--dim); }
 .cell .bar { height: 46px; background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line); position: relative; overflow: hidden; margin-bottom: 3px; }
@@ -210,9 +219,11 @@ svg { max-width: 100%; height: auto; }
 .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
 .chart h3 { margin-bottom: 3px; font-size: var(--fs-ui); color: var(--dim); font-weight: 600; display: flex; justify-content: space-between; }
 .chart h3 span { color: var(--text); }
+.chart h3 .keys { color: var(--dim); font-weight: 400; font-size: var(--fs-meta); }
+.chart h3 .keys i { display: inline-block; width: 8px; height: 8px; margin: 0 5px 0 12px; }
 canvas { width: 100%; display: block; }
 .chart canvas { height: 110px; }
-#c-track { height: 268px; }
+#c-track { height: 550px; }   /* about as tall as the four rows of history beside it */
 .raw { font-family: var(--mono); font-size: var(--fs-meta); color: var(--dim); word-break: break-all; }
 
 @media (max-width: 1100px) {
@@ -382,7 +393,24 @@ canvas { width: 100%; display: block; }
       </section>
 
 
+      <div class="boat-only" data-tpl="tpl-boat"></div>
+
       <!-- Plan tab -->
+      <section class="sec plan-only">
+        <div class="sec-head"><h2>Route status</h2><span data-k="bt-age" class="state warn"></span></div>
+        <div class="live">
+          <div data-k="rs-state" class="state idle">–</div>
+          <div class="kv">
+            <span>route on the boat</span><span data-k="rs-route">–</span>
+            <span>leg</span><span data-k="bt-leg">–</span>
+            <span>to next waypoint</span><span data-k="bt-dist">–</span>
+            <span>off the line</span><span data-k="bt-drift">–</span>
+            <span>LTP</span><span data-k="bt-nav">–</span>
+            <span>speed</span><span data-k="bt-speed">–</span>
+          </div>
+        </div>
+      </section>
+
       <section class="sec plan-only">
         <div class="sec-head"><h2>Route plan</h2><span id="rt-state"></span></div>
         <div id="rt-list"></div>
@@ -404,54 +432,25 @@ canvas { width: 100%; display: block; }
         <div id="rt-upload"></div>
         <div class="row"><span id="rt-msg" class="dim"></span></div>
       </section>
+
+      <!-- both tabs -->
+      <div data-tpl="tpl-control"></div>
     </aside>
   </div>
 
   <!-- System tab -->
   <div id="view-system" role="tabpanel" aria-labelledby="tab-system">
     <div class="sys live">
-      <section class="sec" id="sys-boat">
-        <div class="sec-head"><h2>Boat</h2><span id="bt-age" class="state warn"></span></div>
-        <div class="readouts">
-          <div class="readout"><small>mode</small><b id="bt-mode">–</b></div>
-          <div class="readout r"><small>heading / target</small><b><span id="bt-hdg">–</span> / <span id="bt-dhdg">–</span></b></div>
-        </div>
-        <div class="kv">
-          <span>LTP</span><span id="bt-nav">–</span>
-          <span>leg</span><span id="bt-leg">–</span>
-          <span>off the line</span><span id="bt-drift">–</span>
-          <span>to next waypoint</span><span id="bt-dist">–</span>
-          <span>battery</span><span id="bt-bat">–</span>
-          <span>last command</span><span id="bt-last">–</span>
-          <span>boat heard us</span><span id="bt-rx">–</span>
-        </div>
-      </section>
-      <section class="sec">
-        <div class="sec-head"><h2>Control</h2><span class="note">as driven by the boat</span></div>
-        <div class="kv">
-          <span>route segment</span><span id="c-seg">–</span>
-          <span>boat uptime</span><span id="c-up">–</span>
-        </div>
-        <div class="servo">
-          <div class="head"><span>drift from path</span><span id="c-drift2">–</span></div>
-          <div class="track"><div class="mid"></div><div class="fill" id="drift-fill" style="background:var(--desired)"></div></div>
-          <div class="scale"><span>-20 m port</span><span>0</span><span>stbd +20 m</span></div>
-        </div>
-        <div class="servo">
-          <div class="head"><span>rudder</span><span id="sv-rudder">–</span></div>
-          <div class="track"><div class="mid"></div><div class="fill" id="sv-rudder-fill"></div></div>
-          <div class="scale"><span>-135</span><span>0</span><span>+135</span></div>
-        </div>
-        <div class="servo">
-          <div class="head"><span>sail tail</span><span id="sv-sail">–</span></div>
-          <div class="track"><div class="mid"></div><div class="fill" id="sv-sail-fill" style="background:var(--sail)"></div></div>
-          <div class="scale"><span>-135</span><span>0</span><span>+135</span></div>
-        </div>
-      </section>
+      <div class="sys-boat" data-tpl="tpl-boat"></div>
+      <div data-tpl="tpl-control"></div>
       <section class="sec">
         <div class="sec-head"><h2>Battery</h2><span class="state" id="b-battery"></span></div>
         <div class="big" id="bat-v">– <small>V</small></div>
         <div class="cells" id="bat-cells"></div>
+        <div class="kv" style="margin-top:8px">
+          <span title="Average over up to the last 10 minutes">voltage loss</span><span id="bat-rate">–</span>
+          <span title="At the voltage loss above">time to 13.5 V</span><span id="bat-eta">–</span>
+        </div>
       </section>
       <section class="sec">
         <div class="sec-head"><h2>Sail encoder</h2><span class="state" id="b-encoder"></span></div>
@@ -525,14 +524,17 @@ canvas { width: 100%; display: block; }
         <div class="sec-head"><h2>History</h2><span class="note">last 5 min</span></div>
         <div class="charts">
           <div class="chart"><h3>heading / desired <span id="ch-hdg">–</span></h3><canvas id="c-hdg" height="110"></canvas></div>
+          <div class="chart"><h3>speed over ground <span id="ch-speed">–</span></h3><canvas id="c-speed" height="110"></canvas></div>
           <div class="chart"><h3>apparent wind <span id="ch-wind">–</span></h3><canvas id="c-wind" height="110"></canvas></div>
           <div class="chart"><h3>roll <span id="ch-roll">–</span></h3><canvas id="c-roll" height="110"></canvas></div>
+          <div class="chart"><h3>signal, dBm <span class="keys"><i style="background:var(--boat)"></i>at boat<i style="background:var(--text)"></i>at GS</span></h3><canvas id="c-rssi" height="110"></canvas></div>
+          <div class="chart"><h3>SNR, dB <span class="keys"><i style="background:var(--boat)"></i>at boat<i style="background:var(--text)"></i>at GS</span></h3><canvas id="c-snr" height="110"></canvas></div>
           <div class="chart"><h3>battery <span id="ch-bat">–</span></h3><canvas id="c-bat" height="110"></canvas></div>
         </div>
       </section>
       <section class="sec">
         <div class="sec-head"><h2>GPS track</h2><span class="note" id="trk-info">–</span></div>
-        <canvas id="c-track" height="268"></canvas>
+        <canvas id="c-track" height="550"></canvas>
       </section>
     </div>
 
@@ -543,6 +545,65 @@ canvas { width: 100%; display: block; }
   </div>
 </main>
 
+<!-- The Boat and Control sections show on more than one tab: each copy is cloned from these, and their fields are
+     data-k (not ids) so put() and all() update every copy -->
+<template id="tpl-boat">
+  <section class="sec">
+    <div class="sec-head"><h2>Boat</h2><span data-k="bt-age" class="state warn"></span></div>
+    <div class="live">
+      <div class="readouts">
+        <div class="readout"><small>mode</small><b data-k="bt-mode">–</b></div>
+        <div class="readout r"><small>heading / target</small><b><span data-k="bt-hdg">–</span> / <span data-k="bt-dhdg">–</span></b></div>
+      </div>
+      <div class="kv">
+        <span>speed</span><span data-k="bt-speed">–</span>
+        <span>LTP</span><span data-k="bt-nav">–</span>
+        <span>leg</span><span data-k="bt-leg">–</span>
+        <span>off the line</span><span data-k="bt-drift">–</span>
+        <span>to next waypoint</span><span data-k="bt-dist">–</span>
+        <span>battery</span><span data-k="bt-bat">–</span>
+        <span>last command</span><span data-k="bt-last">–</span>
+        <span>boat heard us</span><span data-k="bt-rx">–</span>
+      </div>
+    </div>
+  </section>
+</template>
+<template id="tpl-control">
+  <section class="sec">
+    <div class="sec-head"><h2>Control</h2><span class="note">as driven by the boat</span></div>
+    <div class="live">
+      <div class="kv">
+        <span>route segment</span><span data-k="c-seg">–</span>
+        <span>boat uptime</span><span data-k="c-up">–</span>
+      </div>
+      <div class="servo">
+        <div class="head"><span>drift from path</span><span data-k="c-drift2">–</span></div>
+        <div class="track"><div class="mid"></div><div class="fill" data-k="drift-fill" style="background:var(--desired)"></div></div>
+        <div class="scale"><span>-20 m port</span><span>0</span><span>stbd +20 m</span></div>
+      </div>
+      <div class="servo">
+        <div class="head"><span>rudder</span><span data-k="sv-rudder">–</span></div>
+        <div class="track"><div class="mid"></div><div class="fill" data-k="sv-rudder-fill"></div></div>
+        <div class="scale"><span>-135</span><span>0</span><span>+135</span></div>
+      </div>
+      <div class="servo">
+        <div class="head"><span>sail tail</span><span data-k="sv-sail">–</span></div>
+        <div class="track"><div class="mid"></div><div class="fill" data-k="sv-sail-fill" style="background:var(--sail)"></div></div>
+        <div class="scale"><span>-135</span><span>0</span><span>+135</span></div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+const all = k => document.querySelectorAll(`[data-k="${k}"]`);
+function put(k, text, cls) { for (const e of all(k)) { e.textContent = text; if (cls !== undefined) e.className = cls; } }
+for (const slot of document.querySelectorAll('[data-tpl]')) {
+  const sec = document.getElementById(slot.dataset.tpl).content.firstElementChild.cloneNode(true);
+  sec.classList.add(...slot.classList);
+  slot.replaceWith(sec);
+}
+</script>
 <script src="/map.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -554,6 +615,7 @@ const sidePanel = document.querySelector('.side');
 const NO_SIGNAL_MS = 3000;
 const CHART_SPAN_S = 300;
 const CELL_LOW_MV = 3500, CELL_CRIT_MV = 3300;   // LiPo cell: warn, then fail
+const BATTERY_FLOOR_V = 13.5;   // the pack voltage the battery estimate counts down to (4S: 3.375 V a cell)
 const POINTS_OF_SAIL = [[30, 'IN IRONS'], [50, 'CLOSE HAULED'], [75, 'CLOSE REACH'], [105, 'BEAM REACH'],
                         [130, 'BROAD REACH'], [150, 'TRAINING RUN'], [181, 'RUNNING']];
 
@@ -569,6 +631,37 @@ const pointOfSail = w => POINTS_OF_SAIL.find(([lim]) => Math.abs(w) < lim)[1];
 const hms = s => [s / 3600, (s / 60) % 60, s % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':');
 const pad2 = n => String(n).padStart(2, '0');
 const wrap180 = a => ((a % 360) + 540) % 360 - 180;
+
+// Speed over ground from the GPS fixes (the telemetry has no speed): the distance from the fix about 5 s earlier,
+// which smooths GPS jitter. Stored on the sample, so the Boat sections and the chart share it.
+const SPEED_WINDOW_S = 5;
+function addSpeed(i) {
+  const p = history[i];
+  p.speed = null;
+  if (!p.gps_ok) return;
+  let q = null;
+  for (let j = i - 1; j >= 0 && p.t - history[j].t <= SPEED_WINDOW_S; j--) if (history[j].gps_ok) q = history[j];
+  if (!q || p.t - q.t < 2) return;
+  const dn = (p.latitude - q.latitude) * 111320, de = (p.longitude - q.longitude) * 111320 * Math.cos(p.latitude * Math.PI / 180);
+  p.speed = Math.hypot(dn, de) / (p.t - q.t);
+}
+
+// Average battery voltage loss in V per hour (negative while draining): least-squares slope of voltage against time
+// over the history held here (up to 10 min), so servo-load dips average out. Null under 2 min of data.
+function batteryTrend() {
+  const now = history.length ? history[history.length - 1].t : 0;
+  const pts = history.filter(p => now - p.t <= 600);
+  if (!pts.length || now - pts[0].t < 120) return null;
+  const mt = pts.reduce((a, p) => a + p.t, 0) / pts.length, mv = pts.reduce((a, p) => a + p.battery_voltage, 0) / pts.length;
+  let num = 0, den = 0;
+  for (const p of pts) { num += (p.t - mt) * (p.battery_voltage - mv); den += (p.t - mt) ** 2; }
+  return num / den / 1000 * 3600;
+}
+// an estimate, so no false precision: minutes under an hour, then to the nearest 10 min
+const fmtDur = s => {
+  const m = Math.round(s / 60), r = Math.round(m / 10) * 10;
+  return m >= 1440 ? 'over 24 h' : m < 60 ? `${m} min` : `${Math.floor(r / 60)} h` + (r % 60 ? ` ${r % 60} min` : '');
+};
 
 function setBadge(id, v) {
   const el = $(id);
@@ -612,12 +705,12 @@ function arcPath(r, a0, a1) {
   return `M0,0 L${x0},${y0} A${r},${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1},${y1} Z`;
 }
 
-function setServo(fillId, valId, angle) {
-  const pct = Math.max(-135, Math.min(135, angle)) / 135 * 50;
-  const f = $(fillId);
-  f.style.left = (pct < 0 ? 50 + pct : 50) + '%';
-  f.style.width = Math.abs(pct) + '%';
-  $(valId).textContent = deg(angle);
+function setBar(k, pct) {   // pct of the track's width either side of the middle, -50..50
+  for (const f of all(k)) { f.style.left = (pct < 0 ? 50 + pct : 50) + '%'; f.style.width = Math.abs(pct) + '%'; }
+}
+function setServo(fillKey, valKey, angle) {
+  setBar(fillKey, Math.max(-135, Math.min(135, angle)) / 135 * 50);
+  put(valKey, deg(angle));
 }
 
 // ── charts ─────────────────────────────────────────────────────────────────
@@ -641,10 +734,11 @@ function drawChart(id, series, fixed, unit) {
 
   let lo = fixed ? fixed[0] : Infinity, hi = fixed ? fixed[1] : -Infinity;
   if (!fixed) {
-    for (const p of pts) for (const s of series) { const v = s.get(p); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    for (const p of pts) for (const s of series) { const v = s.get(p); if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
     if (!isFinite(lo)) { lo = 0; hi = 1; }
     const padv = Math.max((hi - lo) * 0.15, s_minSpan(unit));
     lo -= padv; hi += padv;
+    if (unit === 'm/s') lo = Math.max(0, lo);   // speed is never below zero
   }
   const L = 40, R = 6, T = 6, B = 16;
   const X = t => L + (t - t0) / CHART_SPAN_S * (w - L - R);
@@ -663,7 +757,9 @@ function drawChart(id, series, fixed, unit) {
     ctx.strokeStyle = s.color; ctx.lineWidth = 1.8; ctx.beginPath();
     let prev = null;
     for (const p of pts) {
-      const v = s.get(p), x = X(p.t), y = Y(v);
+      const v = s.get(p);
+      if (v == null) { prev = null; continue; }   // no value (no fix, no measurement): break the line
+      const x = X(p.t), y = Y(v);
       // break the line on wrap-around (e.g. heading 359 -> 1) or gaps > 5 s
       if (prev && (Math.abs(v - prev.v) > (s.wrap || Infinity) || p.t - prev.t > 5)) ctx.moveTo(x, y);
       else if (prev) ctx.lineTo(x, y); else ctx.moveTo(x, y);
@@ -672,51 +768,61 @@ function drawChart(id, series, fixed, unit) {
     ctx.stroke();
   }
 }
-function s_minSpan(unit) { return unit === 'V' ? 0.05 : 2; }
-function fmtTick(v, unit) { return unit === 'V' ? v.toFixed(2) : Math.round(v); }
+function s_minSpan(unit) { return unit === 'V' ? 0.05 : unit === 'm/s' ? 0.5 : 2; }
+function fmtTick(v, unit) { return unit === 'V' ? v.toFixed(2) : unit === 'm/s' ? v.toFixed(1) : Math.round(v); }
 
 // ── GPS track ──────────────────────────────────────────────────────────────
 function drawTrack() {
-  const [ctx, w, h] = sizeCanvas($('c-track'));
-  ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = C.water; ctx.fillRect(0, 0, w, h);
+  const c = $('c-track');
+  if (!c.clientWidth) return;   // System not open
+  const [ctx, w, h] = sizeCanvas(c);
+  const col = MAP.COL;
+  ctx.fillStyle = '#0f2a3f'; ctx.fillRect(0, 0, w, h);   // the map's dark ground under the imagery
   const pts = history.filter(p => p.gps_ok);
   if (!pts.length) {
-    ctx.fillStyle = C.dim; ctx.font = `14px ${FONT}`; ctx.fillText('no valid GPS fix yet', 14, 24);
+    ctx.fillStyle = col.text; ctx.font = `14px ${FONT}`; ctx.fillText('no valid GPS fix yet', 14, 24);
     $('trk-info').textContent = '–';
     return;
   }
+  // Web Mercator like the main map, so the satellite tiles line up: world pixels at zoom 0, relative to the boat
   const last = pts[pts.length - 1];
-  const lat0 = last.latitude * Math.PI / 180;
-  const xy = p => [(p.longitude - last.longitude) * 111320 * Math.cos(lat0), (p.latitude - last.latitude) * 110540];
-  const m = pts.map(xy);
-  let span = 20;
+  const [cx, cy] = MAP.world(last.latitude, last.longitude, 0);
+  const m = pts.map(p => { const [x, y] = MAP.world(p.latitude, p.longitude, 0); return [x - cx, y - cy]; });
+  const mpp0 = 2 * Math.PI * 6378137 * Math.cos(last.latitude * Math.PI / 180) / 256;   // metres per zoom-0 pixel
+  let span = 20 / mpp0;   // at least 20 m across
   for (const [x, y] of m) span = Math.max(span, Math.abs(x) * 2.2, Math.abs(y) * 2.2);
-  const k = Math.min(w, h) / span;
-  const P = ([x, y]) => [w / 2 + x * k, h / 2 - y * k];
+  const z = Math.min(21, Math.log2(Math.min(w, h) / span)), k = 2 ** z;
+  const imagery = MAP.tiles(ctx, w, h, { lat: last.latitude, lon: last.longitude, z }, drawTrack);
+  const P = ([x, y]) => [w / 2 + x * k, h / 2 + y * k];
+  const mpx = mpp0 / k, step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find(s => s / mpx > 60) || 5000;
+  if (!imagery) {   // no cached tiles: a faint grid, like the main map
+    ctx.strokeStyle = 'rgba(139,148,158,.25)'; ctx.lineWidth = 1;
+    for (let x = w / 2 % (step / mpx); x < w; x += step / mpx) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = h / 2 % (step / mpx); y < h; y += step / mpx) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  }
 
-  // grid + scale bar
-  const step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find(s => s * k > 60) || 5000;
-  ctx.strokeStyle = C.field; ctx.lineWidth = 1; ctx.globalAlpha = .25;
-  for (let x = w / 2 % (step * k); x < w; x += step * k) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-  for (let y = h / 2 % (step * k); y < h; y += step * k) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = C.text; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(12, h - 14); ctx.lineTo(12 + step * k, h - 14); ctx.stroke();
-  ctx.fillStyle = C.text; ctx.font = `12px ${FONT}`; ctx.fillText(step + ' m', 12, h - 20);
-  ctx.fillText('N', w - 16, 18);
-
-  ctx.strokeStyle = C.desired; ctx.lineWidth = 2; ctx.beginPath();
+  ctx.strokeStyle = col.track; ctx.lineWidth = 2; ctx.beginPath();
   m.forEach((p, i) => { const [x, y] = P(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
   ctx.stroke();
-
-  // boat marker pointing along heading
-  const [bx, by] = P([0, 0]);
-  const a = (last.heading || 0) * Math.PI / 180;
-  ctx.save(); ctx.translate(bx, by); ctx.rotate(a);
-  ctx.fillStyle = C.boat; ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(7, 8); ctx.lineTo(0, 4); ctx.lineTo(-7, 8); ctx.closePath(); ctx.fill();
+  // boat marker pointing along heading, as on the main map
+  ctx.save(); ctx.translate(w / 2, h / 2); ctx.rotate((last.heading || 0) * Math.PI / 180);
+  ctx.fillStyle = col.boat; ctx.strokeStyle = '#0d1117'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(7, 8); ctx.lineTo(0, 4); ctx.lineTo(-7, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.restore();
-  $('trk-info').textContent = `${pts.length} fixes, view ${Math.round(span)} m`;
+
+  // scale and north on dark plates, imagery credit
+  const label = step + ' m';
+  ctx.font = `12px ${FONT}`;
+  ctx.fillStyle = 'rgba(13,17,23,.75)';
+  ctx.fillRect(8, h - 36, Math.max(step / mpx, ctx.measureText(label).width) + 20, 28);
+  ctx.fillRect(w - 30, 8, 22, 22);
+  ctx.strokeStyle = col.text; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(18, h - 15); ctx.lineTo(18 + step / mpx, h - 15); ctx.stroke();
+  ctx.fillStyle = col.text; ctx.fillText(label, 18, h - 21);
+  ctx.font = `bold 12px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('N', w - 19, 24);
+  if (imagery) { ctx.textAlign = 'end'; ctx.fillStyle = 'rgba(230,237,243,.7)'; ctx.font = `10px ${FONT}`; ctx.fillText('Imagery © Esri', w - 6, h - 5); }
+  ctx.textAlign = 'start';
+  $('trk-info').textContent = `${pts.length} fixes, view ${Math.round(Math.min(w, h) * mpx)} m`;
 }
 
 // ── render telemetry ───────────────────────────────────────────────────────
@@ -739,9 +845,11 @@ function render() {
   $('pos-name').textContent = pos;
   // voltage only; a low cell is named so a sagging pack can't hide behind a healthy total
   const lowCell = Math.min(...t.cell_voltage);
-  $('bt-bat').textContent = `${(t.battery_voltage / 1000).toFixed(2)} V` +
-    (lowCell < CELL_LOW_MV ? `, a cell is at ${(lowCell / 1000).toFixed(2)} V` : '');
-  $('bt-bat').className = lowCell < CELL_CRIT_MV ? 'bad' : lowCell < CELL_LOW_MV ? 'warn' : '';
+  put('bt-bat', `${(t.battery_voltage / 1000).toFixed(2)} V` + (lowCell < CELL_LOW_MV ? `, a cell is at ${(lowCell / 1000).toFixed(2)} V` : ''),
+      lowCell < CELL_CRIT_MV ? 'bad' : lowCell < CELL_LOW_MV ? 'warn' : '');
+  const sp = history.length ? history[history.length - 1].speed : null;
+  put('bt-speed', sp == null ? '–' : `${sp.toFixed(2)} m/s, ${(sp * 1.94384).toFixed(1)} kn`);
+  $('ch-speed').textContent = sp == null ? '–' : sp.toFixed(2) + ' m/s';
   $('pos-name').className = pos === 'IN IRONS' ? 'bad' : '';
   $('tb-mode').textContent = t.mode_name;
   $('tb-mode').className = 'mode-' + t.mode_name.toLowerCase();
@@ -760,16 +868,18 @@ function render() {
   $('o-pitch').textContent = deg(t.pitch);
 
   // control
-  $('c-seg').textContent = t.route_segment;
-  $('c-drift2').textContent = sgn(t.drift_distance) + ' m ' + side(t.drift_distance, 'stbd', 'port', '');
-  $('c-up').textContent = hms(t.uptime_ms / 1000);
-  const dp = Math.max(-20, Math.min(20, t.drift_distance)) / 20 * 50;
-  $('drift-fill').style.left = (dp < 0 ? 50 + dp : 50) + '%';
-  $('drift-fill').style.width = Math.abs(dp) + '%';
+  put('c-seg', t.route_segment);
+  put('c-drift2', sgn(t.drift_distance) + ' m ' + side(t.drift_distance, 'stbd', 'port', ''));
+  put('c-up', hms(t.uptime_ms / 1000));
+  setBar('drift-fill', Math.max(-20, Math.min(20, t.drift_distance)) / 20 * 50);
 
   // battery
   setBadge('b-battery', t.battery_valid);
   $('bat-v').innerHTML = (t.battery_voltage / 1000).toFixed(2) + ' <small>V</small>';
+  const vph = batteryTrend(), v = t.battery_voltage / 1000;
+  $('bat-rate').textContent = vph === null ? 'needs 2 min of data' : vph < 0 ? `${(-vph).toFixed(2)} V/h` : 'not dropping';
+  $('bat-eta').textContent = vph === null || vph >= 0 ? '–' : v <= BATTERY_FLOOR_V ? 'already below'
+    : 'about ' + fmtDur((v - BATTERY_FLOOR_V) / -vph * 3600);
   $('bat-cells').innerHTML = t.cell_voltage.map((mv, i) => {
     const frac = Math.max(0, Math.min(1, (mv - 3000) / 1200));
     const col = mv < CELL_CRIT_MV ? 'var(--fail)' : mv < CELL_LOW_MV ? 'var(--warn)' : 'var(--ok)';
@@ -831,11 +941,16 @@ function render() {
 }
 
 function renderCharts() {
+  if (document.body.dataset.tab !== 'system') return;   // hidden canvases have no size; setTab draws them on opening
   drawChart('c-hdg', [{ get: p => p.desired_heading === 0xFFFF ? p.heading : p.desired_heading, color: C.desired, wrap: 180 },
                       { get: p => p.heading, color: C.boat, wrap: 180 }], [0, 360]);
   drawChart('c-wind', [{ get: p => p.ang_wind, color: C.wind, wrap: 180 }], [-180, 180]);
   drawChart('c-roll', [{ get: p => p.roll, color: C.boat }], null, 'deg');
   drawChart('c-bat', [{ get: p => p.battery_voltage / 1000, color: C.ok }], null, 'V');
+  drawChart('c-speed', [{ get: p => p.speed, color: C.boat }], null, 'm/s');
+  // at boat: how the boat hears the ground station; at GS: how the bridge hears the boat
+  drawChart('c-rssi', [{ get: p => p.rx_rssi, color: C.boat }, { get: p => p.gs_rssi, color: C.text }], null, 'dBm');
+  drawChart('c-snr', [{ get: p => p.rx_snr, color: C.boat }, { get: p => p.gs_snr, color: C.text }], null, 'dB');
   drawTrack();
 }
 
@@ -879,8 +994,8 @@ function tick() {
   const wasStale = document.body.classList.contains('stale');
   document.body.classList.toggle('stale', stale && !!telem);
   const age = link && link.rx_time ? Date.now() / 1000 - link.rx_time : null;
-  $('bt-age').textContent = !(stale && telem) ? '' : age === null ? 'not live'
-    : `last heard ${age < 120 ? Math.round(age) + ' s' : Math.round(age / 60) + ' min'} ago`;
+  put('bt-age', !(stale && telem) ? '' : age === null ? 'not live'
+    : `last heard ${age < 120 ? Math.round(age) + ' s' : Math.round(age / 60) + ' min'} ago`);
   if (wasStale !== (stale && !!telem)) MAP.draw();
   sidePanel.classList.toggle('more', sidePanel.scrollTop + sidePanel.clientHeight < sidePanel.scrollHeight - 2);
 }
@@ -1030,6 +1145,7 @@ const es = new EventSource('/events');
 es.addEventListener('snapshot', e => {
   const d = JSON.parse(e.data);
   VALIDITY = d.validity; link = d.link; telem = d.telem; history = d.history.slice(); cmds = d.cmds;
+  history.forEach((_, i) => addSpeed(i));
   $('raw').textContent = d.raw || '–';
   renderLink(); render(); renderCharts(); renderLog(); loadPorts();
   MAP.snapshot(d);
@@ -1039,12 +1155,19 @@ es.addEventListener('telem', e => {
   link = d.link; telem = d.telem;
   history.push(d.sample);
   if (history.length > 600) history.shift();
+  addSpeed(history.length - 1);
   $('raw').textContent = d.raw;
   renderLink(); render(); renderCharts();
   MAP.telem(d.telem, d.sample);
 });
 es.addEventListener('link', e => { link = JSON.parse(e.data); renderLink(); loadPorts(); });
-es.addEventListener('bridge', e => { if (link) link.bridge = JSON.parse(e.data); renderRadio(); });
+es.addEventListener('bridge', e => {
+  const b = JSON.parse(e.data), last = history[history.length - 1];
+  if (link) link.bridge = b;
+  // the bridge measures the packet it just forwarded: the boat's latest telemetry (gs_web.py stores it the same way)
+  if (last && Date.now() / 1000 - last.t < 1) { last.gs_rssi = b.rssi; last.gs_snr = b.snr; }
+  renderRadio();
+});
 es.addEventListener('cmd', e => {
   const d = JSON.parse(e.data);
   link = d.link; cmds = d.cmds;

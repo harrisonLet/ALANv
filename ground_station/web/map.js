@@ -74,7 +74,7 @@
     let t = tiles.get(key);
     if (t) { tiles.delete(key); tiles.set(key, t); return t; }   // most recently drawn go to the end
     t = { img: new Image(), ok: false, failed: false };
-    t.img.onload = () => { t.ok = true; draw(); };
+    t.img.onload = () => { t.ok = true; draw(); if (onTile) onTile(); };
     t.img.onerror = () => { t.failed = true; };
     t.img.src = '/tiles/' + key;
     tiles.set(key, t);
@@ -82,30 +82,37 @@
     return t;
   }
 
-  function drawTiles() {
-    ctx.fillStyle = '#0f2a3f';
-    ctx.fillRect(0, 0, W, H);
-    const tz = Math.max(0, Math.min(TILE_MAX_Z, Math.round(view.z)));
+  // Draws the cached tiles for view v ({lat, lon, z}) on canvas context c of w x h; true if any tile was there.
+  // The main map and the System tab's GPS track (index.html) both use it.
+  let onTile = null;   // the GPS track's redraw, called as its tiles arrive
+  function paintTiles(c, w, h, v) {
+    const tz = Math.max(0, Math.min(TILE_MAX_Z, Math.round(v.z)));
     let any = false;
     // coarse layers first, so a gap in the cache still shows something
     for (const z of [tz - 3, tz - 2, tz - 1, tz]) {
       if (z < 0) continue;
-      const scale = 2 ** (view.z - z), size = T * scale, n = 2 ** z;
-      const [cx, cy] = world(view.lat, view.lon, z);
-      const x0 = Math.floor((cx - W / 2 / scale) / T), x1 = Math.floor((cx + W / 2 / scale) / T);
-      const y0 = Math.max(0, Math.floor((cy - H / 2 / scale) / T)), y1 = Math.min(n - 1, Math.floor((cy + H / 2 / scale) / T));
+      const scale = 2 ** (v.z - z), size = T * scale, n = 2 ** z;
+      const [cx, cy] = world(v.lat, v.lon, z);
+      const x0 = Math.floor((cx - w / 2 / scale) / T), x1 = Math.floor((cx + w / 2 / scale) / T);
+      const y0 = Math.max(0, Math.floor((cy - h / 2 / scale) / T)), y1 = Math.min(n - 1, Math.floor((cy + h / 2 / scale) / T));
       if ((x1 - x0 + 1) * (y1 - y0 + 1) > 120) continue;
       for (let x = x0; x <= x1; x++) {
         for (let y = y0; y <= y1; y++) {
           const t = tile(z, ((x % n) + n) % n, y);
           if (!t.ok) continue;
           any = true;
-          ctx.drawImage(t.img, Math.floor(W / 2 + (x * T - cx) * scale), Math.floor(H / 2 + (y * T - cy) * scale),
-                        Math.ceil(size) + 1, Math.ceil(size) + 1);
+          c.drawImage(t.img, Math.floor(w / 2 + (x * T - cx) * scale), Math.floor(h / 2 + (y * T - cy) * scale),
+                      Math.ceil(size) + 1, Math.ceil(size) + 1);
         }
       }
     }
-    if (!any) drawGrid();
+    return any;
+  }
+
+  function drawTiles() {
+    ctx.fillStyle = '#0f2a3f';
+    ctx.fillRect(0, 0, W, H);
+    if (!paintTiles(ctx, W, H, view)) drawGrid();
   }
 
   function drawGrid() {
@@ -467,6 +474,10 @@
       saveDraft();
     });
     $('rt-list').querySelectorAll('[data-del]').forEach(btn => btn.onclick = () => removeWp(+btn.dataset.del));
+    // route status: depends only on the boat's route and this plan, so it follows edits even with the boat quiet
+    const a = activeRoute(), an = a ? a.wps.length : 0;
+    put('rs-route', !a ? 'none' : `${an} waypoint${an === 1 ? '' : 's'}, ${sameAsActive() ? 'this plan' : 'not this plan'}`);
+    markProgress();
     $('rt-list').querySelectorAll('.wp').forEach(row => row.onclick = ev => {
       if (ev.target.tagName === 'INPUT' || ev.target.tagName === 'BUTTON') return;
       selected = +row.dataset.i; renderRoute(); draw();
@@ -537,23 +548,23 @@
   function renderBoat() {
     const t = telem;
     if (!t) return;
-    const active = activeRoute();
-    $('bt-mode').textContent = t.mode_name;
-    $('bt-mode').className = 'mode-' + t.mode_name.toLowerCase();
+    const active = activeRoute(), n = active ? active.wps.length : 0;
+    // break chances after the underscores, so a long mode name (SEMI_RUDDER_AUTO_SAIL) wraps instead of overflowing
+    put('bt-mode', t.mode_name.replace(/_/g, '_\u200b'), 'mode-' + t.mode_name.toLowerCase());
     const inRoute = active && t.mode_name === 'AUTO';
-    $('bt-leg').textContent = active ? `${Math.min(t.route_segment + 1, active.wps.length)} of ${active.wps.length}` : 'no route';
-    $('bt-drift').textContent = inRoute ? `${t.drift_distance > 0 ? '+' : ''}${t.drift_distance} m ${t.drift_distance > 0 ? 'stbd' : t.drift_distance < 0 ? 'port' : ''}` : '–';
+    put('bt-leg', active ? `${Math.min(t.route_segment + 1, n)} of ${n}` : 'no route');
     if (inRoute) {
-      const wp = active.wps[Math.min(t.route_segment, active.wps.length - 1)];
-      const lim = wp.margin;
-      $('bt-drift').className = Math.abs(t.drift_distance) > lim ? 'bad' : Math.abs(t.drift_distance) > 0.8 * lim ? 'warn' : '';
+      const wp = active.wps[Math.min(t.route_segment, n - 1)];
+      const lim = wp.margin, d = t.drift_distance;
+      put('bt-drift', `${d > 0 ? '+' : ''}${d} m ${d > 0 ? 'stbd' : d < 0 ? 'port' : ''}`,
+          Math.abs(d) > lim ? 'bad' : Math.abs(d) > 0.8 * lim ? 'warn' : '');
       const b = boatPos();
-      $('bt-dist').textContent = b ? `${Math.round(distM(b, wp))} m, ${Math.round(bearing(b, wp))}°` : '–';
+      put('bt-dist', b ? `${Math.round(distM(b, wp))} m, ${Math.round(bearing(b, wp))}°` : '–');
     } else {
-      $('bt-drift').className = '';
-      $('bt-dist').textContent = '–';
+      put('bt-drift', '–', '');
+      put('bt-dist', '–');
     }
-    $('bt-dhdg').textContent = t.desired_heading === 0xFFFF ? 'none' : t.desired_heading + '°';
+    put('bt-dhdg', t.desired_heading === 0xFFFF ? 'none' : t.desired_heading + '°');
     if (t.nav_state_name !== undefined) {
       // LTP goes IDLE once the boat leaves AUTO, so keep the last state it had in AUTO: that is why it stopped
       if (t.mode_name === 'AUTO' && t.nav_state !== 0) lastNav = t.nav_state_name;
@@ -561,16 +572,33 @@
       if (t.nav_corridor) s += ', left the corridor';
       if (t.nav_tack_slow) s += ', slow tack';
       if (t.mode_name !== 'AUTO' && lastNav) s += ` (last in AUTO: ${lastNav})`;
-      $('bt-nav').textContent = s;
-      $('bt-nav').className = (t.nav_corridor || t.nav_state === 6) ? 'bad' : t.nav_tack_slow ? 'warn' : '';
+      put('bt-nav', s, (t.nav_corridor || t.nav_state === 6) ? 'bad' : t.nav_tack_slow ? 'warn' : '');
     }
-    $('bt-hdg').textContent = t.heading + '°';
+    put('bt-hdg', t.heading + '°');
     // the live mode's button is marked, so you can see what you would be leaving before pressing another
     $('md-btns').querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === t.mode_name));
-    $('bt-last').textContent = `seq ${t.last_cmd_seq & 0xFF}: ${t.last_cmd_result_name}`;
+    put('bt-last', `seq ${t.last_cmd_seq & 0xFF}: ${t.last_cmd_result_name}`);
     if ('rx_age_s' in t) {
-      $('bt-rx').textContent = t.rx_age_s === 255 ? 'nothing yet' : `${t.rx_age_s} s ago, ${t.rx_last_rssi} dBm, SNR ${t.rx_last_snr} dB`;
+      put('bt-rx', t.rx_age_s === 255 ? 'nothing yet' : `${t.rx_age_s} s ago, ${t.rx_last_rssi} dBm, SNR ${t.rx_last_snr} dB`);
     }
+    // Plan tab: where the boat is on its route. A finished route sends the boat to SAFE, so that reads "not in AUTO".
+    const up = cmds && cmds.route && cmds.route.upload;
+    const [st, cls] = up ? [`UPLOADING ${up.done}/${up.total}`, 'warn']
+      : !active ? ['NO ROUTE ON THE BOAT', 'idle']
+      : inRoute ? [`SAILING LEG ${Math.min(t.route_segment + 1, n)} OF ${n}`, 'ok']
+      : ['ROUTE LOADED, NOT IN AUTO', 'warn'];
+    put('rs-state', st, 'state ' + cls);
+    markProgress();
+  }
+
+  // While the plan is the route the boat is sailing, its list fades the waypoints already reached and outlines the next
+  function markProgress() {
+    const t = telem, on = !!t && t.mode_name === 'AUTO' && sameAsActive();
+    $('rt-list').querySelectorAll('.wp').forEach((r, i) => {
+      r.classList.toggle('done', on && i < t.route_segment);
+      r.classList.toggle('next', on && i === t.route_segment);
+      r.title = !on ? '' : i < t.route_segment ? 'reached' : i === t.route_segment ? 'the boat is sailing to this one' : '';
+    });
   }
 
   function renderCmds() {
@@ -600,7 +628,8 @@
   new ResizeObserver(resize).observe(canvas);
 
   window.MAP = {
-    draw,
+    draw, world, COL,
+    tiles(c, w, h, v, redraw) { onTile = redraw; return paintTiles(c, w, h, v); },
     snapshot(d) {
       modes = d.modes || {}; headingModes = d.heading_modes || []; maxWps = (d.limits && d.limits.waypoints) || 32;
       history = d.history || []; cmds = d.cmds || null; telem = d.telem;

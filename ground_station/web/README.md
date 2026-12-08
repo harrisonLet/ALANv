@@ -25,12 +25,22 @@ Laid out like QGroundControl or Mission Planner: one view per job, and a toolbar
 the boat's mode and **SAFE**.
 
 - **Boat**: the map beside one scrolling panel: mode buttons (with a second SAFE), wind and sail, heading and
-  attitude, and the manual rudder and sail commands, which show only while the boat is in a manual mode. The map
-  only views here.
+  attitude, the manual rudder and sail commands (only while the boat is in a manual mode), then the boat's status
+  and control. The map only views here.
+- **Plan**: the same map, now editable. The panel shows the route status (what the boat is doing on its route: leg,
+  next waypoint, off the line, LTP, speed), the route plan, then control. While the plan is the boat's route, its
+  waypoint list fades the waypoints already reached and outlines the one the boat is sailing to.
 - On **Boat** and **Plan** the command list floats over the map's top right; click its title to fold it away.
-- **Plan**: the same map, now editable, and the route plan.
-- **System**: the boat's status (mode, heading, leg, battery, last command), control and servos, every sensor's status, the LoRa link, packet counts, the history charts, the GPS track and the last raw
-  packet.
+- **System**: the boat's status and control, every sensor's status (the battery with its voltage loss rate and time
+  to 13.5 V), packet counts, the LoRa link, the history charts (heading, speed, wind, roll, signal and SNR at the boat
+  and at the ground station, battery), the GPS track on the satellite map, and the last raw packet.
+
+**Speed** is speed over ground worked out from the GPS fixes (the telemetry carries no speed): the distance from the
+fix about 5 s earlier. GPS jitter makes it read a few tenths of a m/s when the boat is still.
+
+The **battery estimate** fits a straight line to the pack voltage over the last 10 minutes of telemetry (2 minutes
+at least) and gives its slope as the voltage loss in V/h, and the time until that line reaches 13.5 V
+(`BATTERY_FLOOR_V` in `index.html`, 3.375 V a cell). LiPo voltage falls faster near empty, so treat it as a best case.
 
 The address keeps the tab (`#boat`, `#plan`, `#system`), so a reload stays where you were. The page font is Saira,
 served from `fonts/` so it works offline (SIL Open Font License, `fonts/OFL.txt`).
