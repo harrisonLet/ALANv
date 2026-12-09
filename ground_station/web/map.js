@@ -700,6 +700,10 @@
 
   // ── status panel ────────────────────────────────────────────────────────
   let lastNav = null;
+  // LTP's NavState_e in words; gs_web.py keeps the firmware's names for logs and plots
+  const NAV_SHOWN = { 0: 'off', 1: 'straight to the waypoint', 2: 'upwind, port tack', 3: 'upwind, starboard tack',
+                      4: 'tacking', 5: 'arrived', 6: 'fault, not steering', 0x0F: 'not running on the boat' };
+  const navText = t => NAV_SHOWN[t.nav_state] ?? t.nav_state_name;
   function renderBoat() {
     const t = telem;
     if (!t) return;
@@ -722,20 +726,17 @@
     put('bt-dhdg', t.desired_heading === 0xFFFF ? 'none' : t.desired_heading + '°');
     if (t.nav_state_name !== undefined) {
       // LTP goes IDLE once the boat leaves AUTO, so keep the last state it had in AUTO: that is why it stopped
-      if (t.mode_name === 'AUTO' && t.nav_state !== 0) lastNav = t.nav_state_name;
-      let s = t.nav_state_name;
+      if (t.mode_name === 'AUTO' && t.nav_state !== 0) lastNav = navText(t);
+      let s = navText(t);
       if (t.nav_corridor) s += ', left the corridor';
       if (t.nav_tack_slow) s += ', slow tack';
       if (t.mode_name !== 'AUTO' && lastNav) s += ` (last in AUTO: ${lastNav})`;
+      else if (t.nav_state === 0) s += ' (not in AUTO, or no route)';
       put('bt-nav', s, (t.nav_corridor || t.nav_state === 6) ? 'bad' : t.nav_tack_slow ? 'warn' : '');
     }
     put('bt-hdg', t.heading + '°');
     // the live mode's button is marked, so you can see what you would be leaving before pressing another
     $('md-btns').querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === t.mode_name));
-    put('bt-last', `seq ${t.last_cmd_seq & 0xFF}: ${t.last_cmd_result_name}`);
-    if ('rx_age_s' in t) {
-      put('bt-rx', t.rx_age_s === 255 ? 'nothing yet' : `${t.rx_age_s} s ago, ${t.rx_last_rssi} dBm, SNR ${t.rx_last_snr} dB`);
-    }
     // Plan tab: where the boat is on its route. A finished route sends the boat to SAFE, so that reads "not in AUTO".
     const up = cmds && cmds.route && cmds.route.upload;
     const [st, cls] = up ? [`UPLOADING ${up.done}/${up.total}`, 'warn']

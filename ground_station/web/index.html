@@ -415,7 +415,7 @@ canvas { width: 100%; display: block; }
             <span>leg</span><span data-k="bt-leg">–</span>
             <span>to next waypoint</span><span data-k="bt-dist">–</span>
             <span>off the line</span><span data-k="bt-drift">–</span>
-            <span>LTP</span><span data-k="bt-nav">–</span>
+            <span><b>LTP</b></span><span data-k="bt-nav">–</span>
             <span>speed</span><span data-k="bt-speed">–</span>
           </div>
         </div>
@@ -567,13 +567,10 @@ canvas { width: 100%; display: block; }
       </div>
       <div class="kv">
         <span>speed</span><span data-k="bt-speed">–</span>
-        <span>LTP</span><span data-k="bt-nav">–</span>
+        <span><b>LTP</b></span><span data-k="bt-nav">–</span>
         <span>leg</span><span data-k="bt-leg">–</span>
         <span>off the line</span><span data-k="bt-drift">–</span>
         <span>to next waypoint</span><span data-k="bt-dist">–</span>
-        <span>battery</span><span data-k="bt-bat">–</span>
-        <span>last command</span><span data-k="bt-last">–</span>
-        <span>boat heard us</span><span data-k="bt-rx">–</span>
       </div>
     </div>
   </section>
@@ -853,10 +850,6 @@ function render() {
   $('d-dhdg').textContent = noTarget ? 'none' : `${t.desired_heading}° (${deg(dhdgRel)})`;
   const pos = pointOfSail(t.ang_wind);
   $('pos-name').textContent = pos;
-  // voltage only; a low cell is named so a sagging pack can't hide behind a healthy total
-  const lowCell = Math.min(...t.cell_voltage);
-  put('bt-bat', `${(t.battery_voltage / 1000).toFixed(2)} V` + (lowCell < CELL_LOW_MV ? `, a cell is at ${(lowCell / 1000).toFixed(2)} V` : ''),
-      lowCell < CELL_CRIT_MV ? 'bad' : lowCell < CELL_LOW_MV ? 'warn' : '');
   const sp = history.length ? history[history.length - 1].speed : null;
   put('bt-speed', sp == null ? '–' : `${sp.toFixed(2)} m/s, ${(sp * 1.94384).toFixed(1)} kn`);
   $('ch-speed').textContent = sp == null ? '–' : sp.toFixed(2) + ' m/s';
