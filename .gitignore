@@ -3,7 +3,6 @@
 CM4/
 CM7/
 build/
-gs_log*
 __pycache__*
 test_gs_web.py
 .impeccable/
