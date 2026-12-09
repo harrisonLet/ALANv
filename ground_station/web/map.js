@@ -175,6 +175,7 @@
       ctx.strokeStyle = kind === 'active' ? COL.activeLine : COL.draftLine;
       ctx.fillStyle = kind === 'draft' && i === selected ? 'rgba(188,140,255,.55)' : 'rgba(13,17,23,.55)';
       ctx.beginPath(); ctx.arc(x, y, rad, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      windHoles.push([x, y, rad + 3]);
       ctx.fillStyle = COL.text;
       ctx.font = `bold 12px ${FONT}`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -193,6 +194,7 @@
     const b = boatPos();
     if (!b) return;
     const [x, y] = toScreen(b.lat, b.lon);
+    windHoles.push([x, y, 18]);
     const stale = document.body.classList.contains('stale');   // set by index.html when the link is not live
     if (!stale && telem.desired_heading !== 0xFFFF) {
       const a = telem.desired_heading * Math.PI / 180;
@@ -250,7 +252,9 @@
     const label = `${step >= 1000 ? step / 1000 + ' km' : step + ' m'}  ·  bars ${fmtMin(bars)}`;
     ctx.font = `12px ${FONT}`;
     ctx.fillStyle = 'rgba(13,17,23,.75)';
-    ctx.fillRect(x, y - 28, Math.max(len, ctx.measureText(label).width) + 20, 28);
+    const plateW = Math.max(len, ctx.measureText(label).width) + 20;
+    ctx.fillRect(x, y - 28, plateW, 28);
+    windHoles.push([x, y - 28, plateW, 28], [W - NEAT_W - 30, H - NEAT_W - 44, 22, 22], [W - NEAT_W - 80, H - NEAT_W - 16, 76, 14]);
     ctx.strokeStyle = COL.text; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(x + 10, y - 7); ctx.lineTo(x + 10 + len, y - 7); ctx.stroke();
     ctx.fillStyle = COL.text;
@@ -266,6 +270,153 @@
     ctx.textAlign = 'start';
   }
 
+  // ── wind ────────────────────────────────────────────────────────────────
+  // The telemetry has the vane's angle off the bow (the boat's own 4 s mean) and the heading, so the wind comes
+  // from heading + ang_wind. That is apparent wind: the boat's own motion skews it toward the bow. Readings are
+  // averaged as unit vectors (350° and 10° make 0°, not 180°) over the last minute. The streaks show only when
+  // that minute is trustworthy; otherwise a label says why.
+  const WIND_WINDOW_S = 60, WIND_MIN_READINGS = 30, WIND_MIN_R = 0.8;   // R: 1 = steady, 0.8 is a spread of about ±38°
+  const VANE_AVG_S = 4, TURN_DEG = 15;   // ang_wind trails a turn by the vane's 4 s mean: skip readings that close to one
+  const wrap180 = a => ((a % 360) + 540) % 360 - 180;
+
+  // {from: deg true} or {why: text}, from history samples (gs_web.py) ending at the newest
+  function windEstimate(hist) {
+    const end = hist.length ? hist[hist.length - 1].t : 0;
+    let i = hist.length;
+    while (i > 0 && end - hist[i - 1].t < WIND_WINDOW_S) i--;
+    if (hist.length - i < WIND_MIN_READINGS) {
+      return { why: `${hist.length - i} readings in the last minute, needs ${WIND_MIN_READINGS}` };
+    }
+    const bad = { 'vane not reporting': 0, 'heading not valid': 0, 'boat turning': 0 };
+    let s = 0, c = 0, n = 0;
+    for (let j = i; j < hist.length; j++) {
+      const p = hist[j];
+      let turning = false;
+      for (let k = j - 1; k >= 0 && p.t - hist[k].t <= VANE_AVG_S; k--) turning ||= Math.abs(wrap180(p.heading - hist[k].heading)) > TURN_DEG;
+      if (p.wind_valid !== 3) bad['vane not reporting']++;
+      else if (p.orientation_valid !== 3) bad['heading not valid']++;
+      else if (turning) bad['boat turning']++;
+      else { const a = (p.heading + p.ang_wind) * Math.PI / 180; s += Math.sin(a); c += Math.cos(a); n++; }
+    }
+    if (n < WIND_MIN_READINGS) return { why: Object.keys(bad).reduce((x, y) => bad[y] > bad[x] ? y : x) };
+    const r = Math.hypot(s, c) / n;
+    if (r < WIND_MIN_R) return { why: `shifting ±${Math.round(Math.sqrt(-2 * Math.log(r)) * 180 / Math.PI)}° over the last minute` };
+    return { from: (Math.atan2(s, c) * 180 / Math.PI + 360) % 360 };
+  }
+
+  // Windmap streaks on their own canvas over the map, so the map isn't repainted every frame. The field is uniform
+  // (one vane), so each streak is a straight run downwind: it grows out of its birth point, travels, stops, and its
+  // tail catches up. A streak keeps the direction it was born with, so a shift turns the field over gradually.
+  // The speed is fixed: the boat has no anemometer, so it shows direction only.
+  const wcanvas = $('map-wind'), wctx = wcanvas.getContext('2d'), windMsg = $('map-wind-msg');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const STREAK_SPEED = 45, STREAK_LEN = 34, STREAK_PARTS = 6, STREAK_AREA = 2600;   // px/s, px, alpha steps, px² each
+  let windFrom = null, streakFrom = null, streaks = [], ww = 0, wh = 0, windRaf = 0, windLast = 0;
+  // what streaks must not cross, in map pixels, set by the last paint(): [x, y, r] circles (boat, waypoints) and
+  // [x, y, w, h] rects (scale bar, north mark, imagery credit)
+  let windHoles = [];
+
+  function spawn(p) {
+    const a = (windFrom + 180) * Math.PI / 180;   // the way it blows
+    p.x = Math.random() * ww; p.y = Math.random() * wh;
+    p.dx = Math.sin(a); p.dy = -Math.cos(a);
+    p.life = 80 + Math.random() * 200;   // px the head travels before it stops
+    p.s = 0;
+    return p;
+  }
+
+  // Reduced motion: whole streaks, still, redrawn when the direction moves
+  function seed() {
+    streakFrom = windFrom;
+    streaks = Array.from({ length: Math.min(700, Math.round(ww * wh / STREAK_AREA)) }, () => {
+      const p = spawn({});
+      p.s = reduceMotion.matches ? STREAK_LEN + Math.random() * (p.life - STREAK_LEN) : Math.random() * (p.life + STREAK_LEN);
+      return p;
+    });
+    renderStreaks();
+  }
+
+  function renderStreaks() {
+    wctx.clearRect(0, 0, ww, wh);
+    // a streak brightens toward its head: draw it in parts, one path per brightness for every streak at once,
+    // each over a faint dark line so it still reads on pale roofs and sand, like the boat's outline
+    for (let k = 0; k < STREAK_PARTS; k++) {
+      wctx.beginPath();
+      for (const p of streaks) {
+        const head = Math.min(p.s, p.life), tail = Math.max(0, p.s - STREAK_LEN);
+        const d0 = tail + (head - tail) * k / STREAK_PARTS, d1 = tail + (head - tail) * (k + 1) / STREAK_PARTS;
+        if (d1 <= d0) continue;
+        wctx.moveTo(p.x + p.dx * d0, p.y + p.dy * d0);
+        wctx.lineTo(p.x + p.dx * d1, p.y + p.dy * d1);
+      }
+      const a = (k + 1) / STREAK_PARTS;
+      wctx.lineWidth = 3.5; wctx.strokeStyle = `rgba(13,17,23,${(0.3 * a).toFixed(3)})`; wctx.stroke();
+      wctx.lineWidth = 1.5; wctx.strokeStyle = `rgba(222,244,255,${(0.9 * a).toFixed(3)})`; wctx.stroke();
+    }
+    // erase the holes (a fill, not a clip, so overlapping holes stay holes); this canvas sits NEAT_W inside the map
+    wctx.globalCompositeOperation = 'destination-out';
+    wctx.beginPath();
+    for (const [x, y, r, h] of windHoles) {
+      if (h === undefined) { wctx.moveTo(x - NEAT_W + r, y - NEAT_W); wctx.arc(x - NEAT_W, y - NEAT_W, r, 0, 2 * Math.PI); }
+      else wctx.rect(x - NEAT_W, y - NEAT_W, r, h);
+    }
+    wctx.fill();
+    wctx.globalCompositeOperation = 'source-over';
+  }
+
+  // Reduced motion: still streaks turn about their own middles when the mean moves, rather than jumping to new places
+  function turnStreaks() {
+    const a = (windFrom + 180) * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a);
+    for (const p of streaks) {
+      const mid = (Math.min(p.s, p.life) + Math.max(0, p.s - STREAK_LEN)) / 2;
+      p.x += (p.dx - dx) * mid; p.y += (p.dy - dy) * mid;
+      p.dx = dx; p.dy = dy;
+    }
+    streakFrom = windFrom;
+  }
+
+  function windFrame(now) {
+    windRaf = 0;
+    if (windFrom === null || !ww || reduceMotion.matches) return;
+    const dt = Math.min(0.1, (now - windLast) / 1000);
+    windLast = now;
+    for (const p of streaks) { p.s += STREAK_SPEED * dt; if (p.s - STREAK_LEN >= p.life) spawn(p); }
+    renderStreaks();
+    windRaf = requestAnimationFrame(windFrame);
+  }
+
+  // rAF pauses itself in a hidden window; the System tab hides the map, which leaves the canvas 0 wide
+  function windKick() {
+    if (windFrom === null || !ww || reduceMotion.matches || windRaf) return;
+    windLast = performance.now();
+    windRaf = requestAnimationFrame(windFrame);
+  }
+
+  function windShow(est) {
+    const msg = est.why ? 'Wind not shown: ' + est.why : '';
+    if (windMsg.textContent !== msg) windMsg.textContent = msg;
+    const was = windFrom;
+    windFrom = est.why ? null : est.from;
+    wcanvas.classList.toggle('on', windFrom !== null);   // fades out on the last frame drawn
+    if (windFrom === null) return;
+    if (was === null) seed();
+    else if (reduceMotion.matches) {
+      if (windFrom !== streakFrom) turnStreaks();
+      renderStreaks();   // still streaks: the boat or the view may have moved the holes
+    }
+    windKick();
+  }
+
+  function windResize() {
+    const r = wcanvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    ww = r.width; wh = r.height;
+    wcanvas.width = Math.round(ww * dpr); wcanvas.height = Math.round(wh * dpr);
+    wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (windFrom !== null) { seed(); windKick(); }
+  }
+  new ResizeObserver(windResize).observe(wcanvas);
+  reduceMotion.addEventListener('change', () => { if (windFrom !== null) { seed(); windKick(); } });
+
   // At most one repaint per 16 ms: tiles arrive in bursts, and each used to repaint the whole map. A timer, not
   // requestAnimationFrame, because rAF can stop firing (headless, some background states) and the map must not freeze.
   let drawQueued = false;
@@ -277,12 +428,16 @@
 
   function paint() {
     if (!W) return;
+    windHoles = [];
     drawTiles();
     const act = activeRoute();
     drawRoute(act, 'active', telem ? telem.route_segment : -1);
     if (!sameAsActive()) drawRoute(draftRoute(), 'draft');
     drawBoat();
     drawOverlay();
+    // index.html redraws the map when the link goes stale, so the wind hides with it
+    windShow(!telem ? { why: 'no telemetry yet' }
+      : document.body.classList.contains('stale') ? { why: 'no signal from the boat' } : windEstimate(history));
   }
 
   // ── data ────────────────────────────────────────────────────────────────
@@ -628,7 +783,7 @@
   new ResizeObserver(resize).observe(canvas);
 
   window.MAP = {
-    draw, world, COL,
+    draw, world, COL, windEstimate,
     tiles(c, w, h, v, redraw) { onTile = redraw; return paintTiles(c, w, h, v); },
     snapshot(d) {
       modes = d.modes || {}; headingModes = d.heading_modes || []; maxWps = (d.limits && d.limits.waypoints) || 32;

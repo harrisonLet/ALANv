@@ -365,6 +365,8 @@ def handle_packet(pkt):
             S.tx_seq = ((heard if heard is not None else telem['last_cmd_seq']) + 1) & 0xFF
         sample = {'t': now, 'heading': telem['heading'], 'desired_heading': telem['desired_heading'],
                   'ang_wind': telem['ang_wind'], 'roll': telem['roll'], 'pitch': telem['pitch'],
+                  # the map's wind average keeps only readings where both the vane and the heading are good
+                  'wind_valid': telem['wind_valid'], 'orientation_valid': telem['orientation_valid'],
                   'battery_voltage': telem['battery_voltage'], 'sail_ang_forward': telem['sail_ang_forward'],
                   'rudder_servo_angle': telem['rudder_servo_angle'], 'sail_servo_angle': telem['sail_servo_angle'],
                   'drift_distance': telem['drift_distance'], 'mode': telem['mode'],
