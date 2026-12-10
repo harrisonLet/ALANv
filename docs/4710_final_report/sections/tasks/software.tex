@@ -129,7 +129,8 @@ the same reason.
 
 The fusion task wakes on each new IMU sample. It averages the last ten BNO055
 quaternions, normalizes the result, and converts it to Euler angles. Because
-the BNO055's own heading can drift, the task also computes a tilt-compensated
+the BNO055's own heading drifted during the November 24 field test
+(Section~\ref{sec:ltpfield}), the task also computes a tilt-compensated
 magnetic heading from the raw magnetometer vector and the vertical given by
 the quaternion, and pulls the fused heading toward it by 1\% of the difference
 on each sample. A difference larger than \SI{30}{\degree} is ignored unless it
@@ -416,8 +417,8 @@ a laptop under a unit-test harness (Section~\ref{sec:test}).
 
 \paragraph*{Live tack planner}
 The live tack planner (LTP) turns the active route into a heading target for
-the heading PID. It sailed routes successfully on the water in field tests
-on November 24, December 8, and December 9, 2026. It runs at \SI{2}{\hertz} as a pure function with no
+the heading PID. It was tested on the water on three days
+(Section~\ref{sec:ltpfield}). It runs at \SI{2}{\hertz} as a pure function with no
 RTOS calls, so the same code runs under the unit-test harness. Each cycle it
 checks that GPS, IMU, and wind data are fresh and valid. It then updates a
 ten-second circular mean of the wind direction, estimated as heading plus

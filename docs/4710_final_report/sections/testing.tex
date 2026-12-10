@@ -89,7 +89,7 @@ transmission. The half-duplex timing window described in
 Section~\ref{sec:sw} was also measured on the bench.
 \end{itemize}
 
-\subsection{Field Test}
+\subsection{Semi-Autonomous Field Test}
 \label{sec:field}
 The first on-water test took place on November 18, 2026, from 16:02 to 16:25,
 on Decker Lake pond in the Salt Lake Valley. The operator steered by
@@ -233,6 +233,66 @@ sequence-number gaps.}
 \label{fig:field_roll}
 \end{figure}
 
+\subsection{Autonomous Navigation Tests}
+\label{sec:ltpfield}
+The tack planner was tested with routes uploaded from the ground station on
+three days (Table~\ref{tab:ltp}): November 24 at Decker Lake, and December 8
+and 9 at Little Dell Reservoir. Each route used a \SI{10}{\meter} arrival
+radius and a corridor of \SI{20}{\meter} (November) or \SI{30}{\meter}
+(December) on each side of the leg. The wind was light on all three days, and
+the moderate wind on December 9 died to gusts of 1 to \SI{3}{mph} (0.4 to
+\SI{1.3}{\meter\per\second}). In that wind the boat kept enough speed to steer
+only on a broad reach or a run, so both December routes ended on an upwind leg
+when the boat lost speed, and no route reached its last waypoint.
+
+Fig.~\ref{fig:field_ltp} shows the December 9 run. On the two reaching legs
+the planner held the boat on the leg with a median cross-track distance of
+\SI{1}{\meter}, and it advanced to the next waypoint on entering each arrival
+circle, reaching WP1 and WP2 in five minutes. With WP3 upwind, it sailed
+close-hauled on port tack and commanded a tack as the boat neared the
+corridor edge. The boat turned through the wind in \SI{38}{\second}, and the
+tack back took \SI{29}{\second}. A third tack stalled head to wind as the wind
+died. On December 8 the planner completed one tack in \SI{66}{\second} before
+a second stalled in the same way. On November 24 the fused heading drifted away from
+the boat's true heading, so the boat steered off its leg. When it passed the
+corridor and the \SI{12}{\meter} warning margin, the planner latched a corridor
+fault and the commander switched the boat to SAFE, as designed. The drift led
+to the BNO055 mode change and the magnetometer heading correction described in
+Sections~\ref{sec:elec} and~\ref{sec:sw}. The radio link also lost about 30\%
+of telemetry packets that day because the ground-station radio board and its
+whip antenna had mismatched connectors, which was fixed before the December
+tests. Together these runs show each part of the planner working on the
+water: leg following, waypoint arrival, close-hauled sailing, tacking through
+the wind, and the corridor fault.
+
+\begin{table}[!t]
+\caption{Autonomous Navigation Tests: Waypoints Reached and Tacks Completed}
+\label{tab:ltp}
+\centering
+\footnotesize
+\begin{tabular}{@{}llccl@{}}
+\toprule
+Date & Wind & Waypoints & Tacks & Run ended by \\
+\midrule
+Nov.~24 & Near calm       & 1 of 3 & --     & Heading drift \\
+Dec.~8  & Light           & 1 of 6 & 1 of 2 & Upwind stall \\
+Dec.~9  & Moderate, dying & 2 of 4 & 2 of 3 & Upwind stall \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{field_ltp}
+\caption{Autonomous run on December 9 at Little Dell Reservoir. (a) Route with
+\SI{10}{\meter} arrival circles and the corridor of each leg (shaded), and the
+boat's track colored by planner state. The wind direction is the mean of
+heading plus apparent wind angle. (b) Heading and planner target on the
+upwind leg after WP2. The boat tacks through the wind at 15:50:56 and
+15:51:38; the third tack stalls as the wind dies.}
+\label{fig:field_ltp}
+\end{figure}
+
 \begin{table}[!t]
 \caption{Test Plan and Results}
 \label{tab:tests}
@@ -251,9 +311,10 @@ Radio link on water & Telemetry delivered to the far shore & 95.9\% of packets t
 Sail loop & Wing angle follows planner target & Median error \SI{10}{\degree}, 90th percentile \SI{23}{\degree} \\
 Manual rudder & Rudder follows ground-station angle & Swept $+80$ to $-70$ deg on command \\
 Heading hold & Holds reachable targets & MAE 3.8--\SI{8.2}{\degree} at $\geq$\SI{49}{\degree} off wind \\
-Turn through the wind & Reaches a target across the wind & Fail: stalled in irons; needs the tack planner \\
-Waypoint course & All waypoints reached & Untested \\
-Endurance & ~5-6 hours on one charge & \SI{0.2}{\volt} drop in \SI{22.5}{\minute}; full run untested \\
+Turn through the wind & Reaches a target across the wind & Fail with the heading PID alone; 3 of 5 tack planner tacks completed \\
+Waypoint course & All waypoints reached & Partial: up to 2 per route; upwind legs stalled in 1--3 mph wind \\
+Corridor fault & Leaving the corridor switches to SAFE & Pass (Nov.~24) \\
+Endurance & 5--6 h on one charge & Not tested; estimated 10--12 h \\
 \bottomrule
 \end{tabular}
 \end{table}

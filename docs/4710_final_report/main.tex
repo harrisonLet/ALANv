@@ -59,11 +59,15 @@ used to validate them. The vessel combines a fiberglass
 hull, a bulbed fin keel, a spade rudder, and a self-trimming rigid wingsail
 with a dual-core STM32H755 microcontroller that runs sensing and control under
 FreeRTOS on one core and a \SI{915}{\mega\hertz} LoRa link on the other.
-In a 23-minute field test, the boat sailed \SI{375}{\meter} under
+In a 23-minute semi-autonomous field test, the boat sailed \SI{375}{\meter} under
 semi-autonomous control. It held heading targets at least \SI{49}{\degree}
 off the wind with a mean absolute error of 4 to \SI{8}{\degree}, pointed
 within about \SI{45}{\degree} of the wind, and delivered 95.9\% of telemetry
-packets at up to \SI{228}{\meter}.
+packets at up to \SI{228}{\meter}. In three autonomous tests in light wind,
+the tack planner reached up to two waypoints in a row and tacked the boat
+through the wind. No route was completed: the boat stalled on upwind legs in
+light wind, and in the first test heading drift, since corrected, took it off
+its route.
 \end{abstract}
 
 \begin{IEEEkeywords}
