@@ -226,10 +226,7 @@ $\alpha_z$ that depends on the point of sail:
 \end{equation}
 with $\alpha_z$ in Eqn.~\eqref{eq:lsp} taken from Table~\ref{tab:lsp}. A \SI{3}{\degree} deadband keeps
 the planner from chasing vane noise, and it runs only when the tail arbiter is
-in AUTO. The values in Table~\ref{tab:lsp} are the current firmware settings. The
-team will refine them through further water testing by logging boat speed
-against angle of attack on each point of sail and keeping the angle that
-gives the most forward drive for this wing's lift and drag characteristics.
+in AUTO.
 
 After the boat stalled in irons during the first field test, the
 close-hauled, close-reach, and beam-reach angles were lowered and the planner
@@ -362,7 +359,7 @@ STANDBY (boot), SAFE      & safe   & safe \\
 \end{tabular}
 \end{table}
 
-The commander is the highest-priority task. It wakes on the the inter-processor communication (IPC) doorbell or
+The commander is the highest-priority task. It wakes on the inter-processor communication (IPC) doorbell or
 every \SI{100}{\milli\second}, decodes each command, and range-checks its
 payload. Commands set the mode, drive a servo directly, set a PID target, or
 upload a route. A command that does not apply in the current mode, such as a

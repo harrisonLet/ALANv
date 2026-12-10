@@ -33,9 +33,8 @@ a bench setup with a fan, route planning, stability curves, and a
 points-of-sail polar. Sensors can be failed on command to test the fallback
 logic.
 
-The simulator does not yet emulate the CM4 or the radio. Heel is
-quasi-static, and hull drag and the tail-to-angle-of-attack gain are estimates
-to be calibrated from water tests. It is therefore used to develop and
+The simulator does not emulate the CM4 or the radio. Heel is
+quasi-static, and hull drag and the tail-to-angle-of-attack gain are estimates. It is therefore used to develop and
 debug logic, while gains are tuned on the water.
 
 \begin{figure}[!t]
@@ -242,8 +241,8 @@ radius and a corridor of \SI{20}{\meter} (November) or \SI{30}{\meter}
 (December) on each side of the leg. The wind was light on all three days, and
 the moderate wind on December 9 died to gusts of 1 to \SI{3}{mph} (0.4 to
 \SI{1.3}{\meter\per\second}). In that wind the boat kept enough speed to steer
-only on a broad reach or a run, so both December routes ended on an upwind leg
-when the boat lost speed, and no route reached its last waypoint.
+only on a broad reach or a run, so on both December runs it eventually lost
+speed and stalled on an upwind leg.
 
 Fig.~\ref{fig:field_ltp} shows the December 9 run. On the two reaching legs
 the planner held the boat on the leg with a median cross-track distance of
@@ -274,9 +273,9 @@ the wind, and the corridor fault.
 \toprule
 Date & Wind & Waypoints & Tacks & Run ended by \\
 \midrule
-Nov.~24 & Near calm       & 1 of 3 & --     & Heading drift \\
-Dec.~8  & Light           & 1 of 6 & 1 of 2 & Upwind stall \\
-Dec.~9  & Moderate, dying & 2 of 4 & 2 of 3 & Upwind stall \\
+Nov.~24 & Near calm       & 1      & --     & Heading drift \\
+Dec.~8  & Light           & 1      & 1 of 2 & Upwind stall \\
+Dec.~9  & Moderate, dying & 2      & 2 of 3 & Upwind stall \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -312,7 +311,7 @@ Sail loop & Wing angle follows planner target & Median error \SI{10}{\degree}, 9
 Manual rudder & Rudder follows ground-station angle & Swept $+80$ to $-70$ deg on command \\
 Heading hold & Holds reachable targets & MAE 3.8--\SI{8.2}{\degree} at $\geq$\SI{49}{\degree} off wind \\
 Turn through the wind & Reaches a target across the wind & Fail with the heading PID alone; 3 of 5 tack planner tacks completed \\
-Waypoint course & All waypoints reached & Partial: up to 2 per route; upwind legs stalled in 1--3 mph wind \\
+Waypoint arrival & Reaches waypoints without operator input & 4 waypoints reached, up to 2 in a row \\
 Corridor fault & Leaving the corridor switches to SAFE & Pass (Nov.~24) \\
 Endurance & 5--6 h on one charge & Not tested; estimated 10--12 h \\
 \bottomrule

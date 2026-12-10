@@ -21,7 +21,6 @@ or upload the folder to Overleaf (main document: `main.tex`).
 | `sections/tasks/electrical.tex` | Power, sensors, radio link, FCC rules, packaging |
 | `sections/tasks/software.tex` | Firmware architecture, control, navigation, ground station |
 | `sections/testing.tex` | Unit tests, simulator, bench tests, field test |
-| `sections/remaining.tex` | Remaining work |
 | `sections/conclusion.tex` | Conclusion |
 | `appendices/acknowledgements.tex` | Acknowledgment and AI-use statement |
 | `references.bib` | Bibliography |

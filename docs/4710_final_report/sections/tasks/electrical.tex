@@ -2,9 +2,11 @@
 \label{sec:elec}
 
 \subsection{Power}
-A four-cell (4S) LiPo battery, \SI{14.8}{\volt} nominal,
-supplies the boat through XT60 connectors and a power distribution board that
-provides regulated rails for the servos and logic. The regulator outputs a 12V rail that powers out wind vane, and it outputs a 5V rail that powers the rudder and sail-tail servos as well as the STM32 board. Our battery capacity is rated for 1300 mAh.
+A four-cell (4S) LiPo battery, \SI{14.8}{\volt} nominal and rated at
+\SI{1300}{mAh}, supplies the boat through XT60 connectors and a power
+distribution board. Its regulator provides a \SI{12}{\volt} rail for the wind
+vane and a \SI{5}{\volt} rail for the rudder and tail servos and the STM32
+board.
 
 The pack is monitored without a dedicated battery-monitor chip. Each
 cumulative cell tap (cell 1, cells 1--2, cells 1--3, and the full pack) feeds
@@ -145,13 +147,7 @@ than \SI{0.4}{\second} on any one frequency in \SI{20}{\second} or
 bandwidth of at least \SI{500}{\kilo\hertz} \cite{cfr15247}. The
 configuration above transmits on a single fixed \SI{250}{\kilo\hertz} channel
 for about \SI{171}{\milli\second} every second, so it meets neither condition
-at \SI{17}{dBm}. Before further field use, the link needs either frequency
-hopping across the band or output power reduced to the limits for
-non-hopping transmitters. Hopping is preferred because it keeps the present
-range: the SX1276 includes a hopping mode that changes channel on a
-programmable period \cite{sx1276}, and the ground-station radio would follow
-the same channel sequence. All field tests so far used the
-single-channel configuration.
+at \SI{17}{dBm}. All field tests used this single-channel configuration.
 
 \subsection{Packaging}
 The electronics are mounted in a printed enclosure that drops into the aft
