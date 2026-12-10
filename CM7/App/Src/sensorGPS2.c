@@ -90,7 +90,6 @@ static volatile uint32_t gps_last_msg_ms = 0; // tick of the last decoded NAV-PV
 #define GPS_RESTART_BACKOFF_MAX_MS 1000u
 #define GPS_ERROR_LOG_PERIOD_MS 2000u     // UART errors can repeat every few ms on a bad line, so log them sparingly
 #define GPS_RECONFIG_PERIOD_MS 10000u     // while stale, set the receiver up again this often
-#define GPS_RECONFIG_ACK_MS 200u          // ack wait at runtime: the receiver answers in tens of ms, and the busy wait must stay well under the 2 s watchdog
 
 static HardwareInit_e hardwareInit_clocks(void);
 static HardwareInit_e hardwareInit_gpio(void);
@@ -98,7 +97,7 @@ static HardwareInit_e hardwareInit_initUart(uint32_t baud);
 static HardwareInit_e hardwareInit_dma(void);
 static HardwareInit_e hardwareInit_nvic(void);
 static HardwareInit_e hardwareInit_deinitUart(void);
-static bool gpsConfigure(uint32_t ack_ms);
+static bool gpsConfigure(void);
 static void gpsReconfigure(void);
 
 static RtosInit_e rtosInit_metadata(void);
@@ -175,12 +174,12 @@ HardwareInit_e sensorGPS2_hardwareInit(void) {
 
     // The receiver is at its boot baud after a power-up, but already at the final baud if only this MCU was reset.
     // Configuring at the boot baud gets no reply in that case, so try the final baud too.
-    bool configured = gpsConfigure(1000);
+    bool configured = gpsConfigure();
     ret += hardwareInit_deinitUart();
     ret += hardwareInit_initUart(SENSOR_GPS_BAUD);
     if (!configured) {
         sensorGPS2_printf("  - no reply at %lu baud, trying %lu baud", (unsigned long)SENSOR_GPS_BAUD_BOOT, (unsigned long)SENSOR_GPS_BAUD);
-        configured = gpsConfigure(1000);
+        configured = gpsConfigure();
     }
     if (!configured) { sensorGPS2_printf("  ERROR: GPS module did not accept its configuration"); ret += HARDWARE_INIT_FAIL; }
     ret += hardwareInit_dma();
@@ -240,11 +239,11 @@ static HardwareInit_e hardwareInit_initUart(uint32_t baud) {
 // Configures the receiver over UART at the current baud: 5 Hz, NAV-PVT on, NMEA off, final baud rate.
 // Returns true if the receiver acknowledged the settings. The port message is last because it changes the baud,
 // so its reply comes at the new rate and is not waited for.
-static bool gpsConfigure(uint32_t ack_ms) {
+static bool gpsConfigure(void) {
     sensorGPS2_printf("  - GPS module config");
-    HAL_StatusTypeDef r = ubxSendAck(0x06, 0x08, ubx_cfg_rate, sizeof(ubx_cfg_rate), ack_ms);
+    HAL_StatusTypeDef r = ubxSendAck(0x06, 0x08, ubx_cfg_rate, sizeof(ubx_cfg_rate), 1000);
     if (r != HAL_OK) { sensorGPS2_printf("    CFG-RATE not acknowledged (HAL status %d)", (int)r); return false; }
-    r = ubxSendAck(0x06, 0x01, ubx_cfg_msg_pvt, sizeof(ubx_cfg_msg_pvt), ack_ms);
+    r = ubxSendAck(0x06, 0x01, ubx_cfg_msg_pvt, sizeof(ubx_cfg_msg_pvt), 1000);
     if (r != HAL_OK) { sensorGPS2_printf("    CFG-MSG not acknowledged (HAL status %d)", (int)r); return false; }
     if (ubxSend(0x06, 0x00, ubx_cfg_prt, sizeof(ubx_cfg_prt)) != HAL_OK) { sensorGPS2_printf("    CFG-PRT send failed"); return false; }
     HAL_Delay(100);
@@ -395,20 +394,24 @@ void sensorGPS2_handler(void *argument) {
     }
 }
 
-// The boot setup again, at the boot baud only: at the final baud the receiver would not be stale
+// The boot setup again, at the boot baud only: at the final baud the receiver would not be stale.
+// No ack wait: at 9600 baud the ack queues behind up to ~0.7 s of NMEA, and this task busy-waiting that long (twice)
+// starves the idle task and trips the 2 s watchdog. Data arriving at the final baud is the real check: if none does,
+// the GPS stays stale and this runs again in GPS_RECONFIG_PERIOD_MS
 static void gpsReconfigure(void) {
     sensorGPS2_printf("GPS stale, configuring the receiver again");
     HAL_NVIC_DisableIRQ(UART7_IRQn);
     HAL_UART_AbortReceive(&uart_handler);
     hardwareInit_deinitUart();
     hardwareInit_initUart(SENSOR_GPS_BAUD_BOOT);
-    bool ok = gpsConfigure(GPS_RECONFIG_ACK_MS);
+    ubxSend(0x06, 0x08, ubx_cfg_rate, sizeof(ubx_cfg_rate));
+    ubxSend(0x06, 0x01, ubx_cfg_msg_pvt, sizeof(ubx_cfg_msg_pvt));
+    ubxSend(0x06, 0x00, ubx_cfg_prt, sizeof(ubx_cfg_prt));   // last: it switches the receiver to the final baud
+    HAL_Delay(100);
     hardwareInit_deinitUart();
     hardwareInit_initUart(SENSOR_GPS_BAUD);
     __HAL_LINKDMA(&uart_handler, hdmarx, uart_dma_handler);
     HAL_NVIC_EnableIRQ(UART7_IRQn);
-    sensorGPS2_printf("GPS reconfigure %s", ok ? "acknowledged" : "got no reply");
-    (void)ok; // only printed, and prints can be compiled out
     uart_dma_error = 0;
     if (uartDMAHandler_start() != HAL_OK) { uart_dma_error = HAL_UART_ERROR_DMA; } // the loop retries it
 }

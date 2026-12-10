@@ -7,7 +7,7 @@
 #define IPC_ENABLE // Inter-Processor Communication (CM7 <-> CM4)
 
 #ifdef IPC_ENABLE
-#define IPC_DEBUG
+// #define IPC_DEBUG
 #endif
 
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -64,12 +64,12 @@
 
 #ifdef CM7_LIVE_ENABLE
 #define CM7_LIVE_DEBUG
-#define CM7_LIVE_DEBUG_STACK // CM7_LIVE_DEBUG must be enabled
-#define CM7_LIVE_DEBUG_CPU // CM7_LIVE_DEBUG must be enabled. Prints idle % and each task's share of CPU every second
+// #define CM7_LIVE_DEBUG_STACK // CM7_LIVE_DEBUG must be enabled
+// #define CM7_LIVE_DEBUG_CPU // CM7_LIVE_DEBUG must be enabled. Prints idle % and each task's share of CPU every second
 #endif
 
 #ifdef CM7_COMMANDER_ENABLE
-#define CM7_COMMANDER_DEBUG
+// #define CM7_COMMANDER_DEBUG
 #ifndef RENODE_SIM
 // Manual/semi modes drop to SAFE after COMMANDER_LINK_TIMEOUT_MS with no command (heartbeats count). Off: the boat keeps its
 // last command forever if the link is lost. Off in the Renode sim, whose dashboard sends no heartbeats

@@ -59,7 +59,8 @@ static void init_check(HardwareInit_e result, const char *name)
 
 void hardware_init(void) {
     if (boot_cm4_timeout) { cm7_printf("ERROR: CM4 did not answer the boot handshake, expect no radio"); }
-    cm7_printf("%s reset", reset_was_warm ? "Warm" : "Cold");
+    cm7_printf("Reset: %s", !reset_was_warm ? "cold" : reset_by_watchdog ? "warm, watchdog" : "warm, reset button");
+    fault_printLast();
     #ifdef CM7_LIVE_ENABLE
     cm7_printf("live_hardwareInit");
     live_hardwareInit();
@@ -357,21 +358,17 @@ void vApplicationIdleHook(void)
     IWDG1->KR = 0xAAAA;
 }
 
-// Inspect this in the debugger after a stack overflow to see which task caused it.
-volatile char fault_taskName[configMAX_TASK_NAME_LEN];
-
+// Both trap into the fault handler, which records this hook's address and the current task (for a stack overflow,
+// the task that overflowed) for the boot print, then the watchdog resets the board. No __BKPT: with the debug-enable
+// bit left set after a flash, it halts the core for good and the halted core freezes the watchdog
 void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
 {
     (void)xTask;
-    taskDISABLE_INTERRUPTS();
-    strncpy((char *)fault_taskName, pcTaskName, configMAX_TASK_NAME_LEN - 1);
-    __BKPT(0);
-    for (;;) { }
+    (void)pcTaskName;
+    __builtin_trap();
 }
 
 void vApplicationMallocFailedHook(void)
 {
-    taskDISABLE_INTERRUPTS();
-    __BKPT(0);
-    for (;;) { }
+    __builtin_trap();
 }

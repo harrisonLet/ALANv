@@ -15,7 +15,9 @@ build/
 
 # graphify
 graphify-out/
-
+.impeccable/
+.pio/
+ground_station/
 ~*
 
 # KiCAD Ignores

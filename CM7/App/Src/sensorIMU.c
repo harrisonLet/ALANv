@@ -202,6 +202,7 @@ static HAL_StatusTypeDef BNO055_writeCalibOffset(uint8_t offsets[BNO055_REG_CALI
 static void BNO055_printSystem(void) __attribute__((unused));
 static HAL_StatusTypeDef BNO055_configure(void);
 static void BNO055_recover(void);
+static bool BNO055_wasReset(void);
 static void BNO055_printCalibOffset(void) __attribute__((unused));
 
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -340,6 +341,7 @@ void sensorIMU_handler(void *argument)
     sensorIMU_printf("sensorIMU_handler start. Poll: %d ms", 1000 / SENSOR_IMU_FREQUENCY);
     TickType_t lastWake = xTaskGetTickCount();
     uint8_t fails = 0;
+    bool lost = false; // reads failed since the last good one
     for(;;)
     {
         // Read Frequency
@@ -365,17 +367,24 @@ void sensorIMU_handler(void *argument)
         #endif
         
         if (status != HAL_OK) {
-            sensorIMU_printf("ERROR: Failed to read all sensors, HAL status: %d", status);
+            if (!lost) { sensorIMU_printf("ERROR: Failed to read all sensors, HAL status: %d", status); } // once, not 50 times a second
             metadata.valid = VALIDITY_ERROR_UNREACHABLE;
+            lost = true;
             if (++fails >= I2C_RECOVER_AFTER) { fails = 0; BNO055_recover(); }
         }
+        else if (lost && BNO055_wasReset()) {
+            metadata.valid = VALIDITY_ERROR; // CONFIG-mode zeros, fusion would turn them into a 101 deg heading
+        }
         else {
+            if (lost) { sensorIMU_printf("IMU reads again"); }
             metadata.valid = VALIDITY_VALID;
             fails = 0;
+            lost = false;
         }
         #ifdef CM7_SENSOR_IMU_DEBUG
-        if (metadata.valid != VALIDITY_VALID) { sensorIMU_printf("%02x: IMU invalid (%02x)", metadata.sequence, metadata.valid); }
-        else if (metadata.sequence % SENSOR_IMU_FREQUENCY == 0) {
+        bool print_now = metadata.sequence % SENSOR_IMU_FREQUENCY == 0; // once a second
+        if (print_now && metadata.valid != VALIDITY_VALID) { sensorIMU_printf("%02x: IMU invalid (%02x)", metadata.sequence, metadata.valid); }
+        else if (print_now) {
             char metadata_str[METADATA_IMU_STR_SIZE];
             sensorIMU_printf("%s", MetadataIMU_toString(&metadata, metadata_str));
             #ifdef CM7_SENSOR_IMU_FULL_DATA
@@ -432,15 +441,22 @@ static HAL_StatusTypeDef BNO055_configure(void) {
     return HAL_OK;
 }
 
-// After several failed reads: free the bus, and set the BNO055 up again if it reset itself
+// After several failed reads in a row: free the bus
 static void BNO055_recover(void) {
     HAL_StatusTypeDef bus = i2cRecover(&i2c_handler, GPIOB, GPIO_PIN_10, GPIO_PIN_11, GPIO_AF4_I2C2, GPIO_NOPULL);
-    uint8_t mode = 0xFF;
-    if (bus == HAL_OK && BNO055_read(BNO055_REG_OPR_MODE, &mode, 1) == HAL_OK && mode == BNO055_OPR_MODE_CONFIG) {
-        sensorIMU_printf("BNO055 reset itself, configuring it again");
-        BNO055_configure();
-    }
-    sensorIMU_printf("I2C bus recovery: %d, mode 0x%02X", bus, mode);
+    sensorIMU_printf("I2C bus recovery: %d", bus);
+    (void)bus; // only printed, and prints can be compiled out
+}
+
+// First good read after an outage. A BNO055 that lost power restarts in CONFIG mode, where reads still work but the
+// fused data is all 0. True while it is not ready (mode unreadable, or set up again just now): drop that sample
+static bool BNO055_wasReset(void) {
+    uint8_t mode;
+    if (BNO055_read(BNO055_REG_OPR_MODE, &mode, 1) != HAL_OK) { return true; }
+    if ((mode & 0x0F) != BNO055_OPR_MODE_CONFIG) { return false; }
+    sensorIMU_printf("BNO055 restarted, configuring it again");
+    BNO055_configure();
+    return true;
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////

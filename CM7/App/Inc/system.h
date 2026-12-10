@@ -26,7 +26,9 @@
 // Set in main.c before anything else runs. Warm = the watchdog or the reset button: the sensors kept power, so the
 // sail encoder keeps its power-up zero and the servos skip the boot sweep. Cold = power cycle or a new flash
 extern bool reset_was_warm;
+extern bool reset_by_watchdog;  // IWDG1 caused the last reset (it also sets the pin flag, so a button press is warm without this)
 extern bool boot_cm4_timeout;   // the CM4 did not answer the dual-core boot handshake
+void fault_printLast(void);     // stm32h7xx_it.c: after a warm reset, prints the fault that caused it
 
 #define STM32H755_CLOCK_RATE 64000000
 #define SYSTEM_TICK_RATE_HZ 1000u // configTICK_RATE_HZ contains a cast, so it cannot be used in #if checks

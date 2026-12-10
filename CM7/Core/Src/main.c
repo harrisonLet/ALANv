@@ -41,6 +41,7 @@ COM_InitTypeDef BspCOMInit;
 
 bool reset_was_warm;      // see system.h
 bool boot_cm4_timeout;    // see system.h
+bool reset_by_watchdog;   // see system.h
 static uint32_t boot_build_id __attribute__((section(".noinit")));   // build ID of the image that ran before this reset
 extern const uint8_t g_build_id[];                                   // GNU build-id note, placed by the linker script
 
@@ -72,6 +73,7 @@ int main(void)
   // Cold: power cycle, brownout, software reset (a debugger flash), or a different image than last time (also a
   // flash). Warm: the watchdog or the reset button, where the sensors kept power and the sail is not at 0
   bool cold = __HAL_RCC_GET_FLAG(RCC_FLAG_PORRST) || __HAL_RCC_GET_FLAG(RCC_FLAG_BORRST) || __HAL_RCC_GET_FLAG(RCC_FLAG_SFTRST);
+  reset_by_watchdog = __HAL_RCC_GET_FLAG(RCC_FLAG_IWDG1RST);
   __HAL_RCC_CLEAR_RESET_FLAGS();   // the flags stick until cleared, so a later reset would still look like this one
   uint32_t build_id;
   memcpy(&build_id, g_build_id + 16, sizeof(build_id));   // first 4 bytes of the hash, after the 16-byte note header
