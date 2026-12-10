@@ -40,10 +40,10 @@ body[data-tab=system] #view-fly, body:not([data-tab=system]) #view-system { disp
 
 /* toolbar: wordmark and tabs, the boat's mode and speed in the middle, the link on the right. The middle column
    centres on the page when the sides leave room, and moves over rather than overlapping when they don't. */
-.bar { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: stretch;
+header.bar { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: stretch;
   gap: 0 20px; padding: 0 16px; min-height: 50px;
   border-bottom: 1px solid var(--line); background: var(--panel); position: relative; z-index: 5; }
-.bar > *, .bar-l, .bar-r { display: flex; align-items: center; gap: 0 20px; }
+.bar-l, .now, .bar-r { display: flex; align-items: center; gap: 0 20px; }
 .conn, .ind { display: flex; align-items: center; }
 .bar-r { justify-content: flex-end; }
 /* the mode is the toolbar's focal point: the readout style of the side panel, coloured by mode */
@@ -147,6 +147,7 @@ body.stale .live .live { opacity: 1; filter: none; }   /* a copied section insid
 .readout.r { text-align: right; margin-left: auto; }
 .big { font-size: var(--fs-readout); font-weight: 700; line-height: 1.2; }
 .big small { font-size: var(--fs-ui); color: var(--dim); font-weight: 400; }
+.big + .kv { margin-top: 8px; }
 #pos-name { font-size: var(--fs-meta); font-weight: 700; letter-spacing: .06em; }
 /* stale: the marked mode is only the last one reported, so its mark fades like the other values; the buttons stay usable */
 body.stale #md-btns button[aria-pressed=true] { border-color: var(--field); box-shadow: none; font-weight: 400; }
@@ -248,7 +249,7 @@ canvas { width: 100%; display: block; }
 @media (max-width: 1100px) {
   body { display: block; height: auto; overflow: visible; }
   /* wordmark, tabs and mode on the first line; the port and link on the second */
-  .bar { position: sticky; top: 0; padding: 4px 12px; display: flex; flex-wrap: wrap; }
+  header.bar { position: sticky; top: 0; padding: 4px 12px; display: flex; flex-wrap: wrap; }
   .now { margin-left: auto; }
   .bar-r { flex-basis: 100%; justify-content: space-between; flex-wrap: wrap; gap: 4px 20px; padding-bottom: 4px; }
   .fly { grid-template-columns: 1fr; }
@@ -894,7 +895,8 @@ function render() {
     const frac = Math.max(0, Math.min(1, (mv - 3000) / 1200));
     const col = mv < CELL_CRIT_MV ? 'var(--fail)' : mv < CELL_LOW_MV ? 'var(--warn)' : 'var(--ok)';
     return `<div class="cell"><div class="bar"><i style="height:${frac * 100}%;background:${col}"></i></div>
-            C${i + 1} <b>${(mv / 1000).toFixed(2)}</b></div>`;
+            C${i + 1} <b>${(mv / 1000).toFixed(2)}</b>${mv < CELL_CRIT_MV ? '<div class="state fail">CRIT</div>'
+            : mv < CELL_LOW_MV ? '<div class="state warn">LOW</div>' : ''}</div>`;
   }).join('');
 
   // encoder
