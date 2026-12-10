@@ -269,12 +269,14 @@
   }
 
   // ── wind ────────────────────────────────────────────────────────────────
-  // The telemetry has the vane's angle off the bow (the boat's own 4 s mean) and the heading, so the wind comes
-  // from heading + ang_wind. That is apparent wind: the boat's own motion skews it toward the bow. Readings are
-  // averaged as unit vectors (350° and 10° make 0°, not 180°) over the last minute. The streaks show only when
-  // that minute is trustworthy; otherwise a label says why.
+  // The telemetry has the vane's angle off the bow and the heading, so the wind comes from heading + ang_wind. That is
+  // apparent wind: the boat's own motion skews it toward the bow. Readings are averaged as unit vectors (350° and 10°
+  // make 0°, not 180°) over the last minute. The streaks show only when that minute is trustworthy; otherwise a label
+  // says why.
   const WIND_WINDOW_S = 60, WIND_MIN_READINGS = 30, WIND_MIN_R = 0.8;   // R: 1 = steady, 0.8 is a spread of about ±38°
-  const VANE_AVG_S = 4, TURN_DEG = 15;   // ang_wind trails a turn by the vane's 4 s mean: skip readings that close to one
+  // The boat sends ang_wind as the vane's mean over 4 s, so it is paired with the heading's mean over the same 4 s:
+  // mean(vane) + mean(heading) = mean wind direction, so a turn neither skews a reading nor needs it dropped.
+  const VANE_AVG_S = 4;
   const wrap180 = a => ((a % 360) + 540) % 360 - 180;
 
   // {from: deg true} or {why: text}, from history samples (gs_web.py) ending at the newest
@@ -285,16 +287,19 @@
     if (hist.length - i < WIND_MIN_READINGS) {
       return { why: `${hist.length - i} readings in the last minute, needs ${WIND_MIN_READINGS}` };
     }
-    const bad = { 'vane not reporting': 0, 'heading not valid': 0, 'boat turning': 0 };
+    const bad = { 'vane not reporting': 0, 'heading not valid': 0 };
     let s = 0, c = 0, n = 0;
     for (let j = i; j < hist.length; j++) {
       const p = hist[j];
-      let turning = false;
-      for (let k = j - 1; k >= 0 && p.t - hist[k].t <= VANE_AVG_S; k--) turning ||= Math.abs(wrap180(p.heading - hist[k].heading)) > TURN_DEG;
-      if (p.wind_valid !== 3) bad['vane not reporting']++;
-      else if (p.orientation_valid !== 3) bad['heading not valid']++;
-      else if (turning) bad['boat turning']++;
-      else { const a = (p.heading + p.ang_wind) * Math.PI / 180; s += Math.sin(a); c += Math.cos(a); n++; }
+      if (p.wind_valid !== 3) { bad['vane not reporting']++; continue; }
+      if (p.orientation_valid !== 3) { bad['heading not valid']++; continue; }
+      let hs = 0, hc = 0;
+      for (let k = j; k >= 0 && p.t - hist[k].t <= VANE_AVG_S; k--) {
+        if (hist[k].orientation_valid !== 3) continue;
+        hs += Math.sin(hist[k].heading * Math.PI / 180); hc += Math.cos(hist[k].heading * Math.PI / 180);
+      }
+      const a = Math.atan2(hs, hc) + p.ang_wind * Math.PI / 180;
+      s += Math.sin(a); c += Math.cos(a); n++;
     }
     if (n < WIND_MIN_READINGS) return { why: Object.keys(bad).reduce((x, y) => bad[y] > bad[x] ? y : x) };
     const r = Math.hypot(s, c) / n;
