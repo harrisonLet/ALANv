@@ -16,7 +16,7 @@ V_{\mathrm{tap}} = V_{\mathrm{pin}}\,\frac{R_{\mathrm{top}} + R_{\mathrm{bot}}}{
                = 5.56\,V_{\mathrm{pin}} .
 \label{eq:divider}
 \end{equation}
-By~\eqref{eq:divider}, a fully charged pack (\SI{16.8}{\volt}) appears as \SI{3.02}{\volt},
+By Eqn.~\eqref{eq:divider}, a fully charged pack (\SI{16.8}{\volt}) appears as \SI{3.02}{\volt},
 just inside the \SI{3.3}{\volt} ADC reference. A \SI{100}{\nano\farad}
 capacitor across each divider forms a low-pass filter with a time constant of
 about \SI{1.5}{\milli\second}. The firmware waits \SI{10}{\milli\second}
@@ -26,18 +26,24 @@ last 20 readings, a ten-second window, before recovering each cell voltage by
 subtracting adjacent taps. Pin PA1 was avoided because the Nucleo board ties it to the
 Ethernet physical-layer clock, which injects noise.
 
+The LiPo pack is the main hazard on board, so per-cell voltages are reported
+in every telemetry packet and a weak or over-discharged cell is visible from
+shore. The pack is also fitted with a battery management system (BMS), is
+charged with a professional battery charger, and is disconnected from the circuit
+between uses.
+
 \subsection{Sensors and Actuators}
 Table~\ref{tab:elec} lists the components, the peripheral each uses, and its
 sample rate. The BNO055 combines a three-axis accelerometer, gyroscope, and
-magnetometer with onboard fusion~\cite{bno055}, so it supplies both the
+magnetometer with onboard fusion \cite{bno055}, so it supplies both the
 IMU and magnetometer called for in the proposal;
 it runs in its nine-degree-of-freedom (NDOF) fusion mode with stored
-calibration offsets. The AS5600~\cite{as5600} measures sail angle. The BNO055 and AS5600 connect over separate inter-integrated circuit (I\textsuperscript{2}C) buses. The DFRobot wind
+calibration offsets. The AS5600 \cite{as5600} measures sail angle. The BNO055 and AS5600 connect over separate inter-integrated circuit (I\textsuperscript{2}C) buses. The DFRobot wind
 vane has an adapter that converts to a universal asynchronous receiver-transmitter (UART) signal for
 the microcontroller. It is polled with a Modbus RTU ``read holding register''
-request~\cite{modbus} protected by a 16-bit cyclic redundancy check (CRC) and reports apparent wind
+request \cite{modbus} protected by a 16-bit cyclic redundancy check (CRC) and reports apparent wind
 direction in tenths of a degree. The u-blox NEO-6 GPS receiver streams National Marine Electronics Association (NMEA) 0183
-sentences~\cite{nmea0183}; the firmware receives them by direct memory access
+sentences \cite{nmea0183}; the firmware receives them by direct memory access
 (DMA) with idle-line detection and parses the GGA sentence for position, fix
 quality, and satellite count, and the RMC sentence for speed and course over
 ground, which the tack planner uses. Position is marked valid only while the
@@ -71,7 +77,7 @@ Debug        & ST-LINK virtual COM port & USART3, 115200 Bd \\
 
 \subsection{Communication Link}
 The boat communicates with an elevated ground station over line of sight. The
-team chose LoRa (long range) modulation~\cite{augustin2016} over Wi-Fi or
+team chose LoRa (long range) modulation \cite{augustin2016} over Wi-Fi or
 Bluetooth because the traffic is small and infrequent and because low power
 consumption is a design priority. LoRa operates in the unlicensed industrial,
 scientific, and medical (ISM) bands, at \SI{915}{\mega\hertz} in North
@@ -83,29 +89,48 @@ free-space path loss (FSPL) grows with frequency:
 \label{eq:fspl}
 \end{equation}
 with distance $d$ in meters, frequency $f$ in hertz, and $c$ the speed of
-light. At \SI{1}{\kilo\meter}, \eqref{eq:fspl} gives \SI{91.7}{dB} at
+light. At \SI{1}{\kilo\meter}, Eqn.~\eqref{eq:fspl} gives \SI{91.7}{dB} at
 \SI{915}{\mega\hertz} and \SI{100.0}{dB} at \SI{2.4}{\giga\hertz}, an
 \SI{8.4}{dB} advantage that corresponds to about 2.6 times the range for the
 same link budget.
 
-The RFM95W module (Semtech SX1276 transceiver~\cite{sx1276}) is configured for
+The RFM95W module (Semtech SX1276 transceiver \cite{sx1276}) is configured for
 spreading factor (SF) 8, \SI{125}{\kilo\hertz} bandwidth (BW), coding rate (CR) 4/5,
 explicit header, hardware CRC, and \SI{17}{dBm} output on the PA\_BOOST pin. The CM4 talks to the module over the serial peripheral interface (SPI).
 The time on air of one packet follows from the symbol time
 $T_s = 2^{\mathrm{SF}}/\mathrm{BW}$ and the payload symbol
-count~\cite{sx1276}
+count \cite{sx1276}
 \begin{multline}
 n_{\mathrm{pl}} = 8 + \max\Bigl(\Bigl\lceil \tfrac{8L - 4\,\mathrm{SF} + 28 + 16\,\mathrm{CRC} - 20\,\mathrm{IH}}{4(\mathrm{SF} - 2\,\mathrm{DE})} \Bigr\rceil (\mathrm{CR}+4),\, 0\Bigr),\\
 T_{\mathrm{air}} = (n_{\mathrm{pre}} + 4.25 + n_{\mathrm{pl}})\,T_s ,
 \label{eq:airtime}
 \end{multline}
 where $L$ is the payload length in bytes, CRC $=1$, implicit header IH $=0$,
-low-data-rate optimization DE $=0$, CR $=1$, and $n_{\mathrm{pre}} = 8$. Applying~\eqref{eq:airtime} to
+low-data-rate optimization DE $=0$, CR $=1$, and $n_{\mathrm{pre}} = 8$. Applying Eqn.~\eqref{eq:airtime} to
 the 78-byte telemetry frame of Section~\ref{sec:sw} gives $T_s =
 \SI{2.048}{\milli\second}$, $n_{\mathrm{pl}} = 108$, and $T_{\mathrm{air}}
 \approx \SI{246}{\milli\second}$. Sent once per second, telemetry occupies
 about a quarter of the channel; the radio spends the remaining time listening
 for commands.
+
+\subsection{Radio Regulations}
+\label{sec:fcc}
+The radio uses the unlicensed 902--928 MHz band, where Section 15.247 of the
+Federal Communications Commission (FCC) rules covers only frequency-hopping
+and digitally modulated transmitters. In this band, a hopping system with a
+channel narrower than \SI{250}{\kilo\hertz} must use at least 50
+frequencies and dwell no more than \SI{0.4}{\second} on any one in
+\SI{20}{\second}, and a digitally modulated system must have a bandwidth of
+at least \SI{500}{\kilo\hertz} \cite{cfr15247}. The configuration above
+transmits on a single fixed \SI{125}{\kilo\hertz} channel for about
+\SI{246}{\milli\second} every second, so it meets neither condition at
+\SI{17}{dBm}. Before further field use, the link needs either frequency
+hopping across the band or output power reduced to the limits for
+non-hopping transmitters. Hopping is preferred because it keeps the present
+range: the SX1276 includes a hopping mode that changes channel on a
+programmable period \cite{sx1276}, and the ground-station radio would follow
+the same channel sequence. The November 18 field test used the
+single-channel configuration.
 
 \subsection{Packaging}
 The electronics are mounted in a printed enclosure that drops into the aft

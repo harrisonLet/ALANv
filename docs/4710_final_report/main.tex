@@ -38,7 +38,7 @@
 
 \author{
 \IEEEauthorblockN{Charbel Salloum, Connor Stevens, Corbin Barney, Harrison LeTourneau, and Jared Pratt}
-\IEEEauthorblockA{Department of Electrical and Computer Engineering\\
+\IEEEauthorblockA{Computer Engineering\\
 University of Utah, Salt Lake City, UT, USA}
 }
 
@@ -55,8 +55,7 @@ building a low-cost autonomous sailing platform suitable for environmental
 monitoring and oceanographic data collection, where conventional motorized
 vessels are limited by fuel capacity and operational cost. The mechanical,
 electrical, and software subsystems are presented, along with the testing
-used to validate them, the risks encountered and how they were mitigated, and
-the results of the final demonstration. The vessel combines a fiberglass
+used to validate them. The vessel combines a fiberglass
 hull, a bulbed fin keel, a spade rudder, and a self-trimming rigid wingsail
 with a dual-core STM32H755 microcontroller that runs sensing and control under
 FreeRTOS on one core and a \SI{915}{\mega\hertz} LoRa link on the other.
@@ -82,15 +81,11 @@ control, LoRa, FreeRTOS, STM32
 \input{sections/tasks/electrical}
 \input{sections/tasks/software}
 \input{sections/testing}
-\input{sections/impact}
-\input{sections/risks}
-\input{sections/management}
 \input{sections/remaining}
 \input{sections/conclusion}
 
 % ===========================================================================
 \appendices
-\input{appendices/bom}
 \input{appendices/acknowledgements}
 
 \IEEEtriggercmd{\enlargethispage{\baselineskip}}

@@ -1,4 +1,4 @@
-\section{Testing and Demonstration}
+\section{Testing}
 \label{sec:test}
 
 Testing moved from host code to emulated hardware, then to the bench, and
@@ -17,7 +17,7 @@ geometry, 266 route, and 941 tack-planner checks.
 \subsection{Firmware-in-the-Loop Simulation}
 Fig.~\ref{fig:sim} shows the simulator the team built to develop control
 logic before water time was available. The unmodified CM7 firmware runs on an
-emulated STM32H755 in the Renode framework~\cite{renode}. Each sensor is
+emulated STM32H755 in the Renode framework \cite{renode}. Each sensor is
 emulated at the bus level: BNO055 and AS5600 registers over
 I\textsuperscript{2}C, the wind vane's Modbus replies over UART, and NMEA
 sentences from the GPS. The real drivers therefore run without changes. A
@@ -197,7 +197,7 @@ Fig.~\ref{fig:field_heading}.}
 Fig.~\ref{fig:field_sail} shows the wing angle following the apparent wind
 with an offset, which is the angle of attack. Telemetry does not carry the
 sail planner's target, so the target was recomputed from the logged wind
-angle with~\eqref{eq:lsp} and Table~\ref{tab:lsp}. In the auto-sail modes on
+angle with Eqn.~\eqref{eq:lsp} and Table~\ref{tab:lsp}. In the auto-sail modes on
 the water, the wing angle stayed within \SI{10}{\degree} of the target half of
 the time and within \SI{23}{\degree} 90\% of the time. Part of that error
 comes from the planner's \SI{3}{\degree} deadband and the vane's averaging
@@ -258,6 +258,3 @@ Endurance & ~5-6 hours on one charge & \SI{0.2}{\volt} drop in \SI{22.5}{\minute
 \end{tabular}
 \end{table}
 
-\subsection{Demonstration}
-The final demonstration is autonomous navigation of a waypoint route,
-recorded on open water and shown by video at Demo Day.

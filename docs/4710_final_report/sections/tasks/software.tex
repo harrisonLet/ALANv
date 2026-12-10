@@ -13,9 +13,9 @@ tested alone. The same header selects built-in test modes.
 
 \subsection{Dual-Core Partitioning}
 The STM32H755 has a Cortex-M7 and a Cortex-M4 that share memory but run
-separate firmware images~\cite{rm0399}. ALAN divides the work by timing
+separate firmware images \cite{rm0399}. ALAN divides the work by timing
 requirement. The CM7 runs the FreeRTOS real-time operating system
-(RTOS)~\cite{barry2016} and owns every sensor, both planners and control
+(RTOS) \cite{barry2016} and owns every sensor, both planners and control
 loops, both actuators, and the mode logic. The CM4 runs without an operating
 system and owns only the radio. Its main loop sleeps on a wait-for-interrupt
 instruction and wakes for two events: the radio's DIO0 line, which signals a
@@ -119,7 +119,7 @@ Both drivers instead track a continuous, \emph{unwrapped} count
 u_k = u_{k-1} + \mathrm{wrap}_{\pm N/2}\!\left(r_k - r_{k-1}\right),
 \label{eq:unwrap}
 \end{equation}
-where $r_k$ is the raw reading and $N$ the counts per turn, and the wind driver averages $u$ from~\eqref{eq:unwrap} over 20 samples with a
+where $r_k$ is the raw reading and $N$ the counts per turn, and the wind driver averages $u$ from Eqn.~\eqref{eq:unwrap} over 20 samples with a
 running sum. The encoder driver originally did the same over ten samples. On
 the final firmware it reads at \SI{10}{\hertz} without averaging, because its
 readings proved stable and the $\pm\SI{90}{\degree}$ stops keep the wing from
@@ -137,15 +137,15 @@ task also estimates surge speed from successive GPS fixes.
 \subsection{Sail and Heading Control}
 Fig.~\ref{fig:control} shows the two control chains. Each consists of a
 target source, a PID controller, an arbiter, and a servo. The PID
-implementation~\cite{astrom1995} computes
+implementation \cite{astrom1995} computes
 \begin{align}
 u_k &= \mathrm{sat}\!\left(K_p e_k + I_k - K_d\,\frac{y_k - y_{k-1}}{T}\right), \label{eq:pid}\\
 I_k &= I_{k-1} + K_i T e_k , \label{eq:integral}
 \end{align}
 where $e_k$ is the error wrapped to $\pm\SI{180}{\degree}$, $y_k$ the measured
-angle, and $T$ the sample period. In~\eqref{eq:pid}, the derivative acts on the measurement
+angle, and $T$ the sample period. In Eqn.~\eqref{eq:pid}, the derivative acts on the measurement
 rather than the error, so a new target does not cause a derivative kick. The
-integral update~\eqref{eq:integral} is skipped whenever the output is
+integral update Eqn.~\eqref{eq:integral} is skipped whenever the output is
 saturated in the direction of the error, which prevents windup, and the controller resets after a new target or a
 gap in data.
 
@@ -208,7 +208,7 @@ $\alpha_z$ that depends on the point of sail:
 \beta^{*} = \mathrm{wrap}_{\pm 180}\bigl(\gamma - \operatorname{sgn}(\gamma)\,\alpha_z(|\gamma|)\bigr),
 \label{eq:lsp}
 \end{equation}
-with $\alpha_z$ in~\eqref{eq:lsp} taken from Table~\ref{tab:lsp}. A \SI{3}{\degree} deadband keeps
+with $\alpha_z$ in Eqn.~\eqref{eq:lsp} taken from Table~\ref{tab:lsp}. A \SI{3}{\degree} deadband keeps
 the planner from chasing vane noise, and it runs only when the tail arbiter is
 in AUTO. The values in Table~\ref{tab:lsp} are the initial firmware settings. The
 team will refine them through further water testing by logging boat speed
@@ -254,7 +254,7 @@ The heading PID wraps the heading error as
 e_\psi = \bigl((\psi^{*} - \psi + \SI{180}{\degree}) \bmod \SI{360}{\degree}\bigr) - \SI{180}{\degree}
 \label{eq:wrap}
 \end{equation}
-so the boat always turns the short way, and feeds $e_\psi$ from~\eqref{eq:wrap} to~\eqref{eq:pid}. It runs at \SI{10}{\hertz} and outputs a rudder angle limited to
+so the boat always turns the short way, and feeds $e_\psi$ from Eqn.~\eqref{eq:wrap} to Eqn.~\eqref{eq:pid}. It runs at \SI{10}{\hertz} and outputs a rudder angle limited to
 $\pm\SI{35}{\degree}$. On the final firmware it is proportional only, with
 $K_p = 1$ degree of rudder per degree of error; an earlier version used
 $K_i = 0.05$. With no target from the ground station or planner, it holds the
@@ -271,7 +271,7 @@ it obeys: a manual angle from the ground station or a request from the PID.
 A PID request older than \SI{200}{\milli\second} (rudder) or
 \SI{300}{\milli\second} (tail) is ignored, and the actuator moves to its safe
 position: rudder centered, tail at \SI{0}{\degree}. With the tail at
-\SI{0}{\degree} in line with the wing chord, \eqref{eq:moment} puts the
+\SI{0}{\degree} in line with the wing chord, Eqn.~\eqref{eq:moment} puts the
 wing's equilibrium at zero angle of attack, so the wing should feather. This
 has not yet been verified on the water; the boat did not enter SAFE mode
 during the field test (Section~\ref{sec:field}). Every
@@ -348,7 +348,7 @@ reference point $(\phi_0, \lambda_0)$:
 n = k(\phi - \phi_0), \qquad e = k(\lambda - \lambda_0)\cos\phi_0 ,
 \label{eq:local}
 \end{equation}
-with $k = \SI{111320}{\meter}$ per degree. Using~\eqref{eq:local}, the bearing between two points is
+with $k = \SI{111320}{\meter}$ per degree. Using Eqn.~\eqref{eq:local}, the bearing between two points is
 $\operatorname{atan2}(\Delta e, \Delta n)$. For a leg from start to end with
 direction vector $\mathbf{d}$ and boat offset $\mathbf{b}$ from the start, the
 signed cross-track and along-track distances are
@@ -357,7 +357,7 @@ x_{\mathrm{xt}} = \frac{d_n b_e - d_e b_n}{|\mathbf{d}|}, \qquad
 x_{\mathrm{at}} = \frac{\mathbf{d}\cdot\mathbf{b}}{|\mathbf{d}|},
 \label{eq:xtrack}
 \end{equation}
-with $x_{\mathrm{xt}} > 0$ to starboard of the path. The planner compares $x_{\mathrm{xt}}$ from~\eqref{eq:xtrack} with each leg's corridor. The route manager and
+with $x_{\mathrm{xt}} > 0$ to starboard of the path. The planner compares $x_{\mathrm{xt}}$ from Eqn.~\eqref{eq:xtrack} with each leg's corridor. The route manager and
 geometry library contain no RTOS or hardware calls, so they compile and run on
 a laptop under a unit-test harness (Section~\ref{sec:test}).
 
@@ -372,12 +372,12 @@ apparent wind angle. Wind samples are skipped during a tack because the vane
 lags the turn. Optionally, the planner can recover the true wind from the GPS
 velocity using $\mathbf{v}_T = \mathbf{v}_A + \mathbf{v}_B$. The state
 machine in Fig.~\ref{fig:fsm} follows the short-course approach of Stelzer and
-Pr\"oll~\cite{stelzer2008}:
+Pr\"oll \cite{stelzer2008}:
 \begin{itemize}
 \item \emph{DIRECT}: if the waypoint bearing is at least
 \SI{45}{\degree} from the wind, steer along the leg, angled back toward the
 line by up to \SI{45}{\degree} in proportion to $x_{\mathrm{xt}}$ from
-\eqref{eq:xtrack}, but never into the no-go zone.
+Eqn.~\eqref{eq:xtrack}, but never into the no-go zone.
 \item \emph{UPWIND\_PORT} and \emph{UPWIND\_STBD}: if the waypoint is upwind,
 sail close-hauled at \SI{45}{\degree} to the wind on the tack nearer the
 current heading, so the first move never turns through the wind.
