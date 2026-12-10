@@ -19,8 +19,6 @@
   };
 
   const FONT = '"Saira", system-ui, sans-serif';
-  // the route is edited only on the Plan tab; Boat shows the same map read-only
-  const editing = () => document.body.dataset.tab === 'plan';
 
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -480,7 +478,7 @@
   canvas.addEventListener('pointerdown', ev => {
     if (ev.button !== 0) return;
     const [x, y] = pos(ev);
-    const i = editing() ? hitWaypoint(x, y) : -1;
+    const i = hitWaypoint(x, y);
     drag = { x, y, moved: false, wp: i, start: { ...view } };
     try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* synthetic event */ }
     canvas.focus();
@@ -488,7 +486,7 @@
   canvas.addEventListener('pointermove', ev => {
     if (!drag) {
       const [x, y] = pos(ev);
-      canvas.style.cursor = !editing() ? 'move' : hitWaypoint(x, y) >= 0 ? 'grab' : 'crosshair';
+      canvas.style.cursor = hitWaypoint(x, y) >= 0 ? 'grab' : 'crosshair';
       return;
     }
     const [x, y] = pos(ev);
@@ -513,7 +511,7 @@
     if (drag.wp >= 0) {
       selected = drag.wp;
       if (drag.moved) saveDraft(); else { renderRoute(); draw(); }
-    } else if (!drag.moved && editing()) {
+    } else if (!drag.moved) {
       if (draft.wps.length >= maxWps) { status(`at most ${maxWps} waypoints`, true); }
       else {
         const p = fromScreen(x, y);
@@ -537,13 +535,13 @@
   window.addEventListener('blur', cancelDrag);
   canvas.addEventListener('contextmenu', ev => {
     const [x, y] = pos(ev);
-    const i = editing() ? hitWaypoint(x, y) : -1;
+    const i = hitWaypoint(x, y);
     if (i < 0) return;
     ev.preventDefault();
     removeWp(i);
   });
   canvas.addEventListener('keydown', ev => {
-    if ((ev.key === 'Delete' || ev.key === 'Backspace') && selected >= 0 && editing()) { ev.preventDefault(); removeWp(selected); }
+    if ((ev.key === 'Delete' || ev.key === 'Backspace') && selected >= 0) { ev.preventDefault(); removeWp(selected); }
   });
   canvas.addEventListener('wheel', ev => {
     ev.preventDefault();
@@ -672,7 +670,7 @@
     if (d.ok) status(`sending route: ${d.commands} commands, CRC ${d.crc.toString(16).toUpperCase().padStart(4, '0')}`);
   }
 
-  // route messages sit in the Plan panel; map-tool messages (map-msg) on the map, gone after a few seconds
+  // route messages sit in the Route plan section; map-tool messages (map-msg) on the map, gone after a few seconds
   function status(text, bad, id = 'rt-msg') {
     const el = $(id);
     el.textContent = text; el.className = bad ? 'bad' : 'dim';
@@ -709,7 +707,6 @@
     if (!t) return;
     const active = activeRoute(), n = active ? active.wps.length : 0;
     // break chances after the underscores, so a long mode name (SEMI_RUDDER_AUTO_SAIL) wraps instead of overflowing
-    put('bt-mode', t.mode_name.replace(/_/g, '_\u200b'), 'mode-' + t.mode_name.toLowerCase());
     const inRoute = active && t.mode_name === 'AUTO';
     put('bt-leg', active ? `${Math.min(t.route_segment + 1, n)} of ${n}` : 'no route');
     if (inRoute) {
@@ -731,19 +728,19 @@
       if (t.nav_corridor) s += ', left the corridor';
       if (t.nav_tack_slow) s += ', slow tack';
       if (t.mode_name !== 'AUTO' && lastNav) s += ` (last in AUTO: ${lastNav})`;
-      else if (t.nav_state === 0) s += ' (not in AUTO, or no route)';
       put('bt-nav', s, (t.nav_corridor || t.nav_state === 6) ? 'bad' : t.nav_tack_slow ? 'warn' : '');
     }
     put('bt-hdg', t.heading + '°');
     // the live mode's button is marked, so you can see what you would be leaving before pressing another
     $('md-btns').querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === t.mode_name));
-    // Plan tab: where the boat is on its route. A finished route sends the boat to SAFE, so that reads "not in AUTO".
+    // Where the boat is on its route, shown only once it has one. A finished route sends the boat to SAFE, so that reads "not in AUTO".
     const up = cmds && cmds.route && cmds.route.upload;
     const [st, cls] = up ? [`UPLOADING ${up.done}/${up.total}`, 'warn']
       : !active ? ['NO ROUTE ON THE BOAT', 'idle']
       : inRoute ? [`SAILING LEG ${Math.min(t.route_segment + 1, n)} OF ${n}`, 'ok']
       : ['ROUTE LOADED, NOT IN AUTO', 'warn'];
     put('rs-state', st, 'state ' + cls);
+    for (const e of all('rs-rows')) e.hidden = !(up || active);
     markProgress();
   }
 

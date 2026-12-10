@@ -37,12 +37,22 @@ h1, h2, h3, figure { margin: 0; }
 body { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; overflow: hidden; }
 main { display: grid; grid-template-rows: minmax(0, 1fr); min-height: 0; }
 body[data-tab=system] #view-fly, body:not([data-tab=system]) #view-system { display: none; }
-body[data-tab=boat] .plan-only, body[data-tab=plan] .boat-only { display: none; }
 
-/* toolbar */
-.bar { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0 20px; padding: 0 16px; min-height: 50px;
+/* toolbar: wordmark and tabs, the boat's mode and speed in the middle, the link on the right. The middle column
+   centres on the page when the sides leave room, and moves over rather than overlapping when they don't. */
+.bar { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: stretch;
+  gap: 0 20px; padding: 0 16px; min-height: 50px;
   border-bottom: 1px solid var(--line); background: var(--panel); position: relative; z-index: 5; }
-.bar > * { display: flex; align-items: center; }
+.bar > *, .bar-l, .bar-r { display: flex; align-items: center; gap: 0 20px; }
+.conn, .ind { display: flex; align-items: center; }
+.bar-r { justify-content: flex-end; }
+/* the mode is the toolbar's focal point: the readout style of the side panel, coloured by mode */
+.now { gap: 0 28px; align-items: center; }
+.now small { display: block; font-size: var(--fs-meta); line-height: 1.2; color: var(--dim); }
+.now b { display: block; white-space: nowrap; line-height: 1.15; }
+#tb-mode { font-size: var(--fs-readout); font-weight: 700; letter-spacing: .02em; }
+#tb-mode.long { font-size: var(--fs-value); }   /* a mode with no short name, spelled out */
+.now [data-k=bt-speed] { font-size: var(--fs-value); font-weight: 600; }
 .wordmark b { font: 400 1.5rem/1 "Saira Stencil One", var(--font); color: var(--brand); }
 .tabs { gap: 2px; }
 .tabs [role=tab] { align-self: stretch; padding: 3px 16px 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0;
@@ -51,7 +61,7 @@ body[data-tab=boat] .plan-only, body[data-tab=plan] .boat-only { display: none; 
 .tabs [role=tab][aria-selected=true] { color: var(--text); border-bottom-color: var(--brand); }
 .ind { gap: 14px; color: var(--dim); white-space: nowrap; }
 .ind b { color: var(--text); font-weight: 600; }
-.conn { margin-left: auto; gap: 6px; }
+.conn { gap: 6px; }
 
 /* a state is a coloured word behind a small square, never a pill */
 .state { font-size: var(--fs-meta); font-weight: 700; letter-spacing: .06em; white-space: nowrap; }
@@ -82,7 +92,7 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
 #md-safe { width: 100%; margin-top: 4px; min-height: 40px; }
 .safe kbd { font: 600 var(--fs-meta) var(--font); letter-spacing: .04em; padding: 0 4px; border: 1px solid; }
 
-/* Boat and Plan: the map, and one panel beside it that scrolls on its own */
+/* Boat: the map, and one panel beside it that scrolls on its own */
 .fly { display: grid; grid-template-columns: minmax(0, 1fr) 392px; min-height: 0; }
 .mapbox { position: relative; min-height: 0; background: var(--water); }
 #map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
@@ -199,6 +209,7 @@ svg { max-width: 100%; height: auto; }
 body.stale #rt-list .wp.next { box-shadow: inset 0 0 0 1px var(--line); }   /* last known only */
 body.stale #rt-list .wp.next .n { color: var(--desired); }
 [data-k=rs-state] { font-size: var(--fs-ui); margin-bottom: 6px; }
+[data-k=rs-rows] { margin-top: 10px; }
 #rt-list .wp button { min-width: 26px; min-height: 26px; padding: 0 6px; }
 #rt-upload .bar { height: 6px; background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line); margin: 8px 0 3px; }
 #rt-upload .bar i { display: block; height: 100%; background: var(--desired); }
@@ -236,9 +247,10 @@ canvas { width: 100%; display: block; }
 
 @media (max-width: 1100px) {
   body { display: block; height: auto; overflow: visible; }
-  .bar { position: sticky; top: 0; padding: 4px 12px; }
-  .ind { margin-left: auto; }
-  .conn { order: 1; margin-left: 0; padding-bottom: 4px; }
+  /* wordmark, tabs and mode on the first line; the port and link on the second */
+  .bar { position: sticky; top: 0; padding: 4px 12px; display: flex; flex-wrap: wrap; }
+  .now { margin-left: auto; }
+  .bar-r { flex-basis: 100%; justify-content: space-between; flex-wrap: wrap; gap: 4px 20px; padding-bottom: 4px; }
   .fly { grid-template-columns: 1fr; }
   .mapbox { height: 60vh; min-height: 360px; }
   .side { border-left: 0; overflow: visible; display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
@@ -256,12 +268,18 @@ canvas { width: 100%; display: block; }
 <body data-tab="boat">
 
 <header class="bar">
+  <div class="bar-l">
   <h1 class="wordmark"><b>ALANv</b></h1>
   <nav class="tabs" role="tablist" aria-label="Views">
     <button role="tab" id="tab-boat" data-tab="boat" aria-controls="view-fly">Boat</button>
-    <button role="tab" id="tab-plan" data-tab="plan" aria-controls="view-fly">Plan</button>
     <button role="tab" id="tab-system" data-tab="system" aria-controls="view-system">System</button>
   </nav>
+  </div>
+  <div class="now live">
+    <div><small>mode</small><b id="tb-mode">–</b></div>
+    <div><small>speed</small><b data-k="bt-speed">–</b></div>
+  </div>
+  <div class="bar-r">
   <div class="conn">
     <select id="port-select" title="Detected serial ports"></select>
     <input type="text" id="port-input" placeholder="or type a path" title="Any serial device path">
@@ -272,16 +290,15 @@ canvas { width: 100%; display: block; }
     <span id="link-ind" class="state idle">CONNECTING</span>
     <span>last <b id="st-age">–</b></span>
     <span>lost <b id="st-lost">0</b></span>
-    <span class="live">mode <b id="tb-mode">–</b></span>
   </div>
-  <button id="safe-btn" class="safe" onclick="sendSafe()" title="Switch the boat to SAFE now. Cancels every queued command and route upload.">
-    <span>SAFE</span><kbd>Esc</kbd></button>
+  </div>
 </header>
 
 <main>
   <div id="view-fly" class="fly" role="tabpanel" aria-labelledby="tab-boat">
     <div class="mapbox">
-      <canvas id="map" tabindex="0" role="application" aria-label="Map"></canvas>
+      <canvas id="map" tabindex="0" role="application"
+        aria-label="Map: click to add a waypoint, drag one to move it, right-click or Delete removes the selected one"></canvas>
       <canvas id="map-wind" aria-hidden="true"></canvas>
       <p id="map-wind-msg"></p>
       <div class="mapbar">
@@ -304,9 +321,8 @@ canvas { width: 100%; display: block; }
     </div>
 
     <aside class="side">
-      <!-- Boat tab -->
 
-      <section class="sec boat-only">
+      <section class="sec">
         <h2>Mode</h2>
         <div id="md-btns"></div>
         <button id="md-safe" class="safe" onclick="sendSafe()" title="Switch the boat to SAFE now. Cancels every queued command and route upload.">
@@ -315,7 +331,7 @@ canvas { width: 100%; display: block; }
           <button id="hd-send">Set heading</button></div>
       </section>
 
-      <section class="sec boat-only">
+      <section class="sec">
         <div class="sec-head"><h2>Wind &amp; Sail</h2><span id="pos-name">–</span></div>
         <div class="live">
           <div class="dial"><svg id="dial" viewBox="-125 -125 250 250" width="300" height="300">
@@ -348,7 +364,7 @@ canvas { width: 100%; display: block; }
         </div>
       </section>
 
-      <section class="sec boat-only">
+      <section class="sec">
         <h2>Heading &amp; Attitude</h2>
         <div class="live">
           <div class="dials">
@@ -388,7 +404,7 @@ canvas { width: 100%; display: block; }
       </section>
 
 
-      <section class="sec boat-only" id="manual" hidden>
+      <section class="sec" id="manual" hidden>
         <div class="sec-head"><h2>Manual commands</h2><span class="note">keys work on this tab</span></div>
         <div class="cmdgrid">
           <div><h3>Rudder</h3><div class="btns" id="btns-rudder"></div></div>
@@ -403,25 +419,9 @@ canvas { width: 100%; display: block; }
       </section>
 
 
-      <div class="boat-only" data-tpl="tpl-boat"></div>
+      <div data-tpl="tpl-boat"></div>
 
-      <!-- Plan tab -->
-      <section class="sec plan-only">
-        <div class="sec-head"><h2>Route status</h2><span data-k="bt-age" class="state warn"></span></div>
-        <div class="live">
-          <div data-k="rs-state" class="state idle">–</div>
-          <div class="kv">
-            <span>route on the boat</span><span data-k="rs-route">–</span>
-            <span>leg</span><span data-k="bt-leg">–</span>
-            <span>to next waypoint</span><span data-k="bt-dist">–</span>
-            <span>off the line</span><span data-k="bt-drift">–</span>
-            <span><b>LTP</b></span><span data-k="bt-nav">–</span>
-            <span>speed</span><span data-k="bt-speed">–</span>
-          </div>
-        </div>
-      </section>
-
-      <section class="sec plan-only">
+      <section class="sec">
         <div class="sec-head"><h2>Route plan</h2><span id="rt-state"></span></div>
         <div id="rt-list"></div>
         <div class="row dim" id="rt-total"></div>
@@ -443,7 +443,6 @@ canvas { width: 100%; display: block; }
         <div class="row"><span id="rt-msg" class="dim"></span></div>
       </section>
 
-      <!-- both tabs -->
       <div data-tpl="tpl-control"></div>
     </aside>
   </div>
@@ -559,18 +558,23 @@ canvas { width: 100%; display: block; }
      data-k (not ids) so put() and all() update every copy -->
 <template id="tpl-boat">
   <section class="sec">
-    <div class="sec-head"><h2>Boat</h2><span data-k="bt-age" class="state warn"></span></div>
+    <div class="sec-head"><h2>Boat &amp; route</h2><span data-k="bt-age" class="state warn"></span></div>
     <div class="live">
       <div class="readouts">
-        <div class="readout"><small>mode</small><b data-k="bt-mode">–</b></div>
-        <div class="readout r"><small>heading / target</small><b><span data-k="bt-hdg">–</span> / <span data-k="bt-dhdg">–</span></b></div>
+        <div class="readout"><small>heading / target</small><b><span data-k="bt-hdg">–</span> / <span data-k="bt-dhdg">–</span></b></div>
       </div>
       <div class="kv">
-        <span>speed</span><span data-k="bt-speed">–</span>
         <span><b>LTP</b></span><span data-k="bt-nav">–</span>
-        <span>leg</span><span data-k="bt-leg">–</span>
-        <span>off the line</span><span data-k="bt-drift">–</span>
-        <span>to next waypoint</span><span data-k="bt-dist">–</span>
+      </div>
+      <!-- only once the boat has a route (map.js) -->
+      <div data-k="rs-rows" hidden>
+        <div data-k="rs-state" class="state idle">–</div>
+        <div class="kv">
+          <span>route on the boat</span><span data-k="rs-route">–</span>
+          <span>leg</span><span data-k="bt-leg">–</span>
+          <span>to next waypoint</span><span data-k="bt-dist">–</span>
+          <span>off the line</span><span data-k="bt-drift">–</span>
+        </div>
       </div>
     </div>
   </section>
@@ -623,6 +627,7 @@ const NO_SIGNAL_MS = 3000;
 const CHART_SPAN_S = 300;
 const CELL_LOW_MV = 3500, CELL_CRIT_MV = 3300;   // LiPo cell: warn, then fail
 const BATTERY_FLOOR_V = 13.5;   // the pack voltage the battery estimate counts down to (4S: 3.375 V a cell)
+const MODE_SHOWN = { STANDBY: 'STANDBY', AUTO: 'AUTO', FULL_MAN: 'MANUAL', SEMI_RUDDER_AUTO_SAIL: 'HOLD HEADING', SAFE: 'SAFE' };
 const POINTS_OF_SAIL = [[30, 'IN IRONS'], [50, 'CLOSE HAULED'], [75, 'CLOSE REACH'], [105, 'BEAM REACH'],
                         [130, 'BROAD REACH'], [150, 'TRAINING RUN'], [181, 'RUNNING']];
 
@@ -854,8 +859,10 @@ function render() {
   put('bt-speed', sp == null ? '–' : `${sp.toFixed(2)} m/s, ${(sp * 1.94384).toFixed(1)} kn`);
   $('ch-speed').textContent = sp == null ? '–' : sp.toFixed(2) + ' m/s';
   $('pos-name').className = pos === 'IN IRONS' ? 'bad' : '';
-  $('tb-mode').textContent = t.mode_name;
-  $('tb-mode').className = 'mode-' + t.mode_name.toLowerCase();
+  // the mode buttons' words; a mode the buttons can't set is spelled out, smaller
+  const shown = MODE_SHOWN[t.mode_name] || t.mode_name.replace(/_/g, ' ');
+  $('tb-mode').textContent = shown;
+  $('tb-mode').className = 'mode-' + t.mode_name.toLowerCase() + (MODE_SHOWN[t.mode_name] ? '' : ' long');
   // manual buttons and keys only while the boat takes them: FULL_MAN and the half-manual modes (…_MAN_RUDDER, …_MAN_SAIL)
   $('manual').hidden = !t.mode_name.includes('MAN');
 
@@ -1033,7 +1040,7 @@ async function sendCmd(key) {
   if (!r.ok) { $('ack-note').textContent = 'not sent: ' + r.error; $('ack-note').className = 'bad'; }
 }
 
-const SAFE_TITLE = $('safe-btn').title;
+const SAFE_TITLE = $('md-safe').title;
 async function sendSafe() {
   const bs = document.querySelectorAll('.safe');   // toolbar and Mode section
   bs.forEach(b => { b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 150); });
@@ -1051,22 +1058,16 @@ document.addEventListener('keydown', ev => {
   if (KEYS.has(ev.key) && document.body.dataset.tab === 'boat' && !$('manual').hidden) { ev.preventDefault(); sendCmd(ev.key); }
 });
 
-// ── tabs: Boat (sail it), Plan (route), System (sensors and history) ─────────
-const TABS = ['boat', 'plan', 'system'];
-const MAP_LABEL = {
-  boat: 'Map: the boat, its route and track. Open the Plan tab to edit the route.',
-  plan: 'Map: click to add a waypoint, drag one to move it, right-click or Delete removes the selected one',
-};
+// ── tabs: Boat (sail it and plan its route), System (sensors and history) ─────
+const TABS = ['boat', 'system'];
 function setTab(tab) {
-  if (!TABS.includes(tab)) tab = 'boat';
+  if (!TABS.includes(tab)) tab = 'boat';   // an old #plan link opens Boat, where the route now lives
   document.body.dataset.tab = tab;
   for (const b of document.querySelectorAll('[role=tab]')) {
     const on = b.dataset.tab === tab;
     b.setAttribute('aria-selected', on);
     b.tabIndex = on ? 0 : -1;
   }
-  $('view-fly').setAttribute('aria-labelledby', 'tab-' + (tab === 'system' ? 'boat' : tab));
-  if (MAP_LABEL[tab]) $('map').setAttribute('aria-label', MAP_LABEL[tab]);
   if (location.hash !== '#' + tab) window.history.replaceState(null, '', '#' + tab);   // the bare name is the telemetry array
   if (tab === 'system') renderCharts();   // hidden canvases have no size, so draw them once they show
   MAP.draw();

@@ -19,18 +19,17 @@ python3 gs_web.py --prefetch 44.5646,-123.2620,800
 
 Without cached tiles the map still works, on a plain grid.
 
-## The three tabs
+## The two tabs
 
-Laid out like QGroundControl or Mission Planner: one view per job, and a toolbar on every tab with the link state,
-the boat's mode and **SAFE**.
+Laid out like QGroundControl or Mission Planner: one view per job, and a toolbar on every tab with the boat's mode
+(large, in the middle) and speed, the serial port and the link state.
 
-- **Boat**: the map beside one scrolling panel: mode buttons (with a second SAFE), wind and sail, heading and
-  attitude, the manual rudder and sail commands (only while the boat is in a manual mode), then the boat's status
-  and control. The map only views here.
-- **Plan**: the same map, now editable. The panel shows the route status (what the boat is doing on its route: leg,
-  next waypoint, off the line, LTP, speed), the route plan, then control. While the plan is the boat's route, its
-  waypoint list fades the waypoints already reached and outlines the one the boat is sailing to.
-- On **Boat** and **Plan** the command list floats over the map's top right; click its title to fold it away.
+- **Boat**: the map beside one scrolling panel: mode buttons with **SAFE**, wind and sail, heading and attitude, the
+  manual rudder and sail commands (only while the boat is in a manual mode), the boat and its route (heading and
+  target, LTP, and once the boat has a route: its state, leg, next waypoint and how far off the line it is), the
+  route plan, then control. The map is editable: click to add a waypoint. While the plan is the boat's route, its
+  waypoint list fades the waypoints already reached and outlines the one the boat is sailing to. The command list
+  floats over the map's top right; click its title to fold it away.
 - **System**: the boat's status and control, every sensor's status (the battery with its voltage loss rate and time
   to 13.5 V), packet counts, the LoRa link, the history charts (heading, speed, wind, roll, signal and SNR at the boat
   and at the ground station, battery), the GPS track on the satellite map, and the last raw packet.
@@ -42,12 +41,12 @@ The **battery estimate** fits a straight line to the pack voltage over the last 
 at least) and gives its slope as the voltage loss in V/h, and the time until that line reaches 13.5 V
 (`BATTERY_FLOOR_V` in `index.html`, 3.375 V a cell). LiPo voltage falls faster near empty, so treat it as a best case.
 
-The address keeps the tab (`#boat`, `#plan`, `#system`), so a reload stays where you were. The page font is Saira,
+The address keeps the tab (`#boat`, `#system`; an old `#plan` opens Boat), so a reload stays where you were. The page font is Saira,
 served from `fonts/` so it works offline (SIL Open Font License, `fonts/OFL.txt`).
 
 ## Sending a route
 
-1. On the **Plan** tab, click the map to add waypoints, in order. Drag one to move it, right-click (or ✕) to remove it.
+1. On the **Boat** tab, click the map to add waypoints, in order. Drag one to move it, right-click (or ✕) to remove it.
 2. Set each waypoint's **margin**: how far LTP may let the boat drift off the line on the leg that ends at that
    waypoint. It tacks back at 80% of it. **Arrive** is how close counts as reaching a waypoint. **Warning** is extra
    room past the margin: beyond margin + warning the boat gives up and switches to SAFE.
@@ -67,7 +66,7 @@ CRC), then AUTO if asked. If the boat was busy reading the route (NONE) only the
 fails any other way the whole route is uploaded again, up to 3 times. The boat (ltp) reports a resent command with its
 first result instead of running it twice.
 
-**SAFE** (the red button at the toolbar's right end or under the mode buttons, or **Esc** on any tab) skips the line: it cancels every queued
+**SAFE** (the red button under the mode buttons on the Boat tab, or **Esc** on any tab) skips the line: it cancels every queued
 command, any route upload (including its AUTO) and the command waiting for its ack, and goes out next.
 
 The manual rudder and sail keys (q a z e d c, w s x r f v) work only on the **Boat** tab while the boat is in a mode
