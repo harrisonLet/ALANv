@@ -43,8 +43,8 @@ Ballast & Bulb tube filled with up to \SI{2}{\kilo\gram} of steel balls & Two re
 Keel finish & Carbon fiber or fiberglass wrap & Bare printed fairing \\
 Electronics housing & Pelican M60 case & Printed enclosure in a sealed deck hatch with cable glands \\
 Battery & 3S \SI{11.1}{\volt} LiPo with a battery management system (BMS) & 4S \SI{14.8}{\volt} LiPo with a BMS and per-cell voltage telemetry \\
-Orientation & Complementary filter with GPS/IMU dead reckoning & BNO055 onboard nine-axis fusion, quaternion averaging, GPS surge speed \\
-Failsafe & Return to home on link loss & SAFE mode and arbiter timeouts; link-loss timeout implemented but not yet enabled \\
+Orientation & Complementary filter with GPS/IMU dead reckoning & BNO055 onboard nine-axis fusion, magnetometer heading correction, Kalman-filtered GPS position and velocity \\
+Failsafe & Return to home on link loss & SAFE mode, arbiter timeouts, \SI{10}{\second} link-loss timeout, and watchdog; no return to home \\
 Hull form & Trimaran (main hull with two amas) & Monohull; ballasted keel provides the righting moment \\
 \bottomrule
 \end{tabular}

@@ -1,12 +1,11 @@
 \section{Software Architecture}
 \label{sec:sw}
 
-This section describes the firmware on the \texttt{ltp} branch (commit
-\texttt{ca2e48e}), the most recent version. It merges the \texttt{master}
-branch with the tack planner and the sensor and stack updates from
-\texttt{sensor-upgrade-2}. The firmware is written in C on the STM32 hardware
-abstraction layer (HAL),
-about 8000 lines of application code across the two cores and a shared
+This section describes the final firmware: the \texttt{master} branch, which
+includes the tack planner, with the fault handling from the
+\texttt{hardware\_fault} branch merged in. The firmware is written in C on the
+STM32 hardware abstraction layer (HAL),
+about 10,000 lines of application code across the two cores and a shared
 library. It is built with CMake. A single shared configuration header enables
 or disables each module at compile time, so any subsystem can be built and
 tested alone. The same header selects built-in test modes.
@@ -54,7 +53,7 @@ on the CM7 that wakes the command task.
 \node[draw, thick, fill=blue!6, minimum width=16mm, minimum height=28mm, align=center] (m4) at (6.3,0) {\textbf{CM4}\\[4pt]TIM6\\1 Hz tick\\[8pt]LoRa RX\\handler};
 \node[draw, fill=gray!10, minimum width=34mm, minimum height=30mm] (s) at (3.15,0) {};
 \node[anchor=south, align=center] at (s.north) {SRAM4 at 0x38000000 (non-cacheable)};
-\node[draw, fill=white, minimum width=29mm, align=center] (tr) at (3.15,0.7) {telemetry record (73 B)\\guarded by HSEM 1};
+\node[draw, fill=white, minimum width=29mm, align=center] (tr) at (3.15,0.7) {telemetry record (76 B)\\guarded by HSEM 1};
 \foreach \i in {0,...,7} \draw[fill=white] (1.85+\i*0.325,-0.95) rectangle ++(0.325,0.42);
 \node at (3.15,-0.27) {command ring, 64 $\times$ 18 B};
 \node[font=\tiny] at (2.0,-1.2) {tail};
@@ -82,7 +81,7 @@ data instead of acting on it. Priorities follow consequence. The commander
 runs highest so a mode change takes effect at once. The arbiters and the
 telemetry task run above the sensor drivers, whose I\textsuperscript{2}C and
 UART reads busy-wait, so servo outputs and the SRAM4 publish are never
-starved. The planners run lowest.
+starved. The GPS, battery, and sail-planner tasks run lowest.
 
 \begin{table}[!t]
 \caption{CM7 FreeRTOS Tasks}
@@ -102,7 +101,7 @@ IMU (BNO055)                & Normal       & 50 \\
 Sail encoder (AS5600)       & Normal       & 10 \\
 Orientation fusion          & Normal       & on IMU data \\
 Wind vane                   & Normal       & 5 \\
-GPS                         & Low          & 1 \\
+GPS                         & Low          & 5 \\
 Battery                     & Low          & 2 \\
 Live sail planner (LSP)     & Low          & 2 \\
 Live tack planner (LTP)     & Normal       & 2 \\
@@ -129,10 +128,26 @@ $\bar{\theta} = \operatorname{atan2}(\sum\sin\theta_i, \sum\cos\theta_i)$ for
 the same reason.
 
 The fusion task wakes on each new IMU sample. It averages the last ten BNO055
-quaternions, normalizes the result, and converts it to Euler angles. Heading is
-corrected from magnetic to true north with the local declination
-(\SI{11}{\degree} in Salt Lake City) and for the sensor's mounting offset. The
-task also estimates surge speed from successive GPS fixes.
+quaternions, normalizes the result, and converts it to Euler angles. Because
+the BNO055's own heading can drift, the task also computes a tilt-compensated
+magnetic heading from the raw magnetometer vector and the vertical given by
+the quaternion, and pulls the fused heading toward it by 1\% of the difference
+on each sample. A difference larger than \SI{30}{\degree} is ignored unless it
+persists for ten samples in a row, so a brief magnetic disturbance does not
+swing the heading. Heading is then corrected from magnetic to true north with
+the local declination (\SI{11}{\degree} in Salt Lake City) and for the
+sensor's mounting offset. A failed IMU read is not published, so consumers see
+the orientation go stale instead of receiving a false heading.
+
+GPS position and velocity pass through a constant-velocity Kalman filter, one
+per axis on a local north-east plane. Each filter predicts with an assumed
+random acceleration of \SI{0.3}{\meter\per\second\squared} and corrects with
+the receiver's own accuracy estimates, doubled because they are optimistic. A
+fix whose squared normalized innovation, summed over both axes, exceeds 20 is
+rejected as an outlier, and the filter restarts from the current fix after ten
+rejections in a row or a gap of more than \SI{5}{\second}. The filtered
+velocity gives the speed and course over ground used by the tack planner and,
+rotated into the boat frame by the heading, the surge and sway speeds.
 
 \subsection{Sail and Heading Control}
 Fig.~\ref{fig:control} shows the two control chains. Each consists of a
@@ -161,7 +176,7 @@ gap in data.
 \node[align=center] (vane) at (0,0) {wind vane\\$\gamma$};
 \node[b] (lsp) at (2.3,0) {LSP (2 Hz)\\$\beta^{*} = \gamma \mp \alpha_z$};
 \node[sum] (s1) at (4.3,0) {$+$};
-\node[b] (pids) at (6.2,0) {sail PID (10 Hz)\\$K_p{=}2,\ K_i{=}K_d{=}0.5$};
+\node[b] (pids) at (6.2,0) {sail PID (10 Hz)\\$K_p{=}2,\ K_i{=}0.1$};
 \node[b] (arbt) at (9.5,0) {tail arbiter\\(20 Hz)};
 \node[p] (tsv) at (12.1,0) {tail servo\\$\delta$};
 \node[p] (wing) at (14.7,0) {self-trimming\\wing};
@@ -210,10 +225,18 @@ $\alpha_z$ that depends on the point of sail:
 \end{equation}
 with $\alpha_z$ in Eqn.~\eqref{eq:lsp} taken from Table~\ref{tab:lsp}. A \SI{3}{\degree} deadband keeps
 the planner from chasing vane noise, and it runs only when the tail arbiter is
-in AUTO. The values in Table~\ref{tab:lsp} are the initial firmware settings. The
+in AUTO. The values in Table~\ref{tab:lsp} are the current firmware settings. The
 team will refine them through further water testing by logging boat speed
 against angle of attack on each point of sail and keeping the angle that
 gives the most forward drive for this wing's lift and drag characteristics.
+
+After the boat stalled in irons during the first field test, the
+close-hauled, close-reach, and beam-reach angles were lowered and the planner
+gained a bear-away rule. While the rudder is turned more than
+\SI{20}{\degree} to steer away from the wind, the planner sets $\alpha_z = 0$
+so the wing feathers while the rudder turns the bow away. It returns to
+Table~\ref{tab:lsp} once the rudder angle drops below \SI{10}{\degree}. The
+rule applies only when the apparent wind is forward of \SI{105}{\degree}.
 
 \begin{table}[!t]
 \caption{Sail Planner Angle of Attack by Point of Sail}
@@ -224,9 +247,9 @@ gives the most forward drive for this wing's lift and drag characteristics.
 Point of sail & $|\gamma|$ (deg) & $\alpha_z$ (deg) \\
 \midrule
 In irons      & 0--30    & 0 \\
-Close-hauled  & 30--50   & 30 \\
-Close reach   & 50--75   & 35 \\
-Beam reach    & 75--105  & 40 \\
+Close-hauled  & 30--50   & 15 \\
+Close reach   & 50--75   & 20 \\
+Beam reach    & 75--105  & 30 \\
 Broad reach   & 105--130 & 45 \\
 Training run  & 130--150 & 55 \\
 Run           & 150--180 & 90 \\
@@ -244,9 +267,7 @@ known precisely; the simulator currently estimates it at
 \SI{0.5}{\degree} of angle of attack per degree of tail. Measuring $\beta$
 directly and integrating the error removes the steady offset that an
 uncertain gain would leave. The gains are $K_p = 2$ degrees of tail per degree
-of error, $K_i = 0.5$, and $K_d = 0.5$. The derivative term, acting on the
-measured wing angle, damps the wing's swing as it weathervanes toward
-equilibrium.
+of error and $K_i = 0.1$; the derivative term is not used ($K_d = 0$).
 
 \paragraph*{Heading PID}
 The heading PID wraps the heading error as
@@ -259,10 +280,10 @@ $\pm\SI{35}{\degree}$. On the final firmware it is proportional only, with
 $K_p = 1$ degree of rudder per degree of error; an earlier version used
 $K_i = 0.05$. With no target from the ground station or planner, it holds the
 heading the boat settles on five seconds after the first valid reading. If
-orientation data become unavailable, it stops sending requests, and the
-rudder arbiter centers the rudder after its timeout. A check that treated an
-unchanging heading as a frozen IMU was disabled after it stopped the PID
-during steady sailing.
+orientation data become unavailable or stale, it stops sending requests, and
+the rudder arbiter centers the rudder after its timeout
+(Section~\ref{sec:faults}). This replaced a check that treated an unchanging
+heading as a frozen IMU, which stopped the PID during steady sailing.
 
 \subsection{Actuator Arbiters}
 Each servo has one arbiter task, the only code allowed to write its pulse
@@ -272,14 +293,38 @@ A PID request older than \SI{200}{\milli\second} (rudder) or
 \SI{300}{\milli\second} (tail) is ignored, and the actuator moves to its safe
 position: rudder centered, tail at \SI{0}{\degree}. With the tail at
 \SI{0}{\degree} in line with the wing chord, Eqn.~\eqref{eq:moment} puts the
-wing's equilibrium at zero angle of attack, so the wing should feather. This
-has not yet been verified on the water; the boat did not enter SAFE mode
-during the field test (Section~\ref{sec:field}). Every
+wing's equilibrium at zero angle of attack, so the wing should feather. Every
 output is clamped and slew-limited to \SI{6}{\degree} per \SI{50}{\milli\second}
 cycle (\SI{120}{\degree\per\second}), which protects the servos and linkages
 from step commands. Because each actuator has one writer and a timeout, a
 crashed or starved controller leaves its actuator in a safe state rather than
 frozen at its last command.
+
+\subsection{Fault Detection and Recovery}
+\label{sec:faults}
+Every consumer of sensor data rejects results older than that sensor's stale
+time: \SI{200}{\milli\second} for orientation and \SI{1}{\second} for the
+encoder and the wind vane. A sensor that stops reading therefore stops the
+loop that depends on it. The heading and sail PIDs send no request, so their
+arbiters move the rudder and tail to their safe positions, and the sail
+planner holds its last target. The drivers also try to recover. After five
+failed reads in a row, the IMU and encoder drivers free the
+I\textsuperscript{2}C bus by clocking out a sensor stuck in the middle of a
+transfer and then set up the peripheral again, and the BNO055 is reconfigured
+if it has reset itself. The GPS driver reconfigures a stale receiver, as
+described in Section~\ref{sec:elec}.
+
+An independent watchdog with a \SI{2}{\second} timeout is refreshed from the
+FreeRTOS idle hook, so a fault that stops the scheduler, or any task that
+keeps the processor busy for two seconds, resets the board. At boot the
+firmware distinguishes a warm reset (watchdog or reset button) from a cold one
+(power-up, brownout, or a newly flashed image, recognized by the linker's
+build identifier). After a warm reset the sensors have stayed powered and the
+wing may be at any angle, so the encoder keeps its power-up zero in a RAM
+section that the startup code does not clear, and the servos skip their boot
+sweep. A sensor that fails to start, or a CM4 that misses the boot handshake,
+is reported on the debug console, and the boat starts without it instead of
+halting.
 
 \subsection{Operating Modes and Commander}
 The proposal required manual control, autonomous sailing, and semi-autonomous
@@ -288,7 +333,8 @@ implements these as eleven operating modes (Table~\ref{tab:modes}). Each
 actuator is independently \emph{auto} (PID with a planner target),
 \emph{semi} (PID with a target from the ground station), or \emph{manual}
 (servo follows a ground-station angle directly). STANDBY and SAFE put both
-actuators in their safe positions. Switching modes sets both arbiter modes and
+actuators in their safe positions. The boat boots in STANDBY, so it does
+nothing until the ground station selects a mode. Switching modes sets both arbiter modes and
 suspends any PID that is not needed through FreeRTOS task notifications, so a
 disabled loop always stops at the top of its cycle and restarts with fresh
 history.
@@ -301,7 +347,7 @@ history.
 \toprule
 Mode & Rudder & Sail \\
 \midrule
-AUTO (boot default)       & auto   & auto \\
+AUTO                      & auto   & auto \\
 FULL\_SEMI                & semi   & semi \\
 FULL\_MAN                 & manual & manual \\
 AUTO\_SAIL\_MAN\_RUDDER   & manual & auto \\
@@ -310,7 +356,7 @@ SEMI\_RUDDER\_MAN\_SAIL   & semi   & manual \\
 SEMI\_RUDDER\_AUTO\_SAIL  & semi   & auto \\
 SEMI\_SAIL\_MAN\_RUDDER   & manual & semi \\
 SEMI\_SAIL\_AUTO\_RUDDER  & auto   & semi \\
-STANDBY, SAFE             & safe   & safe \\
+STANDBY (boot), SAFE      & safe   & safe \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -323,9 +369,14 @@ manual rudder angle while the rudder is in AUTO, is rejected. Every command
 produces a result code (for example OK, bad value, wrong mode, or bad CRC) that
 is returned in telemetry with the command's sequence number, so the ground
 station knows whether to resend. Gaps in the sequence are reported as dropped
-commands. A compile-time option drops any manual or semi mode to SAFE after
-\SI{5}{\second} without a command or heartbeat; it is currently disabled for
-bench work and must be enabled before unattended operation on the water.
+commands. The ground station resends a command until telemetry reports its
+result. If the boat ran the first copy but the report was lost, the commander
+recognizes the resend by its identical sequence number, type, and payload and
+reports the first result again instead of running the command twice. Any
+manual or semi mode drops to SAFE after \SI{10}{\second} without a command or
+heartbeat. The ground station sends at least one packet per telemetry cycle,
+so the timeout rides out several lost packets. It is compiled out only for
+the simulator, whose dashboard sends no heartbeats.
 
 \subsection{Navigation}
 \paragraph*{Route manager}
@@ -338,7 +389,9 @@ radius (default \SI{8}{\meter}), and a warning margin beyond each corridor.
 Waypoints accumulate in a spare buffer. The commit swaps it into the active
 route, under a mutex, only if every index arrived and the checksum matches. A
 failed upload therefore never disturbs the route being sailed, and a version
-counter tells the planner when a new route is active.
+counter tells the planner when a new route is active. If the tack planner
+holds the route lock when the commit arrives, the checked upload is kept, so
+the ground station only has to resend the commit.
 
 \paragraph*{Geometry}
 Over the few-kilometer scale of a mission, the navigation code projects
@@ -363,8 +416,8 @@ a laptop under a unit-test harness (Section~\ref{sec:test}).
 
 \paragraph*{Live tack planner}
 The live tack planner (LTP) turns the active route into a heading target for
-the heading PID. It is implemented on the \texttt{ltp} branch and has not yet
-been run on the water. It runs at \SI{2}{\hertz} as a pure function with no
+the heading PID. It sailed routes successfully on the water in field tests
+on November 24, December 8, and December 9, 2026. It runs at \SI{2}{\hertz} as a pure function with no
 RTOS calls, so the same code runs under the unit-test harness. Each cycle it
 checks that GPS, IMU, and wind data are fresh and valid. It then updates a
 ten-second circular mean of the wind direction, estimated as heading plus
@@ -426,26 +479,32 @@ ARRIVED or a corridor fault puts the boat in SAFE.}
 \end{figure}
 
 \subsection{Telemetry}
-The telemetry task packs a 73-byte record into SRAM4 once per second. The
+The telemetry task packs a 76-byte record into SRAM4 once per second. The
 record contains pack and cell voltages; encoder angle, magnetic field
 strength, and status; apparent wind angle; GPS position, altitude, satellite
 count, fix quality, and time; IMU calibration state and temperature; fused
 heading, roll, and pitch; both servo angles as actually driven after clamping
-and slew limiting; the mode, desired heading, active leg, and cross-track
-distance; the last command's sequence number and result; and uptime. Each
-sensor group carries a validity byte. On each TIM6 tick the CM4 copies the
-record, retrying about \SI{1}{\milli\second} later if the CM7 is mid-write,
-prepends a five-byte header (destination, source, sequence number, length,
-and status flags), and transmits the 78-byte frame. Commands from the ground
+and slew limiting; the mode, desired heading, active leg, cross-track
+distance, and tack planner state; the last command's sequence number and
+result; uptime; and statistics for the uplink. Each sensor group carries a
+validity byte. On each TIM6 tick the CM4 copies the record, retrying about
+\SI{1}{\milli\second} later if the CM7 is mid-write, and fills in the uplink
+statistics: the signal strength and signal-to-noise ratio of the last packet
+received, the channel's noise floor, and counts of good, corrupted, and
+rejected packets. It then prepends a five-byte header (destination, source,
+sequence number, length, and status flags) and transmits the 81-byte
+frame. Commands from the ground
 station use the same header with a payload of up to 16 bytes.
 
 \subsection{Ground Station}
 The ground station radio is a SparkFun SAMD21 Pro RF board running a
 transparent bridge. Bytes arriving from the laptop over USB are collected
 until the line has been idle for \SI{10}{\milli\second} and then sent as one
-LoRa packet. Every packet received is written back to USB byte for byte. The
-bridge uses the same radio settings as the boat (SF8, \SI{125}{\kilo\hertz},
-CR 4/5, \SI{17}{dBm}). All protocol logic runs on the laptop, in three
+LoRa packet. Every packet received is written back to USB byte for byte, followed by a
+short frame with the signal strength and signal-to-noise ratio the bridge
+measured and the channel noise floor, so both ends of the link are measured. The
+bridge uses the same radio settings as the boat (SF8, \SI{250}{\kilo\hertz},
+CR 4/7, \SI{17}{dBm}). All protocol logic runs on the laptop, in three
 programs:
 \begin{itemize}
 \item \texttt{gs\_term}, a terminal program in C. It validates each telemetry
@@ -454,9 +513,9 @@ typed commands for modes, heading and sail-angle targets, and direct servo
 angles, and a heartbeat every second. It logs every raw byte with a
 timestamp.
 \item \texttt{gs\_web}, a browser dashboard written with only the Python
-standard library. It reads the telemetry layout from the same C header at
-startup, so the firmware structure stays the single definition of the
-packet.
+standard library. At startup it reads the telemetry layout from the same C header that
+\texttt{gs\_term} compiles, a copy of the firmware's header, so both programs
+decode the packet from one definition.
 \item \texttt{plot\_log}, which converts a session log into CSV files,
 twelve plots, and an HTML summary. It decodes the raw radio bytes rather than
 the terminal's decoded text, so the plots show exactly what was received. The
@@ -466,11 +525,11 @@ A simulated CM4 and bridge on a pseudo-terminal lets the ground station
 software be tested without the boat.
 
 Both radios are half duplex, which shaped the command timing. The bridge
-cannot read its serial port while it transmits (about \SI{70}{\milli\second}
+cannot read its serial port while it transmits (about \SI{42}{\milli\second}
 for a 7-byte command), so the terminal spaces packets at least
 \SI{150}{\milli\second} apart. The boat cannot receive while it sends its
-\SI{246}{\milli\second} telemetry frame. The team measured that any command
-sent between 87 and \SI{347}{\milli\second} before a telemetry packet arrives
-is lost. The terminal therefore predicts the next arrival from the boat's
-measured \SI{0.997}{\second} telemetry period and holds any command that
-would fall in that window.
+\SI{171}{\milli\second} telemetry frame, and a command that arrives then is
+lost. The terminal therefore predicts the next telemetry arrival from the
+boat's measured \SI{0.997}{\second} period and holds any command that would
+reach the boat in a window around that transmission, wide enough to leave
+ample room for it.

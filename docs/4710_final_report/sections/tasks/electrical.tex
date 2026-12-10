@@ -37,17 +37,24 @@ Table~\ref{tab:elec} lists the components, the peripheral each uses, and its
 sample rate. The BNO055 combines a three-axis accelerometer, gyroscope, and
 magnetometer with onboard fusion \cite{bno055}, so it supplies both the
 IMU and magnetometer called for in the proposal;
-it runs in its nine-degree-of-freedom (NDOF) fusion mode with stored
-calibration offsets. The AS5600 \cite{as5600} measures sail angle. The BNO055 and AS5600 connect over separate inter-integrated circuit (I\textsuperscript{2}C) buses. The DFRobot wind
+it runs in its nine-degree-of-freedom fusion mode with fast magnetometer
+calibration turned off (NDOF\_FMC\_OFF), which is less prone to heading drift,
+and loads calibration offsets averaged from four outdoor calibrations at boot. The AS5600 \cite{as5600} measures sail angle. The BNO055 and AS5600 connect over separate inter-integrated circuit (I\textsuperscript{2}C) buses. The DFRobot wind
 vane has an adapter that converts to a universal asynchronous receiver-transmitter (UART) signal for
 the microcontroller. It is polled with a Modbus RTU ``read holding register''
 request \cite{modbus} protected by a 16-bit cyclic redundancy check (CRC) and reports apparent wind
-direction in tenths of a degree. The u-blox NEO-6 GPS receiver streams National Marine Electronics Association (NMEA) 0183
-sentences \cite{nmea0183}; the firmware receives them by direct memory access
-(DMA) with idle-line detection and parses the GGA sentence for position, fix
-quality, and satellite count, and the RMC sentence for speed and course over
-ground, which the tack planner uses. Position is marked valid only while the
-most recent GGA sentence reported a fix.
+direction in tenths of a degree. The GPS module carries a u-blox 7 receiver, which powers up sending National
+Marine Electronics Association (NMEA) 0183 text sentences \cite{nmea0183} at
+9600 baud. At boot the firmware configures it with u-blox binary (UBX)
+messages to send one navigation solution (UBX-NAV-PVT) every
+\SI{200}{\milli\second}, to switch to 115200 baud, and to stop sending NMEA.
+Each NAV-PVT message carries position, velocity, fix type, satellite count,
+time, and the receiver's accuracy estimates in one checksummed frame. The
+firmware receives the stream by direct memory access (DMA) with idle-line
+detection and marks a position valid only for a three-dimensional fix. While
+the data are stale, the driver sends the configuration again at the boot baud
+rate every \SI{10}{\second}, because a receiver that loses power returns to its
+NMEA defaults.
 
 Both servos are driven by pulse-width modulation (PWM) from timer TIM1 at \SI{50}{\hertz}, with pulse widths
 from \SI{500}{\micro\second} to \SI{2500}{\micro\second} mapped linearly to
@@ -62,10 +69,10 @@ $\pm\SI{90}{\degree}$.
 Function & Component & Interface, rate \\
 \midrule
 Controller   & NUCLEO-H755ZI-Q (STM32H755) & -- \\
-Orientation  & Bosch BNO055, NDOF mode & I\textsuperscript{2}C2, \SI{50}{\hertz} \\
+Orientation  & Bosch BNO055, NDOF (FMC off) & I\textsuperscript{2}C2, \SI{50}{\hertz} \\
 Sail angle   & ams AS5600 12-bit encoder & I\textsuperscript{2}C1, \SI{10}{\hertz} \\
 Wind         & DFRobot RS-485 wind vane, Modbus RTU & UART4 via RS-485 adapter, \SI{5}{\hertz} \\
-Position     & u-blox NEO-6 GPS, NMEA GGA & UART7 + DMA, \SI{1}{\hertz} \\
+Position     & u-blox 7 GPS, UBX NAV-PVT & UART7 + DMA, \SI{5}{\hertz} \\
 Battery      & Four divider taps & ADC1, \SI{2}{\hertz} \\
 Telemetry    & RFM95W (SX1276) LoRa & SPI1 on CM4, \SI{1}{\hertz} \\
 Rudder       & DS3218MG 20 kg-cm servo & TIM1 PWM, \SI{50}{\hertz} \\
@@ -95,8 +102,13 @@ light. At \SI{1}{\kilo\meter}, Eqn.~\eqref{eq:fspl} gives \SI{91.7}{dB} at
 same link budget.
 
 The RFM95W module (Semtech SX1276 transceiver \cite{sx1276}) is configured for
-spreading factor (SF) 8, \SI{125}{\kilo\hertz} bandwidth (BW), coding rate (CR) 4/5,
-explicit header, hardware CRC, and \SI{17}{dBm} output on the PA\_BOOST pin. The CM4 talks to the module over the serial peripheral interface (SPI).
+spreading factor (SF) 8, \SI{250}{\kilo\hertz} bandwidth (BW), coding rate (CR) 4/7,
+explicit header, hardware CRC, and \SI{17}{dBm} output on the PA\_BOOST pin,
+with the receiver's low-noise amplifier boost turned on. The CM4 talks to the
+module over the serial peripheral interface (SPI). After the first field test
+the bandwidth was doubled from \SI{125}{\kilo\hertz} to halve the time on air,
+and the coding rate was raised from 4/5 to 4/7, a Hamming code that corrects
+one bad bit in each four-bit block, to add margin at the edge of range.
 The time on air of one packet follows from the symbol time
 $T_s = 2^{\mathrm{SF}}/\mathrm{BW}$ and the payload symbol
 count \cite{sx1276}
@@ -106,30 +118,39 @@ T_{\mathrm{air}} = (n_{\mathrm{pre}} + 4.25 + n_{\mathrm{pl}})\,T_s ,
 \label{eq:airtime}
 \end{multline}
 where $L$ is the payload length in bytes, CRC $=1$, implicit header IH $=0$,
-low-data-rate optimization DE $=0$, CR $=1$, and $n_{\mathrm{pre}} = 8$. Applying Eqn.~\eqref{eq:airtime} to
-the 78-byte telemetry frame of Section~\ref{sec:sw} gives $T_s =
-\SI{2.048}{\milli\second}$, $n_{\mathrm{pl}} = 108$, and $T_{\mathrm{air}}
-\approx \SI{246}{\milli\second}$. Sent once per second, telemetry occupies
-about a quarter of the channel; the radio spends the remaining time listening
+low-data-rate optimization DE $=0$, CR $=3$, and $n_{\mathrm{pre}} = 8$. Applying Eqn.~\eqref{eq:airtime} to
+the 81-byte telemetry frame of Section~\ref{sec:sw} gives $T_s =
+\SI{1.024}{\milli\second}$, $n_{\mathrm{pl}} = 155$, and $T_{\mathrm{air}}
+\approx \SI{171}{\milli\second}$. Sent once per second, telemetry occupies
+about a sixth of the channel; the radio spends the remaining time listening
 for commands.
+
+During testing the radio occasionally reset itself to its power-on defaults,
+after which it never signaled a finished transmission and the boat fell
+silent. Before each transmission the CM4 therefore checks that the radio is
+still in LoRa mode and that the previous transmission finished within
+\SI{500}{\milli\second}. If not, it configures the radio again and sets a flag
+in the telemetry header for \SI{5}{\second} so the ground station logs the
+event. Received packets without a payload CRC are discarded.
 
 \subsection{Radio Regulations}
 \label{sec:fcc}
 The radio uses the unlicensed 902--928 MHz band, where Section 15.247 of the
 Federal Communications Commission (FCC) rules covers only frequency-hopping
-and digitally modulated transmitters. In this band, a hopping system with a
-channel narrower than \SI{250}{\kilo\hertz} must use at least 50
-frequencies and dwell no more than \SI{0.4}{\second} on any one in
-\SI{20}{\second}, and a digitally modulated system must have a bandwidth of
-at least \SI{500}{\kilo\hertz} \cite{cfr15247}. The configuration above
-transmits on a single fixed \SI{125}{\kilo\hertz} channel for about
-\SI{246}{\milli\second} every second, so it meets neither condition at
-\SI{17}{dBm}. Before further field use, the link needs either frequency
+and digitally modulated transmitters. In this band, a hopping system must use at
+least 50 frequencies if its channel is narrower than \SI{250}{\kilo\hertz}, or
+at least 25 if it is \SI{250}{\kilo\hertz} or wider, and may dwell no more
+than \SI{0.4}{\second} on any one frequency in \SI{20}{\second} or
+\SI{10}{\second}, respectively. A digitally modulated system must have a
+bandwidth of at least \SI{500}{\kilo\hertz} \cite{cfr15247}. The
+configuration above transmits on a single fixed \SI{250}{\kilo\hertz} channel
+for about \SI{171}{\milli\second} every second, so it meets neither condition
+at \SI{17}{dBm}. Before further field use, the link needs either frequency
 hopping across the band or output power reduced to the limits for
 non-hopping transmitters. Hopping is preferred because it keeps the present
 range: the SX1276 includes a hopping mode that changes channel on a
 programmable period \cite{sx1276}, and the ground-station radio would follow
-the same channel sequence. The November 18 field test used the
+the same channel sequence. All field tests so far used the
 single-channel configuration.
 
 \subsection{Packaging}
@@ -152,7 +173,7 @@ corrosion on the water.
 \subfloat[]{\includegraphics[width=0.33\columnwidth]{electronics_side}}
 \caption{Electronics enclosure in the aft hatch. (a) Overview: NUCLEO-H755ZI-Q
 board, power distribution board and XT60 connectors, breadboard, BNO055, and
-cable glands. (b) Side wall: NEO-6 GPS module, RS-485 adapter for the wind vane, and LoRa
+cable glands. (b) Side wall: GPS module, RS-485 adapter for the wind vane, and LoRa
 radio with its SMA feed to the bulkhead connector.}
 \label{fig:electronics}
 \end{figure}

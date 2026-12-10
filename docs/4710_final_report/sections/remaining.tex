@@ -3,18 +3,13 @@
 
 To finish the capstone vessel, the team must complete the following:
 \begin{itemize}
-\item Merge the \texttt{ltp} branch into \texttt{master} and sail the test
-route on the water. The field test showed that the heading PID alone stalls when a
-turn passes through the wind.
-\item Enable the link-loss timeout and confirm the safe tail angle before
-unattended operation.
 \item Bring the radio link into compliance with FCC Part~15, by adding
 frequency hopping or reducing output power (Section~\ref{sec:fcc}).
 \item Report each command's result individually, for example as a short
 history in telemetry. In the field test, 27 of 65 command results were
 overwritten before the ground station could see them.
 \item Find the cause of the restart at 16:04:18 in the field test.
-\item Confirm on the water that the \texttt{ltp} firmware's longer battery
+\item Confirm on the water that the final firmware's longer battery
 window (20 readings instead of 2) removes the cell-voltage noise seen in the
 field test, where individual cells varied by about \SI{180}{\milli\volt}
 between packets.

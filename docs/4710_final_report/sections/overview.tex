@@ -85,7 +85,7 @@ Battery                        & \SI{14.8}{\volt} 4S lithium-polymer (LiPo), 130
 \node[blk] (enc)  at (-6.2,-0.10) {AS5600 sail encoder};
 \node[blk] (wind) at (-6.2,-0.85) {Wind vane};
 \node[blk] (taps) at (-6.2,-1.60) {Battery cell taps};
-\draw[data] (gps.east)  -- node[lbl,above]{UART7, NMEA}  (gps.east  -| cm7.west);
+\draw[data] (gps.east)  -- node[lbl,above]{UART7, UBX}  (gps.east  -| cm7.west);
 \draw[data] (imu.east)  -- node[lbl,above]{I\textsuperscript{2}C2} (imu.east  -| cm7.west);
 \draw[data] (enc.east)  -- node[lbl,above]{I\textsuperscript{2}C1} (enc.east  -| cm7.west);
 \draw[data] (wind.east) -- node[lbl,above]{UART4, Modbus} (wind.east -| cm7.west);
