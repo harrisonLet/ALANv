@@ -34,7 +34,7 @@
 
 \begin{document}
 
-\title{ALAN: Autonomous Long-Range Aquatic Navigation Vessel\\{\normalsize (The V is silent.)}}
+\title{ALAN: Autonomous Long-Range Aquatic Navigation Vessel}
 
 \author{
 \IEEEauthorblockN{Charbel Salloum, Connor Stevens, Corbin Barney, Harrison LeTourneau, and Jared Pratt}
@@ -47,10 +47,11 @@ University of Utah, Salt Lake City, UT, USA}
 % ===========================================================================
 \begin{abstract}
 This paper describes the design and implementation of ALAN (Autonomous
-Long-Range Aquatic Navigation), a semi-autonomous sailboat intended for
-long-duration operation in open water environments. The vessel navigates
-between user-defined waypoints using wind-powered propulsion, requiring no
-human intervention during transit. This work addresses the challenge of
+Long-Range Aquatic Navigation), an autonomous sailboat intended for
+long-duration operation in open water. The vessel navigates between
+user-defined waypoints using wind-powered propulsion and requires no human
+intervention during transit; manual and semi-autonomous modes let an operator
+take over at any time. This work addresses the challenge of
 building a low-cost autonomous sailing platform suitable for environmental
 monitoring and oceanographic data collection, where conventional motorized
 vessels are limited by fuel capacity and operational cost. The mechanical,
@@ -59,8 +60,7 @@ used to validate them. The vessel combines a fiberglass
 hull, a bulbed fin keel, a spade rudder, and a self-trimming rigid wingsail
 with a dual-core STM32H755 microcontroller that runs sensing and control under
 FreeRTOS on one core and a \SI{915}{\mega\hertz} LoRa link on the other.
-In a 23-minute semi-autonomous field test, the boat sailed \SI{375}{\meter} under
-semi-autonomous control. It held heading targets at least \SI{49}{\degree}
+In a 23-minute semi-autonomous field test, the boat sailed \SI{375}{\meter}. It held heading targets at least \SI{49}{\degree}
 off the wind with a mean absolute error of 4 to \SI{8}{\degree}, pointed
 within about \SI{45}{\degree} of the wind, and delivered 95.9\% of telemetry
 packets at up to \SI{228}{\meter}. In three autonomous tests in light wind,

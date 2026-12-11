@@ -1,9 +1,9 @@
 \section{Software Architecture}
 \label{sec:sw}
 
-This section describes the final firmware: the \texttt{master} branch, which
-includes the tack planner, with the fault handling from the
-\texttt{hardware\_fault} branch merged in. The firmware is written in C on the
+This section describes the final firmware, which turns the sensor readings of
+Section~\ref{sec:elec} into rudder and sail commands. It includes the tack
+planner and the fault handling of Section~\ref{sec:faults}, and is written in C on the
 STM32 hardware abstraction layer (HAL),
 about 10,000 lines of application code across the two cores and a shared
 library. It is built with CMake. A single shared configuration header enables
@@ -24,9 +24,8 @@ timeouts happen on the other core, they cannot delay a control loop.
 
 \subsection{Inter-Core Communication}
 \label{sec:ipc}
-The cores exchange data only through a \SI{64}{\kilo\byte} block of SRAM4 at
-address \texttt{0x38000000}, which both linker scripts place at the same
-address (Fig.~\ref{fig:ipc}). At boot the CM7 configures its memory protection
+The cores exchange data only through a \SI{64}{\kilo\byte} block of SRAM4,
+which both linker scripts place at the same address (Fig.~\ref{fig:ipc}). At boot the CM7 configures its memory protection
 unit (MPU) to make the region non-cacheable, clears it, and writes a layout
 version followed by a magic word (``ALAN'' in ASCII). The CM4 waits for the
 magic word and refuses to attach if the version, which combines a revision
@@ -48,20 +47,20 @@ on the CM7 that wakes the command task.
 
 \begin{figure}[!t]
 \centering
-\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=2mm]}]
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=2mm]}]
 \node[draw, thick, fill=blue!6, minimum width=16mm, minimum height=28mm, align=center] (m7) at (0,0) {\textbf{CM7}\\[4pt]telemetry\\task\\[8pt]commander\\task};
 \node[draw, thick, fill=blue!6, minimum width=16mm, minimum height=28mm, align=center] (m4) at (6.3,0) {\textbf{CM4}\\[4pt]TIM6\\1 Hz tick\\[8pt]LoRa RX\\handler};
 \node[draw, fill=gray!10, minimum width=34mm, minimum height=30mm] (s) at (3.15,0) {};
-\node[anchor=south, align=center] at (s.north) {SRAM4 at 0x38000000 (non-cacheable)};
+\node[anchor=south, align=center] at (s.north) {SRAM4 (non-cacheable)};
 \node[draw, fill=white, minimum width=29mm, align=center] (tr) at (3.15,0.7) {telemetry record (76 B)\\guarded by HSEM 1};
 \foreach \i in {0,...,7} \draw[fill=white] (1.85+\i*0.325,-0.95) rectangle ++(0.325,0.42);
 \node at (3.15,-0.27) {command ring, 64 $\times$ 18 B};
-\node[font=\tiny] at (2.0,-1.2) {tail};
-\node[font=\tiny] at (4.3,-1.2) {head};
-\draw[->] (m7.east |- tr) -- node[above,font=\tiny]{write} (tr.west);
-\draw[->] (tr.east) -- node[above,font=\tiny]{read} (m4.west |- tr);
-\draw[->] (m4.west |- 0,-0.74) -- node[above,font=\tiny]{push} (4.45,-0.74);
-\draw[->] (1.85,-0.74) -- node[above,font=\tiny]{pop} (m7.east |- 0,-0.74);
+\node[font=\scriptsize] at (2.0,-1.2) {tail};
+\node[font=\scriptsize] at (4.3,-1.2) {head};
+\draw[->] (m7.east |- tr) -- node[above,font=\scriptsize]{write} (tr.west);
+\draw[->] (tr.east) -- node[above,font=\scriptsize]{read} (m4.west |- tr);
+\draw[->] (m4.west |- 0,-0.74) -- node[above,font=\scriptsize]{push} (4.45,-0.74);
+\draw[->] (1.85,-0.74) -- node[above,font=\scriptsize]{pop} (m7.east |- 0,-0.74);
 \draw[->, dashed] (m4.south) -- ++(0,-0.35) -| node[pos=0.25,below]{HSEM 2 doorbell interrupt} (m7.south);
 \end{tikzpicture}
 \caption{Inter-core communication. Telemetry is a single latest-value record
@@ -71,8 +70,9 @@ semaphore acts as a doorbell that wakes the CM7.}
 \end{figure}
 
 \subsection{Task Structure and Data Flow}
-Table~\ref{tab:tasks} lists the CM7 tasks. Every periodic task waits on
-\texttt{vTaskDelayUntil}, so its period is fixed and each PID uses a constant
+On the CM7, the work is split into FreeRTOS tasks, listed in
+Table~\ref{tab:tasks}. Every periodic task waits on a fixed-period FreeRTOS
+delay, so its period is fixed and each PID uses a constant
 sample time. Each sensor task publishes its latest result to a single-slot
 FreeRTOS queue that is overwritten on every update. Every result carries a
 timestamp, a validity code (for example valid, calibrating, window filling,
@@ -151,6 +151,7 @@ velocity gives the speed and course over ground used by the tack planner and,
 rotated into the boat frame by the heading, the surge and sway speeds.
 
 \subsection{Sail and Heading Control}
+The filtered sensor data feed two control chains, one per actuator.
 Fig.~\ref{fig:control} shows the two control chains. Each consists of a
 target source, a PID controller, an arbiter, and a servo. The PID
 implementation \cite{astrom1995} computes
@@ -168,7 +169,7 @@ gap in data.
 \begin{figure*}[!t]
 \centering
 \begin{tikzpicture}[
-  font=\scriptsize, >={Stealth[length=2mm]},
+  font=\footnotesize, >={Stealth[length=2mm]},
   b/.style={draw, rounded corners=2pt, fill=blue!6, align=center, minimum height=9mm, minimum width=19mm},
   p/.style={draw, rounded corners=2pt, fill=gray!12, align=center, minimum height=9mm, minimum width=19mm},
   sum/.style={draw, circle, inner sep=1.2pt}
@@ -284,7 +285,7 @@ the rudder arbiter centers the rudder after its timeout
 heading as a frozen IMU, which stopped the PID during steady sailing.
 
 \subsection{Actuator Arbiters}
-Each servo has one arbiter task, the only code allowed to write its pulse
+The PIDs do not drive the servos themselves. Each servo has one arbiter task, the only code allowed to write its pulse
 width. The arbiter's mode (MANUAL, AUTO, SEMI, or SAFE) selects which source
 it obeys: a manual angle from the ground station or a request from the PID.
 A PID request older than \SI{200}{\milli\second} (rudder) or
@@ -328,9 +329,9 @@ halting.
 The proposal required manual control, autonomous sailing, and semi-autonomous
 sailing with either actuator under manual control. The commander task
 implements these as eleven operating modes (Table~\ref{tab:modes}). Each
-actuator is independently \emph{auto} (PID with a planner target),
-\emph{semi} (PID with a target from the ground station), or \emph{manual}
-(servo follows a ground-station angle directly). STANDBY and SAFE put both
+actuator is independently AUTO (PID with a planner target), SEMI (PID with a
+target from the ground station), or MANUAL (servo follows a ground-station
+angle directly). STANDBY and SAFE put both
 actuators in their safe positions. The boat boots in STANDBY, so it does
 nothing until the ground station selects a mode. Switching modes sets both arbiter modes and
 suspends any PID that is not needed through FreeRTOS task notifications, so a
@@ -345,16 +346,16 @@ history.
 \toprule
 Mode & Rudder & Sail \\
 \midrule
-AUTO                      & auto   & auto \\
-FULL\_SEMI                & semi   & semi \\
-FULL\_MAN                 & manual & manual \\
-AUTO\_SAIL\_MAN\_RUDDER   & manual & auto \\
-AUTO\_RUDDER\_MAN\_SAIL   & auto   & manual \\
-SEMI\_RUDDER\_MAN\_SAIL   & semi   & manual \\
-SEMI\_RUDDER\_AUTO\_SAIL  & semi   & auto \\
-SEMI\_SAIL\_MAN\_RUDDER   & manual & semi \\
-SEMI\_SAIL\_AUTO\_RUDDER  & auto   & semi \\
-STANDBY (boot), SAFE      & safe   & safe \\
+AUTO                        & AUTO   & AUTO \\
+FULL SEMI                   & SEMI   & SEMI \\
+FULL MANUAL                 & MANUAL & MANUAL \\
+AUTO SAIL, MANUAL RUDDER    & MANUAL & AUTO \\
+AUTO RUDDER, MANUAL SAIL    & AUTO   & MANUAL \\
+SEMI RUDDER, MANUAL SAIL    & SEMI   & MANUAL \\
+SEMI RUDDER, AUTO SAIL      & SEMI   & AUTO \\
+SEMI SAIL, MANUAL RUDDER    & MANUAL & SEMI \\
+SEMI SAIL, AUTO RUDDER      & AUTO   & SEMI \\
+STANDBY (boot), SAFE        & SAFE   & SAFE \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -377,6 +378,9 @@ so the timeout rides out several lost packets. It is compiled out only for
 the simulator, whose dashboard sends no heartbeats.
 
 \subsection{Navigation}
+In AUTO mode, the heading target comes from the navigation code, which keeps
+the active route and decides when to tack.
+
 \paragraph*{Route manager}
 The ground station uploads a route as a start command, up to 32 waypoint
 commands, and a commit. Each waypoint carries its index, latitude and
@@ -429,7 +433,7 @@ Pr\"oll \cite{stelzer2008}:
 \SI{45}{\degree} from the wind, steer along the leg, angled back toward the
 line by up to \SI{45}{\degree} in proportion to $x_{\mathrm{xt}}$ from
 Eqn.~\eqref{eq:xtrack}, but never into the no-go zone.
-\item \emph{UPWIND\_PORT} and \emph{UPWIND\_STBD}: if the waypoint is upwind,
+\item \emph{UPWIND} (port or starboard tack): if the waypoint is upwind,
 sail close-hauled at \SI{45}{\degree} to the wind on the tack nearer the
 current heading, so the first move never turns through the wind.
 \item \emph{TACKING}: tack when $|x_{\mathrm{xt}}|$ reaches 80\% of the leg's
@@ -451,7 +455,7 @@ bench and simulator runs.
 \begin{figure}[!t]
 \centering
 \begin{tikzpicture}[
-  font=\scriptsize, >={Stealth[length=2mm]},
+  font=\footnotesize, >={Stealth[length=2mm]},
   st/.style={draw, rounded corners=3pt, minimum width=16mm, minimum height=6.5mm, align=center, fill=blue!6},
   en/.style={draw, rounded corners=3pt, minimum width=16mm, minimum height=6.5mm, align=center, fill=gray!12}
 ]
@@ -505,16 +509,16 @@ bridge uses the same radio settings as the boat (SF8, \SI{250}{\kilo\hertz},
 CR 4/7, \SI{17}{dBm}). All protocol logic runs on the laptop, in three
 programs:
 \begin{itemize}
-\item \texttt{gs\_term}, a terminal program in C. It validates each telemetry
+\item A terminal program in C. It validates each telemetry
 frame's addresses and length and redraws a text status screen. It sends
 typed commands for modes, heading and sail-angle targets, and direct servo
 angles, and a heartbeat every second. It logs every raw byte with a
 timestamp.
-\item \texttt{gs\_web}, a browser dashboard written with only the Python
+\item A browser dashboard written with only the Python
 standard library. At startup it reads the telemetry layout from the same C header that
-\texttt{gs\_term} compiles, a copy of the firmware's header, so both programs
+the terminal program compiles, a copy of the firmware's header, so both programs
 decode the packet from one definition.
-\item \texttt{plot\_log}, which converts a session log into CSV files,
+\item A log plotter, which converts a session log into CSV files,
 twelve plots, and an HTML summary. It decodes the raw radio bytes rather than
 the terminal's decoded text, so the plots show exactly what was received. The
 field-test figures in Section~\ref{sec:test} were produced with it.

@@ -10,12 +10,13 @@ The route manager, geometry library, and tack planner are compiled with the host
 and exercised by a test harness: CRC values, waypoint validation, incomplete
 and corrupted uploads, angle wrapping, bearings, track distances, and circular
 means. The tack planner adds tests for every state transition, corridor
-and layline tacks, arrival, stale inputs, and wind wrap-around. On the
-\texttt{ltp} branch (commit \texttt{ca2e48e}), all 1275 checks pass: 68
-geometry, 266 route, and 941 tack-planner checks.
+and layline tacks, arrival, stale inputs, and wind wrap-around. On the final
+firmware, all 1288 checks pass: 68 geometry, 275 route, and 945 tack-planner
+checks.
 
 \subsection{Firmware-in-the-Loop Simulation}
-Fig.~\ref{fig:sim} shows the simulator the team built to develop control
+Unit tests cover the navigation logic but not the drivers, tasks, or control
+loops. Fig.~\ref{fig:sim} shows the simulator the team built to develop control
 logic before water time was available. The unmodified CM7 firmware runs on an
 emulated STM32H755 in the Renode framework \cite{renode}. Each sensor is
 emulated at the bus level: BNO055 and AS5600 registers over
@@ -56,7 +57,8 @@ an emulated microcontroller and sails a physics model built from the CAD.}
 \end{figure}
 
 \subsection{Bench Tests}
-The firmware includes several bench tools that are compiled in only when
+The simulator cannot reveal faults in the real hardware, so each subsystem was
+also checked on the bench. The firmware includes several bench tools that are compiled in only when
 needed. A serial console on the ST-LINK USB port, together with a host script
 that works with both the real and the emulated board, moves each servo, sweeps
 it through its range, and reports status. A dummy-telemetry mode transmits a
@@ -90,13 +92,13 @@ Section~\ref{sec:sw} was also measured on the bench.
 
 \subsection{Semi-Autonomous Field Test}
 \label{sec:field}
-The first on-water test took place on November 18, 2026, from 16:02 to 16:25,
+With the subsystems working on the bench, the boat went on the water. The
+first on-water test took place on November 18, 2026, from 16:02 to 16:25,
 on Decker Lake pond in the Salt Lake Valley. The operator steered by
-sending heading targets in SEMI\_RUDDER\_AUTO\_SAIL mode, so the heading PID,
+sending heading targets in SEMI RUDDER, AUTO SAIL mode, so the heading PID,
 sail planner, and sail PID were all closed-loop, and finished with manual
-rudder in AUTO\_SAIL\_MAN\_RUDDER. The tack planner was not on board.
-The link-loss timeout was disabled; at the time it was compiled out on both
-\texttt{master} and \texttt{ltp}. The firmware from \texttt{master} was used for this test. Every packet was logged at the ground station. The wind came from
+rudder in AUTO SAIL, MANUAL RUDDER mode. The tack planner was not on board,
+and the link-loss timeout was not yet enabled. Every packet was logged at the ground station. The wind came from
 about \SI{294}{\degree} (west-northwest), taken as the circular mean of
 heading plus apparent wind angle over the water portion. Wind speed was not
 measured on board; the National Oceanic and Atmospheric Administration (NOAA) wind report gave gusts of up to \SI{15}{mph}
@@ -114,9 +116,10 @@ and reached \SI{228}{\meter} from the launch point, at a median speed of
 \centering
 \includegraphics[width=\columnwidth]{field_track}
 \caption{GPS track from the November 18 field test, in meters from the launch
-point. The dashed segment is the walk to the launch point on the cart; the boat
-sailed the solid segments, first with heading targets (semi rudder) and then
-with manual rudder, with the sail on auto throughout.}
+point. The boat sailed about \SI{230}{\meter} north-east from the launch point,
+first steered by heading targets (orange) and then by hand (green), with the
+sail on automatic control throughout. The dashed segment is the walk to the
+launch point on the cart.}
 \label{fig:field_track}
 \end{figure}
 
@@ -172,12 +175,12 @@ Start & Target & Off wind & Held & MAE & Rudder at \\
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{field_heading}
-\caption{Field test heading control, from launch. (a) Fused heading and heading
-PID target; the shaded band is the no-go zone around the
-\SI{294}{\degree} wind. (b) Rudder angle driven by the boat, with the PID's
-$\pm\SI{35}{\degree}$ limit, and the manual angles sent during the final
-sweep. Dashed lines mark the switch to semi rudder (16:10:16) and to manual
-rudder (16:22:18).}
+\caption{Field test heading control. (a) Fused heading (dots) and heading
+target (line). Where the dots lie on the line, the PID held the target; the
+two targets inside the shaded no-go zone and the target set at 16:16:50,
+across the wind, were never reached. (b) Rudder angle: on the unreached
+targets it sits at the PID's $\pm\SI{35}{\degree}$ limit. Dashed lines mark
+the switch to semi rudder (16:10:16) and to manual rudder (16:22:18).}
 \label{fig:field_heading}
 \end{figure}
 
@@ -185,10 +188,11 @@ rudder (16:22:18).}
 \centering
 \includegraphics[width=\columnwidth]{field_sail}
 \caption{Field test sail control. (a) Apparent wind angle from the vane and
-wing angle from the AS5600 encoder, both relative to the bow; the gap between
-them is the angle of attack. (b) Tail deflection commanded by the sail PID,
-with its $\pm\SI{90}{\degree}$ limits. Dashed lines mark mode changes as in
-Fig.~\ref{fig:field_heading}.}
+wing angle from the encoder, both relative to the bow. The wing follows every
+change in the wind with a nearly constant gap between the two lines, which is
+the angle of attack. (b) Tail deflection commanded by the sail PID; it rarely
+reaches its $\pm\SI{90}{\degree}$ limits, so the tail had authority to
+spare. Dashed lines mark mode changes as in Fig.~\ref{fig:field_heading}.}
 \label{fig:field_sail}
 \end{figure}
 
@@ -204,7 +208,7 @@ window. The median angle of attack was \SI{24}{\degree}, and the tail
 reached its $\pm\SI{90}{\degree}$ limit only 2\% of the time, so the
 self-trimming wing could be steered with tail authority to spare.
 
-\paragraph*{Stability, radio, and power}
+\paragraph*{Stability and radio}
 The median heel on the water was \SI{13}{\degree}, the 95th percentile
 \SI{29}{\degree}, and the single largest \SI{60}{\degree} at about 16:19:20,
 after which the boat righted itself (Fig.~\ref{fig:field_roll}(a)). Pitch
@@ -217,8 +221,15 @@ all in the final \SI{90}{\second}, were never acknowledged. The remaining 27
 were superseded before their result could be reported. Telemetry carries only
 the latest command's result once per second, while the manual rudder sweep
 sent commands about every \SI{0.3}{\second}. The GPS tracked 10 to 12
-satellites with a differential fix the whole time on the water. The pack fell
-from \SI{15.97}{\volt} to \SI{15.77}{\volt} over \SI{22.5}{\minute}. The
+satellites with a differential fix the whole time on the water.
+
+\paragraph*{Power}
+Energy use was low. Over \SI{22.5}{\minute} of operation, with both servos
+under closed-loop control and the radio sending telemetry every second, the
+pack fell only \SI{0.2}{\volt}, from \SI{15.97}{\volt} to
+\SI{15.77}{\volt}, or about 1\% of its voltage. This is consistent with the
+low actuation power of the self-trimming wing, whose servo moves only the
+small tail instead of the whole sail. Endurance on a full charge was not tested. The
 individual cell readings, however, varied with a standard deviation of about
 \SI{180}{\milli\volt}, against \SI{74}{\milli\volt} for the pack, because
 subtracting adjacent taps adds their noise.
@@ -227,14 +238,19 @@ subtracting adjacent taps adds their noise.
 \centering
 \includegraphics[width=\columnwidth]{field_roll_link}
 \caption{Field test stability and radio link. (a) Roll (heel) and pitch from
-the BNO055. (b) Telemetry packets lost in each 30-second bin, counted from
-sequence-number gaps.}
+the BNO055: heel stays mostly within $\pm\SI{30}{\degree}$, the boat rights
+itself after a single \SI{60}{\degree} spike near 16:19:20, and pitch stays
+near zero. (b) Telemetry packets lost in each 30-second bin, counted from
+sequence-number gaps: losses are rare until the last \SI{90}{\second}, when
+the boat neared the far shore.}
 \label{fig:field_roll}
 \end{figure}
 
 \subsection{Autonomous Navigation Tests}
 \label{sec:ltpfield}
-The tack planner was tested with routes uploaded from the ground station on
+The semi-autonomous test confirmed the heading and sail loops, but also showed
+that the boat could not turn through the wind on its own. The tack planner,
+which handles that case, was tested with routes uploaded from the ground station on
 three days (Table~\ref{tab:ltp}): November 24 at Decker Lake, and December 8
 and 9 at Little Dell Reservoir. Each route used a \SI{10}{\meter} arrival
 radius and a corridor of \SI{20}{\meter} (November) or \SI{30}{\meter}
@@ -283,9 +299,11 @@ Dec.~9  & Moderate, dying & 2      & 2 of 3 & Upwind stall \\
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{field_ltp}
-\caption{Autonomous run on December 9 at Little Dell Reservoir. (a) Route with
-\SI{10}{\meter} arrival circles and the corridor of each leg (shaded), and the
-boat's track colored by planner state. The wind direction is the mean of
+\caption{Autonomous run on December 9 at Little Dell Reservoir. The boat stays
+close to the line on both reaching legs, reaches WP1 and WP2, and then
+zig-zags upwind toward WP3. (a) Route with \SI{10}{\meter} arrival circles and
+the corridor of each leg (shaded), and the boat's track colored by planner
+state. The wind direction is the mean of
 heading plus apparent wind angle. (b) Heading and planner target on the
 upwind leg after WP2. The boat tacks through the wind at 15:50:56 and
 15:51:38; the third tack stalls as the wind dies.}
@@ -293,27 +311,27 @@ upwind leg after WP2. The boat tacks through the wind at 15:50:56 and
 \end{figure}
 
 \begin{table}[!t]
-\caption{Test Plan and Results}
+\caption{Test Plan and Results, by Requirement (Section~\ref{sec:overview})}
 \label{tab:tests}
 \centering
 \footnotesize
-\begin{tabular}{@{}p{0.27\columnwidth}p{0.31\columnwidth}p{0.3\columnwidth}@{}}
+\begin{tabular}{@{}c>{\raggedright\arraybackslash}p{0.24\columnwidth}>{\raggedright\arraybackslash}p{0.28\columnwidth}>{\raggedright\arraybackslash}p{0.3\columnwidth}@{}}
 \toprule
-Test & Pass criterion & Result \\
+Req. & Test & Pass criterion & Result \\
 \midrule
-Navigation unit tests & All checks pass & 1275 of 1275 pass (\texttt{ltp} branch) \\
-Firmware in the loop & Holds sail target in simulated gusts & Pass \\
-Dummy telemetry & Ground station decodes every field & Pass \\
-Hull leak test & No water inside after the field test & Pass \\
-Float and trim & Level at design waterline & Pass \\
-Radio link on water & Telemetry delivered to the far shore & 95.9\% of packets to \SI{228}{\meter} from launch \\
-Sail loop & Wing angle follows planner target & Median error \SI{10}{\degree}, 90th percentile \SI{23}{\degree} \\
-Manual rudder & Rudder follows ground-station angle & Swept $+80$ to $-70$ deg on command \\
-Heading hold & Holds reachable targets & MAE 3.8--\SI{8.2}{\degree} at $\geq$\SI{49}{\degree} off wind \\
-Turn through the wind & Reaches a target across the wind & Fail with the heading PID alone; 3 of 5 tack planner tacks completed \\
-Waypoint arrival & Reaches waypoints without operator input & 4 waypoints reached, up to 2 in a row \\
-Corridor fault & Leaving the corridor switches to SAFE & Pass (Nov.~24) \\
-Endurance & 5--6 h on one charge & Not tested; estimated 10--12 h \\
+1 & Navigation unit tests & All checks pass & 1288 of 1288 pass \\
+1 & Firmware in the loop & Holds sail target in simulated gusts & Pass \\
+3 & Dummy telemetry & Ground station decodes every field & Pass \\
+4 & Hull leak test & No water inside after the field test & Pass \\
+4 & Float and trim & Level at design waterline & Pass \\
+3 & Radio link on water & Telemetry delivered to the far shore & 95.9\% of packets to \SI{228}{\meter} from launch \\
+1 & Sail loop & Wing angle follows planner target & Median error \SI{10}{\degree}, 90th percentile \SI{23}{\degree} \\
+2 & Manual rudder & Rudder follows ground-station angle & Swept $+80$ to $-70$ deg on command \\
+1 & Heading hold & Holds reachable targets & MAE 3.8--\SI{8.2}{\degree} at $\geq$\SI{49}{\degree} off wind \\
+1 & Turn through the wind & Reaches a target across the wind & Fail with the heading PID alone; 3 of 5 tack planner tacks completed \\
+1 & Waypoint arrival & Reaches waypoints without operator input & 4 waypoints reached, up to 2 in a row \\
+1 & Corridor fault & Leaving the corridor switches to SAFE & Pass (Nov.~24) \\
+5 & Endurance & 5--6 h on one charge & Not tested; estimated 10--12 h \\
 \bottomrule
 \end{tabular}
 \end{table}

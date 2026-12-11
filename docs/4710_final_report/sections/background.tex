@@ -1,6 +1,9 @@
 \section{Background}
 \label{sec:background}
 
+This section introduces the sailing terms and physics that the rest of the
+paper relies on, and the design options for each part of the boat.
+
 \subsection{Terminology}
 Directions on a boat are relative to the helm: \emph{forward} (fore) points
 toward the front and \emph{aft} toward the back, while \emph{outboard} points
@@ -9,7 +12,7 @@ is the \emph{bow}, the rear is the \emph{stern}, and the right and left sides
 are \emph{starboard} and \emph{port}. The \emph{hull} is the body of the boat;
 the \emph{keel} is the fully submerged fin beneath it; the \emph{rudder} is the
 small steering plate at the stern; and the \emph{mast} is the vertical member
-that carries the sail. \emph{Freeboard} is the height of hull above the
+that carries the sail. \emph{Freeboard} is the height of the hull above the
 waterline and \emph{draft} is the depth below it. A self-trimming wingsail
 consists of a rigid main wing, a smaller
 \emph{tail} (also called a vane) carried aft on a boom, a counterweight, and
@@ -19,7 +22,7 @@ these terms on ALAN's layout.
 \begin{figure}[!t]
 \centering
 \subfloat[]{%
-\begin{tikzpicture}[scale=0.8, every node/.style={font=\scriptsize}]
+\begin{tikzpicture}[scale=0.8, every node/.style={font=\footnotesize}]
   % hull
   \draw[fill=gray!25] (-2.0,0) -- (-2.0,0.32) .. controls (0.2,0.42) and (1.6,0.35) .. (2.6,0)
                        .. controls (1.6,-0.35) and (0.2,-0.42) .. (-2.0,-0.32) -- cycle;
@@ -41,7 +44,7 @@ these terms on ALAN's layout.
 \end{tikzpicture}}
 
 \subfloat[]{%
-\begin{tikzpicture}[scale=0.8, every node/.style={font=\scriptsize}]
+\begin{tikzpicture}[scale=0.8, every node/.style={font=\footnotesize}]
   % water
   \fill[blue!8] (-2.6,-2.3) rectangle (3.9,0);
   \draw[blue!60!black] (-2.6,0) -- (3.9,0) node[anchor=south east,inner sep=1pt] {waterline};
@@ -77,7 +80,7 @@ keel and bulb sit below the mast, and the spade rudder at the stern.}
 \end{figure}
 
 \subsection{Physics of Sailing}
-A sailboat is propelled by two opposing lift forces \cite{skene2001}. Wind
+A sailboat is propelled by two opposing lift forces. Wind
 flowing past the sail produces lift perpendicular to the apparent wind, and
 on most headings this force points largely sideways. The keel, moving
 through the water at a small leeway angle, produces a second lift force that
@@ -105,7 +108,7 @@ for an autonomous vessel.
 \begin{figure}[!t]
 \centering
 \subfloat[]{%
-\begin{tikzpicture}[scale=0.72, every node/.style={font=\scriptsize}]
+\begin{tikzpicture}[scale=0.72, every node/.style={font=\footnotesize}]
   % no-go zone
   \fill[red!15] (0,0) -- (45:2.5) arc (45:135:2.5) -- cycle;
   \node at (90:2.1) {no-go zone};
@@ -132,7 +135,7 @@ for an autonomous vessel.
 \end{tikzpicture}}
 \hfil
 \subfloat[]{%
-\begin{tikzpicture}[scale=0.72, every node/.style={font=\scriptsize}]
+\begin{tikzpicture}[scale=0.72, every node/.style={font=\footnotesize}]
   % hull, heading +x
   \draw[fill=gray!20] (-1.6,0) .. controls (-1.2,0.45) and (0.9,0.45) .. (1.7,0)
                        .. controls (0.9,-0.45) and (-1.2,-0.45) .. (-1.6,0);

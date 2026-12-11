@@ -1,6 +1,9 @@
 \section{Electrical Design}
 \label{sec:elec}
 
+The electrical system powers the sensors and actuators, connects them to the
+microcontroller, and links the boat to the ground station.
+
 \subsection{Power}
 A four-cell (4S) LiPo battery, \SI{14.8}{\volt} nominal and rated at
 \SI{1300}{mAh}, supplies the boat through XT60 connectors and a power
@@ -35,22 +38,23 @@ charged with a professional battery charger, and is disconnected from the circui
 between uses.
 
 \subsection{Sensors and Actuators}
+Besides the battery taps, the boat carries four sensors and two servos.
 Table~\ref{tab:elec} lists the components, the peripheral each uses, and its
 sample rate. The BNO055 combines a three-axis accelerometer, gyroscope, and
 magnetometer with onboard fusion \cite{bno055}, so it supplies both the
 IMU and magnetometer called for in the proposal;
 it runs in its nine-degree-of-freedom fusion mode with fast magnetometer
-calibration turned off (NDOF\_FMC\_OFF), which is less prone to heading drift,
+calibration turned off, which is less prone to heading drift,
 and loads calibration offsets averaged from four outdoor calibrations at boot. The AS5600 \cite{as5600} measures sail angle. The BNO055 and AS5600 connect over separate inter-integrated circuit (I\textsuperscript{2}C) buses. The DFRobot wind
 vane has an adapter that converts to a universal asynchronous receiver-transmitter (UART) signal for
 the microcontroller. It is polled with a Modbus RTU ``read holding register''
 request \cite{modbus} protected by a 16-bit cyclic redundancy check (CRC) and reports apparent wind
-direction in tenths of a degree. The GPS module carries a u-blox 7 receiver, which powers up sending National
+direction in tenths of a degree. The GPS module carries a u-blox 7 receiver, which by default sends National
 Marine Electronics Association (NMEA) 0183 text sentences \cite{nmea0183} at
 9600 baud. At boot the firmware configures it with u-blox binary (UBX)
-messages to send one navigation solution (UBX-NAV-PVT) every
+messages to send one navigation solution every
 \SI{200}{\milli\second}, to switch to 115200 baud, and to stop sending NMEA.
-Each NAV-PVT message carries position, velocity, fix type, satellite count,
+Each navigation-solution message carries position, velocity, fix type, satellite count,
 time, and the receiver's accuracy estimates in one checksummed frame. The
 firmware receives the stream by direct memory access (DMA) with idle-line
 detection and marks a position valid only for a three-dimensional fix. While
@@ -71,10 +75,10 @@ $\pm\SI{90}{\degree}$.
 Function & Component & Interface, rate \\
 \midrule
 Controller   & NUCLEO-H755ZI-Q (STM32H755) & -- \\
-Orientation  & Bosch BNO055, NDOF (FMC off) & I\textsuperscript{2}C2, \SI{50}{\hertz} \\
+Orientation  & Bosch BNO055, nine-axis fusion & I\textsuperscript{2}C2, \SI{50}{\hertz} \\
 Sail angle   & ams AS5600 12-bit encoder & I\textsuperscript{2}C1, \SI{10}{\hertz} \\
 Wind         & DFRobot RS-485 wind vane, Modbus RTU & UART4 via RS-485 adapter, \SI{5}{\hertz} \\
-Position     & u-blox 7 GPS, UBX NAV-PVT & UART7 + DMA, \SI{5}{\hertz} \\
+Position     & u-blox 7 GPS, UBX binary & UART7 + DMA, \SI{5}{\hertz} \\
 Battery      & Four divider taps & ADC1, \SI{2}{\hertz} \\
 Telemetry    & RFM95W (SX1276) LoRa & SPI1 on CM4, \SI{1}{\hertz} \\
 Rudder       & DS3218MG 20 kg-cm servo & TIM1 PWM, \SI{50}{\hertz} \\
@@ -85,7 +89,8 @@ Debug        & ST-LINK virtual COM port & USART3, 115200 Bd \\
 \end{table}
 
 \subsection{Communication Link}
-The boat communicates with an elevated ground station over line of sight. The
+The last component in Table~\ref{tab:elec}, the radio, connects the boat to
+the operator. The boat communicates with an elevated ground station over line of sight. The
 team chose LoRa (long range) modulation \cite{augustin2016} over Wi-Fi or
 Bluetooth because the traffic is small and infrequent and because low power
 consumption is a design priority. LoRa operates in the unlicensed industrial,
@@ -105,7 +110,8 @@ same link budget.
 
 The RFM95W module (Semtech SX1276 transceiver \cite{sx1276}) is configured for
 spreading factor (SF) 8, \SI{250}{\kilo\hertz} bandwidth (BW), coding rate (CR) 4/7,
-explicit header, hardware CRC, and \SI{17}{dBm} output on the PA\_BOOST pin,
+explicit header, hardware CRC, and \SI{17}{dBm} output from the module's
+high-power amplifier,
 with the receiver's low-noise amplifier boost turned on. The CM4 talks to the
 module over the serial peripheral interface (SPI). After the first field test
 the bandwidth was doubled from \SI{125}{\kilo\hertz} to halve the time on air,

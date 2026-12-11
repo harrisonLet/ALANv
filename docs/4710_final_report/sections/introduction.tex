@@ -29,8 +29,9 @@ rotate the main sail element, has been shown to minimize power consumption
 compared to motor-actuated sail systems.
 
 % Solution and contribution
-ALAN is a semi-autonomous sailboat designed to navigate between
-user-defined waypoints without human intervention. The vessel employs a
+ALAN is an autonomous sailboat designed to navigate between
+user-defined waypoints without human intervention, with manual and
+semi-autonomous modes as a fallback. The vessel employs a
 self-trimming rigid wingsail for propulsion, minimizing power draw while
 maximizing aerodynamic efficiency. A dual-core STM32H755 microcontroller
 running FreeRTOS manages real-time sensor fusion of the GPS receiver,
@@ -49,9 +50,6 @@ The scope of this project included:
 \item long-range wireless communication;
 \item embedded firmware for autonomous waypoint navigation.
 \end{itemize}
-Solar charging, full blue-water endurance testing, additional environmental
-sensors, and machine-learning-based control were treated as stretch goals
-and excluded from scope.
 
 This paper describes the vessel as built. Section~\ref{sec:background}
 summarizes the sailing principles that drove the design, and
