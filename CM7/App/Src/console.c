@@ -107,7 +107,6 @@ static void set_sail_target(int v)
 
 static void help(void)
 {
-    console_printf("commands: tail <deg> | rudder <deg> | heading <deg> | center | sweep tail|rudder | status | help");
     console_printf("commands: tail <deg> | rudder <deg> | heading <deg> | sail <deg> | center | sweep tail|rudder | status | help");
 }
 

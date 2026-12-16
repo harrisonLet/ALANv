@@ -34,26 +34,4 @@
   */
 void ipc_cm7_init(void);
 
-/**
-  * @brief  Publish telemetry for the CM4 to send.
-  * @param  telem  Telemetry to publish.
-  * @retval IPC_STATUS_OK    Published.
-  * @retval IPC_STATUS_BUSY  Round skipped, the next publish catches up.
-  * @note   Prints an error after 5 BUSY in a row, and again when it recovers.
-  */
-ipc_status_t ipc_cm7_publish_telemetry(LoRaTelemetry_t *telem);
-
-/**
-  * @brief  Pop the oldest command from the CM4.
-  * @param  cmd  Destination for the command.
-  * @retval IPC_STATUS_OK       Command copied into cmd.
-  * @retval IPC_STATUS_EMPTY    Ring drained (normal, not an error).
-  * @retval IPC_STATUS_CORRUPT  Error printed, all queued commands dropped.
-  * @note   Drain the whole ring on each wake-up:
-  *         while ((st = ipc_cm7_pop_command(&cmd)) != IPC_STATUS_EMPTY) {
-  *             if (st == IPC_STATUS_OK) { dispatch(&cmd); }
-  *         }
-  */
-ipc_status_t ipc_cm7_pop_command(ipc_cmd_t *cmd);
-
 #endif

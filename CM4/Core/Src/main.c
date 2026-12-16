@@ -309,7 +309,7 @@ static void handle_rx_packet(const uint8_t *cmd, uint8_t len, bool ipc_attached)
             rx_dropped++;
             printf("[RX] IPC not attached, dropped\r\n");
         }
-        else if (ipc_cm4_push_command(&c) != IPC_STATUS_OK)
+        else if (ipc_cmd_push(&c) != IPC_STATUS_OK)
         {
             rx_dropped++;
             printf("[RX] ring full, dropped\r\n");
