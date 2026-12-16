@@ -18,7 +18,7 @@ Ground station ⇄ LoRa bridge ⇄ CM4 (bare-metal) ⇄ IPC ⇄ CM7 (FreeRTOS)
 ```
 
 - **LoRa bridge:** a SparkFun SAMD21 Pro RF that passes bytes between the laptop's USB port and the 915 MHz radio link.
-  Its firmware is on the `gs-route` branch (`src/main.cpp`). All protocol logic runs on the laptop.
+  Its firmware is in `ground_station/bridge/`. All protocol logic runs on the laptop.
 - **CM4 (bare-metal):** only runs the LoRa radio. It sends one telemetry packet per second and passes received
   commands to the CM7.
 - **Inter-Processor Communication (IPC):** the cores share SRAM4, laid out in `Common/Inc/ipc.h`. The CM7 writes a
@@ -38,6 +38,7 @@ Ground station ⇄ LoRa bridge ⇄ CM4 (bare-metal) ⇄ IPC ⇄ CM7 (FreeRTOS)
 | `CM4/Core/`, `CM7/Core/` | STM32CubeMX startup code, `main.c`, and `stm32h7xx_hal_conf.h` (which HAL modules are compiled) |
 | `Drivers/`, `Middlewares/` | Vendor code: ST HAL, CMSIS, FreeRTOS |
 | `ground_station/web/` | Browser ground station (`gs_web.py`), field-test log plotter, a simulated boat for testing without hardware, and the field-test logs in `log/`. See [its README](ground_station/web/README.md) |
+| `ground_station/bridge/` | Firmware for the SAMD21 LoRa bridge (PlatformIO project) |
 | `ground_station/terminal/` | Terminal ground station (`gs_term.c`), its log plotter, and the packet headers both ground stations decode with |
 | `sim/` | Simulator: the real CM7 firmware in Renode, a boat physics model, and a 3D browser dashboard. See [its README](sim/README.md) |
 | `Console/` | Browser viewer for the board's serial debug output, with plug-in parsers in `extractors/` |
@@ -47,6 +48,8 @@ Ground station ⇄ LoRa bridge ⇄ CM4 (bare-metal) ⇄ IPC ⇄ CM7 (FreeRTOS)
 | `build.sh`, `CMakeLists.txt`, `*.cmake`, `Autonomous_Sailboat.ioc` | Build system and the CubeMX project |
 
 ## Build and flash
+
+### Boat
 
 `build.sh` is a bash script. Its setup step uses `apt`, so it expects Debian or Ubuntu. Connect the board's ST-LINK
 over USB before flashing.
@@ -58,6 +61,19 @@ over USB before flashing.
 ```
 
 If a build fails on a missing HAL function, enable that module in the core's `Core/Inc/stm32h7xx_hal_conf.h`.
+
+### LoRa bridge
+
+The bridge firmware builds with [PlatformIO](https://platformio.org), which fetches the board support and libraries
+on the first build.
+
+1. Install PlatformIO: `pip install platformio` (or `brew install platformio`).
+2. Connect the SparkFun SAMD21 Pro RF over USB, turn it on, and press its `RST` button twice to enter the bootloader.
+3. Build and flash:
+
+```bash
+pio run -d ground_station/bridge -t upload
+```
 
 ## Running the other tools
 

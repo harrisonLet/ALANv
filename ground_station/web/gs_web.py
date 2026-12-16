@@ -60,7 +60,7 @@ ADDR_GROUND = BL.ADDR_GROUND
 ADDR_BOAT   = BL.ADDR_BOAT
 HDR_LEN     = 5        # dest, src, seq, len, flags
 FLAG_RADIO_REINIT = 0x08   # header flags bit 3 (CM4 telemetryReceive.h): the boat's radio reset and was set up again
-# After each packet it forwards, the bridge (src/main.cpp on gs-route) adds what its own radio measured receiving it:
+# After each packet it forwards, the bridge (ground_station/bridge/src/main.cpp) adds what its own radio measured receiving it:
 # A5 5A, int16 RSSI dBm, int8 SNR in quarter dB, int16 noise floor dBm. The boat's half of the link is rx_* in telemetry
 BRIDGE_STATS = b'\xA5\x5A'
 BRIDGE_STATS_FMT = '<hbh'

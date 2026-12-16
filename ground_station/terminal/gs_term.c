@@ -42,7 +42,7 @@ _Static_assert(sizeof(LoRaTelemetry_t) == 76, "LoRaTelemetry_t must be 76 bytes"
 #define ADDR_BOAT      0xBB
 #define HDR_LEN        5   /* dest, src, seq, len, flags */
 #define PKT_LEN        (HDR_LEN + sizeof(LoRaTelemetry_t))
-#define BRIDGE_STATS_LEN 7 /* A5 5A + the bridge's RSSI/SNR/noise after each packet (src/main.cpp on gs-route); gs_web shows it */
+#define BRIDGE_STATS_LEN 7 /* A5 5A + the bridge's RSSI/SNR/noise after each packet (ground_station/bridge/src/main.cpp); gs_web shows it */
 #define CMD_PKT_MAX    (HDR_LEN + CMD_PAYLOAD_MAX)   /* largest packet the CM4 accepts */
 #define ANGLE_LEN      2                             /* int16 degrees */
 #define NO_SIGNAL_MS   3000
