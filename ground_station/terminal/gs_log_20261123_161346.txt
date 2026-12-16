@@ -1,0 +1,15 @@
+16:13:46.007  OPEN    /dev/ttyACM0
+16:13:46.258  TX-RAW  n=5    BB AA 00 01 00
+16:13:46.258  TX      seq 0   hb
+16:13:47.261  TX-RAW  n=5    BB AA 01 01 00
+16:13:47.261  TX      seq 1   hb
+16:13:48.263  TX-RAW  n=5    BB AA 02 01 00
+16:13:48.263  TX      seq 2   hb
+16:13:49.264  TX-RAW  n=5    BB AA 03 01 00
+16:13:49.265  TX      seq 3   hb
+16:13:50.267  TX-RAW  n=5    BB AA 04 01 00
+16:13:50.267  TX      seq 4   hb
+16:13:51.270  TX-RAW  n=5    BB AA 05 01 00
+16:13:51.270  TX      seq 5   hb
+16:13:52.295  TX-RAW  n=5    BB AA 06 01 00
+16:13:52.295  TX      seq 6   hb

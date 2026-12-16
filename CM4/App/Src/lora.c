@@ -1,5 +1,5 @@
 /*
- * lora.c - RFM95W (SX1276) LoRa driver for the CM4. The ground station bridge (src/main.cpp on gs-route) must match:
+ * lora.c - RFM95W (SX1276) LoRa driver for the CM4. The ground station bridge (ground_station/bridge/src/main.cpp) must match:
  *   915 MHz, SF8, 250 kHz, coding rate 4/7, explicit header, payload CRC on, PA_BOOST 17 dBm (LoRa_init below).
  * Sends telemetry and listens for commands between transmissions.
  */

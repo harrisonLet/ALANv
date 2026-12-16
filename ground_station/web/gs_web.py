@@ -39,7 +39,6 @@ import struct
 import termios
 import threading
 import time
-import traceback
 import tty
 import urllib.request
 import webbrowser
@@ -48,9 +47,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import boatlink as BL
 
 HERE   = os.path.dirname(os.path.abspath(__file__))
-HEADER = os.path.join(HERE, 'terminal', 'telemetry.h')
+HEADER = os.path.join(HERE, '..', 'terminal', 'telemetry.h')
 INDEX  = os.path.join(HERE, 'index.html')
-STATIC = {'/map.js': ('map.js', 'text/javascript; charset=utf-8')}
+STATIC = {'/map.js': ('map.js', 'text/javascript; charset=utf-8'),
+          '/fonts/saira-latin.woff2': ('fonts/saira-latin.woff2', 'font/woff2'),
+          '/fonts/saira-stencil-latin.woff2': ('fonts/saira-stencil-latin.woff2', 'font/woff2')}
 TILE_DIR = os.path.join(HERE, 'tiles')
 TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
 TILE_MAX_ZOOM = 19
@@ -59,6 +60,11 @@ ADDR_GROUND = BL.ADDR_GROUND
 ADDR_BOAT   = BL.ADDR_BOAT
 HDR_LEN     = 5        # dest, src, seq, len, flags
 FLAG_RADIO_REINIT = 0x08   # header flags bit 3 (CM4 telemetryReceive.h): the boat's radio reset and was set up again
+# After each packet it forwards, the bridge (ground_station/bridge/src/main.cpp) adds what its own radio measured receiving it:
+# A5 5A, int16 RSSI dBm, int8 SNR in quarter dB, int16 noise floor dBm. The boat's half of the link is rx_* in telemetry
+BRIDGE_STATS = b'\xA5\x5A'
+BRIDGE_STATS_FMT = '<hbh'
+BRIDGE_STATS_LEN = len(BRIDGE_STATS) + struct.calcsize(BRIDGE_STATS_FMT)
 HISTORY_LEN = 600      # samples kept for charts and track (~10 min at 1 Hz)
 
 # Commands
@@ -110,6 +116,9 @@ def header_number(path, name, default):
 
 FMT, FIELDS = load_layout(HEADER)
 TELEM_LEN = struct.calcsize(FMT)
+# The boat pins this with a _Static_assert in loraTelemetry.h. A field the regex can't read (an array sized by a
+# #define) drops out and every packet would be thrown away as junk, so stop here instead
+assert TELEM_LEN == 76, f'{HEADER} gives {TELEM_LEN} bytes, the boat sends 76: check its array sizes are numbers'
 PKT_LEN = HDR_LEN + TELEM_LEN
 GPS_DEG_SCALE = header_number(HEADER, 'LORA_GPS_DEG_SCALE', 1e7)
 GPS_ALT_SCALE = header_number(HEADER, 'LORA_GPS_ALT_SCALE', 10.0)
@@ -189,6 +198,8 @@ class State:
         self.radio_resets = 0           # FLAG_RADIO_REINIT going 0 -> 1 (the boat holds it for a few packets)
         self.radio_reset_t = None
         self.reinit_flag = False
+        self.bridge = None              # the bridge's view of the boat's last telemetry packet: rssi, snr, noise, t
+        self.gs_pos = None              # ground station position, marked from the boat's GPS: lat, lon, n, t
         self.history = collections.deque(maxlen=HISTORY_LEN)
         self.clients = []
         self.want_port = None           # the port to keep open; keeper() reopens it if it drops
@@ -208,7 +219,8 @@ class State:
         return {'port': self.port, 'connected': self.fd is not None, 'error': self.error,
                 'pkts': self.pkts, 'lost': self.lost, 'junk': self.junk, 'seq': self.seq,
                 'rx_time': self.rx_time, 'cmds_sent': self.cmds_sent, 'hbs_sent': self.hbs_sent,
-                'heartbeat': self.heartbeat, 'radio_resets': self.radio_resets, 'radio_reset_t': self.radio_reset_t}
+                'heartbeat': self.heartbeat, 'radio_resets': self.radio_resets, 'radio_reset_t': self.radio_reset_t,
+                'bridge': self.bridge, 'gs_pos': self.gs_pos}
 
     def cmd_view(self):
         route = {k: ({kk: vv for kk, vv in v.items() if not kk.startswith('_')} if v else v)
@@ -237,7 +249,7 @@ S = State()
 # ─── Log file ────────────────────────────────────────────────────────────────
 # Every byte in and out, plus OPEN / LOST / REOPEN lines. Same format as gs_term's log
 
-LOG_DIR = os.path.join(HERE, f'log_{time.strftime("%Y%m%d")}')
+LOG_DIR = os.path.join(HERE, 'log')
 LOG_LOCK = threading.Lock()     # the serial, sender and web threads all write to it
 log_file = None
 
@@ -296,6 +308,7 @@ def connect(path):
         S.port, S.fd, S.error = path, fd, None
         S.pkts = S.lost = S.junk = S.radio_resets = 0
         S.reinit_flag = False
+        S.bridge = None
         S.seq = None
     log_line(f'OPEN    {path}')
     threading.Thread(target=reader, args=(fd,), daemon=True).start()
@@ -352,19 +365,39 @@ def handle_packet(pkt):
             S.tx_seq = ((heard if heard is not None else telem['last_cmd_seq']) + 1) & 0xFF
         sample = {'t': now, 'heading': telem['heading'], 'desired_heading': telem['desired_heading'],
                   'ang_wind': telem['ang_wind'], 'roll': telem['roll'], 'pitch': telem['pitch'],
+                  # the map's wind average keeps only readings where both the vane and the heading are good
+                  'wind_valid': telem['wind_valid'], 'orientation_valid': telem['orientation_valid'],
                   'battery_voltage': telem['battery_voltage'], 'sail_ang_forward': telem['sail_ang_forward'],
                   'rudder_servo_angle': telem['rudder_servo_angle'], 'sail_servo_angle': telem['sail_servo_angle'],
                   'drift_distance': telem['drift_distance'], 'mode': telem['mode'],
                   'latitude': telem['latitude'], 'longitude': telem['longitude'],
-                  'gps_ok': bool(gps_ok(telem))}
+                  'gps_ok': bool(gps_ok(telem)),
+                  # how the boat heard the ground station's last command, if that was this second (charted on System)
+                  **({'rx_rssi': telem['rx_last_rssi'], 'rx_snr': telem['rx_last_snr']}
+                     if telem.get('rx_age_s', 255) <= 2 else {})}
         S.history.append(sample)
         link = S.link()
     S.broadcast('telem', {'link': link, 'telem': telem, 'raw': S.raw, 'sample': sample})
     S.wake.set()
 
 
+def handle_bridge_stats(body, after_telem):
+    """The bridge's measurement of the packet it just forwarded, kept when that packet was the boat's telemetry."""
+    rssi, snr_q, noise = struct.unpack(BRIDGE_STATS_FMT, body)
+    if not after_telem:
+        return                              # some other radio's packet: not the boat's signal
+    with S.lock:
+        S.bridge = {'rssi': rssi, 'snr': snr_q / RX_SNR_SCALE, 'noise': noise, 't': time.time()}
+        bridge = S.bridge
+        # it measured the telemetry packet just stored (unless that one was rejected): keep it with that sample
+        if S.history and bridge['t'] - S.history[-1]['t'] < 1:
+            S.history[-1].update(gs_rssi=rssi, gs_snr=bridge['snr'])
+    S.broadcast('bridge', bridge)
+
+
 def reader(fd):
     buf = bytearray()
+    after_telem = False                     # the last thing parsed was a telemetry packet (its stats frame follows)
     while S.fd == fd:
         try:
             r, _, _ = select.select([fd], [], [], 0.5)
@@ -388,13 +421,28 @@ def reader(fd):
         log_bytes('RX-RAW', data)
         buf += data
         i = 0
-        while len(buf) - i >= PKT_LEN:
-            if buf[i] == ADDR_GROUND and buf[i + 1] == ADDR_BOAT and buf[i + 3] == 1 + TELEM_LEN:
-                handle_packet(bytes(buf[i:i + PKT_LEN]))
-                i += PKT_LEN
+        while i < len(buf):
+            rest = len(buf) - i
+            if buf[i] == BRIDGE_STATS[0] and (rest < 2 or buf[i + 1] == BRIDGE_STATS[1]):
+                if rest < BRIDGE_STATS_LEN:
+                    break                   # a stats frame, the rest still on its way
+                handle_bridge_stats(bytes(buf[i + 2:i + BRIDGE_STATS_LEN]), after_telem)
+                i += BRIDGE_STATS_LEN
+                after_telem = False
+            elif buf[i] == ADDR_GROUND:
+                if rest < PKT_LEN:
+                    break                   # maybe a telemetry packet, the rest still on its way
+                after_telem = buf[i + 1] == ADDR_BOAT and buf[i + 3] == 1 + TELEM_LEN
+                if after_telem:
+                    handle_packet(bytes(buf[i:i + PKT_LEN]))
+                    i += PKT_LEN
+                else:
+                    S.junk += 1
+                    i += 1
             else:
                 S.junk += 1
                 i += 1
+                after_telem = False
         del buf[:i]
 
 # ─── Commands ────────────────────────────────────────────────────────────────
@@ -419,16 +467,8 @@ def write_packet(pkt):
     if S.fd is None:
         return 'not connected'
     try:
-        # The port is non-blocking: wait briefly for room instead of failing with EAGAIN
-        _, w, _ = select.select([], [S.fd], [], 0.5)
-        if not w:
-            raise OSError('write timed out (bridge not accepting data)')
-        n = os.write(S.fd, pkt)
-        if n != len(pkt):
-            raise OSError(f'short write {n}/{len(pkt)}')
-    except (OSError, ValueError) as e:
-        log_line(f'TX-FAIL {pkt.hex(" ").upper()}  {e}')
-        S.error = f'write failed: {e}'
+        os.write(S.fd, pkt)
+    except OSError as e:
         return str(e)
     log_bytes('TX-RAW', pkt)
     S.last_send = time.time()
@@ -495,6 +535,22 @@ def finish(c, status, result=None):
         queue_route_cmds(up)
     else:
         up['status'] = f"failed: {c.label} {result or status}"
+
+
+def mark_gs():
+    """The boat sits next to the ground station: log the mean of its last 10 s of fixes as the ground station
+    position (a GSPOS line, which plot_field_log.py measures distances from). Same GPS as the track, so its offset cancels."""
+    now = time.time()
+    with S.lock:
+        fixes = [(h['latitude'], h['longitude']) for h in S.history if h['gps_ok'] and now - h['t'] <= 10]
+        if not fixes:
+            return 'no boat GPS fix in the last 10 s'
+        lat, lon = (sum(f[i] for f in fixes) / len(fixes) for i in (0, 1))
+        S.gs_pos = {'lat': lat, 'lon': lon, 'n': len(fixes), 't': now}
+        link = S.link()
+    log_line(f'GSPOS   {lat:.7f} {lon:.7f} n={len(fixes)}')
+    S.broadcast('link', link)
+    return None
 
 
 def boat_position():
@@ -582,7 +638,21 @@ def cmd_mode(name):
     name = str(name).upper()
     if name not in BL.MODES:
         return 'unknown mode'
-    enqueue([Cmd(BL.MODE_COMMAND[name], b'', f'mode {name}', group='mode')])
+    c = Cmd(BL.MODE_COMMAND[name], b'', f'mode {name}', group='mode')
+    if name != 'SAFE':
+        enqueue([c])
+        return None
+    # SAFE goes out next. Queued behind a route upload it would wait for the whole upload, and an upload retry
+    # would queue AUTO again after it, so drop everything, including the command still waiting for its ack.
+    with S.lock:
+        drop_queued()
+        if S.inflight:
+            S.inflight.status = 'cancelled'
+            S.inflight = None
+        S.queue.append(c)
+        S.log.appendleft(c)
+    S.wake.set()
+    broadcast_cmds()
     return None
 
 
@@ -615,14 +685,19 @@ def cmd_route(waypoints, arrive_m, warning_m, auto):
     return {'crc': crc, 'commands': up['total']}, None
 
 
+def drop_queued():
+    """Cancel every queued command and any route upload in progress (lock held)."""
+    for q in S.queue:
+        q.status = 'cancelled'
+    S.queue.clear()
+    if S.route['upload']:
+        S.route['upload']['status'] = 'cancelled'
+        S.route['upload'] = None
+
+
 def cancel_queue():
     with S.lock:
-        for q in S.queue:
-            q.status = 'cancelled'
-        S.queue.clear()
-        if S.route['upload']:
-            S.route['upload']['status'] = 'cancelled'
-            S.route['upload'] = None
+        drop_queued()
     broadcast_cmds()
 
 
@@ -719,8 +794,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def read_json(self):
-        n = int(self.headers.get('Content-Length', 0))
         try:
+            n = int(self.headers.get('Content-Length', 0))
             return json.loads(self.rfile.read(n) or b'{}')
         except ValueError:
             return {}
@@ -762,6 +837,8 @@ class Handler(BaseHTTPRequestHandler):
                 res, err = cmd_route(req.get('waypoints', []), req.get('arrive_m', 8), req.get('warning_m', 10),
                                      req.get('auto', False))
                 extra = res or {}
+            elif self.path == '/gs_here':
+                err = mark_gs()
             elif self.path == '/cancel':
                 cancel_queue()
             elif self.path == '/heartbeat':
@@ -829,15 +906,7 @@ def main():
         print(f'serial: {port}', 'connected' if connect(port) else f'FAILED ({S.error})')
     else:
         print('serial: no port found, pick one in the page')
-    def sender_guard():
-        while True:
-            try:
-                sender()
-            except Exception as e:      # a dead sender thread silently stops all TX
-                log_line(f'SENDER  crashed: {e!r}')
-                traceback.print_exc()
-                time.sleep(1.0)
-    threading.Thread(target=sender_guard, daemon=True).start()
+    threading.Thread(target=sender, daemon=True).start()
     threading.Thread(target=keeper, daemon=True).start()
 
     httpd = ThreadingHTTPServer(('127.0.0.1', args.http_port), Handler)

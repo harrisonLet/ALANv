@@ -6,18 +6,19 @@ Decodes the RX-RAW / TX-RAW bytes of gs_web (or gs_term) logs with gs_web's own 
 layout always matches ../terminal/telemetry.h. One PNG per graph:
   01-16  each log's LTP run (longest stretch in AUTO): route map, cross-track error, nav state, waypoint distance,
          speed, heading PID, sail and wind, heel, point of sail, speed polar
-  17-30  every log side by side in one PNG: attitude, IMU calibration, sensor validity, GPS, battery, the boat's view
-         of the radio link, coverage map, commands, link age, radio counters, event timeline
+  17-30  every log side by side in one PNG: attitude, IMU calibration, sensor validity, GPS, battery, the radio link
+         measured at each end (the bridge's end needs its stats frames), coverage map, commands, link age, radio
+         counters, event timeline
   31-33  across all logs: signal and delivery against distance, noise floor (with any --baseline logs)
   34     every log side by side: compass heading against the course worked out from the boat's GPS fixes
 
-Usage:  python3 plot_field_log.py [--out DIR] [--ref LAT,LON] [--baseline LABEL=LOG] LABEL=LOG [LABEL=LOG ...]
+Usage:  python3 plot_field_log.py [--out DIR] [--ref LAT,LON] [--whole] [--baseline LABEL=LOG] LABEL=LOG [LABEL=LOG ...]
   e.g.  python3 plot_field_log.py water=log/gs_log_20261124_151620.txt land=log/gs_log_20261124_160953.txt \
             --baseline bench=log/gs_log_20261124_142747.txt
 A --baseline log (a bench run) only joins the noise-floor comparison: no per-log graphs, no distances.
 Output: DIR (default: plots_<date of the first log>/ next to it), NN_name.png (LTP graphs: NN_name_<label>.png)
-Distances are from --ref, or else from the boat's first GPS fix in each log, which is the ground station only
-if it stayed where the boat started.
+Distances are from --ref, else from the log's last GSPOS line (gs_web's "Ground station is here" button), else from
+the boat's first GPS fix in each log, which is the ground station only if it stayed where the boat started.
 """
 import argparse
 import math
@@ -58,6 +59,7 @@ NAV_MARK = {1: 'o', 2: '^', 3: 'v', 4: 's', 5: 'D', 6: 'X'}
 VALIDITY_COLOR = {3: GOOD, 2: SERIOUS, 1: WARN, 0: CRIT}
 LORA_MODES = {1, 3, 4, 6, 7, 8, 9, 10}      # manual and semi modes: these drop to SAFE after the 10 s link timeout
 LINK_TIMEOUT_S = 10
+PID_MODES = [0, 4, 6, 7, 8, 10]             # rudder on the heading PID: LTP's heading, or the held heading in SEMI
 RUDDER_LIMIT = 35                           # PID_HEADING_RUDDER_LIMIT
 SF8_SNR_LIMIT = -10                         # SX1276 demodulation floor at SF8
 HALO = [pe.withStroke(linewidth=3, foreground=SURFACE)]   # keeps labels readable over the track
@@ -95,7 +97,7 @@ def parse(path):
     """Telemetry packets, sent packets and event lines of one log, the same way gs_web's reader splits the stream."""
     m = re.search(r'(\d{8})_\d{6}', os.path.basename(path))
     day = datetime.strptime(m.group(1), '%Y%m%d') if m else datetime(2000, 1, 1)
-    rx, tx, events, buf = [], [], [], bytearray()
+    rx, tx, events, buf, after_telem = [], [], [], bytearray(), False
     for line in open(path, errors='replace'):
         p = line.split()
         if len(p) < 2 or not re.fullmatch(r'\d\d:\d\d:\d\d(\.\d+)?', p[0]):
@@ -109,15 +111,31 @@ def parse(path):
         elif p[1] == 'RX-RAW':
             buf += bytes(int(b, 16) for b in p[3:])
             i = 0
-            while len(buf) - i >= GW.PKT_LEN:
-                if buf[i] == GW.ADDR_GROUND and buf[i + 1] == GW.ADDR_BOAT and buf[i + 3] == 1 + GW.TELEM_LEN:
-                    pkt = bytes(buf[i:i + GW.PKT_LEN])
-                    d = GW.unpack(pkt[GW.HDR_LEN:])
-                    d.update(t=t, seq=pkt[2], flags=pkt[4])
-                    rx.append(d)
-                    i += GW.PKT_LEN
+            while i < len(buf):                     # the same split as gs_web's reader
+                rest = len(buf) - i
+                if buf[i] == GW.BRIDGE_STATS[0] and (rest < 2 or buf[i + 1] == GW.BRIDGE_STATS[1]):
+                    if rest < GW.BRIDGE_STATS_LEN:
+                        break
+                    if after_telem:                 # the bridge's measurement of the telemetry packet just before
+                        rssi, snr_q, noise = struct.unpack(GW.BRIDGE_STATS_FMT, bytes(buf[i + 2:i + GW.BRIDGE_STATS_LEN]))
+                        rx[-1].update(gs_rssi=rssi, gs_snr=snr_q / GW.RX_SNR_SCALE, gs_noise=noise)
+                    i += GW.BRIDGE_STATS_LEN
+                    after_telem = False
+                elif buf[i] == GW.ADDR_GROUND:
+                    if rest < GW.PKT_LEN:
+                        break
+                    after_telem = buf[i + 1] == GW.ADDR_BOAT and buf[i + 3] == 1 + GW.TELEM_LEN
+                    if after_telem:
+                        pkt = bytes(buf[i:i + GW.PKT_LEN])
+                        d = GW.unpack(pkt[GW.HDR_LEN:])
+                        d.update(t=t, seq=pkt[2], flags=pkt[4])
+                        rx.append(d)
+                        i += GW.PKT_LEN
+                    else:
+                        i += 1
                 else:
                     i += 1
+                    after_telem = False
             del buf[:i]
         else:
             events.append((t, p[1], ' '.join(p[2:])))
@@ -145,6 +163,9 @@ class Log:
         self.age = self.f('rx_age_s')
         fix = np.array([bool(r['gps_valid'] == 3 and (r['latitude'] or r['longitude'])) for r in rx])
         lat, lon = np.where(fix, self.f('latitude'), np.nan), np.where(fix, self.f('longitude'), np.nan)
+        # The last 'Ground station is here' mark in the log (gs_web GSPOS line) beats the first fix
+        gspos = [tuple(float(v) for v in e[2].split()[:2]) for e in self.events if e[1] == 'GSPOS']
+        ref = ref or (gspos[-1] if gspos else None)
         self.ref = ref or ((lat[fix][0], lon[fix][0]) if fix.any() else None)
         self.ref_given = ref is not None
         if self.ref:
@@ -161,6 +182,10 @@ class Log:
         fresh = self.age == 0
         self.rssi = np.where(fresh, self.f('rx_last_rssi'), np.nan)
         self.snr = np.where(fresh, self.f('rx_last_snr'), np.nan)
+        # The other direction, from the bridge's stats frames (NaN in logs from before the bridge sent them)
+        g = lambda k: np.array([r.get(k, np.nan) for r in rx], float)
+        self.gs_rssi, self.gs_snr = g('gs_rssi'), g('gs_snr')
+        self.gs_noise = np.where((g('gs_noise') < -150) | (g('gs_noise') >= 0), np.nan, g('gs_noise'))
         self.cmds = self.commands()
         self.safes = self.safe_events()
 
@@ -258,7 +283,7 @@ class Log:
         wps = [wps[k] for k in sorted(wps)][:count]
         for w in wps:
             w['x'], w['y'] = (float(v) for v in self.enu(w['lat'], w['lon']))
-        return {'wps': wps, 'arrive': arrive or 8, 'warning': warning}
+        return {'wps': wps, 'arrive': arrive or 8, 'warning': warning, 't': commit['t']}
 
 
 # ─── Drawing helpers ────────────────────────────────────────────────────────
@@ -364,9 +389,17 @@ def hms(t):
 def ltp_graphs(L, run, out):
     i0, i1 = run
     w = slice(i0, i1 + 1)
-    route = L.route_before(i0)
+    # A route re-uploaded without leaving AUTO replaces the old one: each sample uses the route active at its time,
+    # and the route map shows the one active longest
+    commits = mdates.date2num([x['t'] for x in L.tx if x['type'] == 0x33])
+    starts = [i0] + [int(k) for k in np.searchsorted(L.tn, commits) if i0 < k <= i1]
+    routes = [L.route_before(k) for k in starts]
+    active = np.searchsorted(starts, np.arange(i0, i1 + 1), side='right') - 1
+    main = max(range(len(starts)), key=lambda j: (routes[j] is not None, np.sum(active == j)))
+    route = routes[main]
     tn, ts = L.tn[w], L.ts[w]
-    when = f'{L.label}, LTP run {hms(L.tn[i0])[:5]}-{hms(L.tn[i1])[:5]}'
+    auto_only = (L.mode[w] == 0).all()
+    when = f'{L.label}, {"LTP run" if auto_only else "run"} {hms(L.tn[i0])[:5]}-{hms(L.tn[i1])[:5]}'
     made = []
     nav = L.nav[w]
     x, y = L.x[w], L.y[w]
@@ -374,7 +407,7 @@ def ltp_graphs(L, run, out):
     drift = np.where(seg == 255, np.nan, L.f('drift_distance')[w])
     heading = L.f('heading')[w]
     desired = L.f('desired_heading')[w]
-    desired = np.where(desired == 0xFFFF, np.nan, desired)
+    desired = np.where((desired == 0xFFFF) | ~np.isin(L.mode[w], PID_MODES), np.nan, desired)
     err = wrap180(desired - heading)
     rudder = L.f('rudder_servo_angle')[w]
     tail = L.f('sail_servo_angle')[w]
@@ -392,7 +425,7 @@ def ltp_graphs(L, run, out):
     # Route geometry: leg 1 starts where AUTO picked the route up, leg k+1 runs from waypoint k to k+1
     legs = []
     if route and route['wps']:
-        first = next((k for k in range(i0, i1 + 1) if np.isfinite(L.x[k])), None)
+        first = next((k for k in range(starts[main], i1 + 1) if np.isfinite(L.x[k])), None)
         pts = [(L.x[first], L.y[first])] + [(p['x'], p['y']) for p in route['wps']]
         legs = [(pts[k], pts[k + 1], route['wps'][k]['margin']) for k in range(len(route['wps']))]
     warn = route['warning'] if route else 0
@@ -412,12 +445,18 @@ def ltp_graphs(L, run, out):
             ax.add_patch(Circle((p['x'], p['y']), route['arrive'], facecolor='none', edgecolor=INK2, linewidth=0.8, zorder=2))
             ax.plot(p['x'], p['y'], marker='s', color=INK, markersize=6, zorder=5)
             ax.annotate(f'WP{k + 1}', (p['x'], p['y']), xytext=(7, 5), textcoords='offset points', fontsize=9, weight='bold', path_effects=HALO)
-        for v in sorted(set(nav)):
-            m = nav == v
+        mode = L.mode[w]
+        for v in sorted(set(nav[mode == 0])):
+            m = (nav == v) & (mode == 0)
             ax.scatter(x[m], y[m], s=11, marker=NAV_MARK.get(v, 'o'), color=NAV_COLOR.get(v, MUTED), linewidths=0,
                        label=nav_name(v), zorder=3)
+        # Other modes in greys, most used darkest, so the LTP states keep their colours
+        for k, v in enumerate(sorted(set(mode) - {0}, key=lambda v: -np.sum(mode == v))):
+            m = mode == v
+            ax.scatter(x[m], y[m], s=9, marker='osD^'[k % 4], color=(INK2, MUTED, AXIS)[k % 3], linewidths=0,
+                       label=f'mode {BL.MODE_NAMES.get(v, v)}', zorder=3)
         f0 = np.where(np.isfinite(x))[0]
-        ax.annotate('AUTO start', (x[f0[0]], y[f0[0]]), xytext=(-60, -16), textcoords='offset points', fontsize=8, path_effects=HALO,
+        ax.annotate('AUTO start' if auto_only else 'start', (x[f0[0]], y[f0[0]]), xytext=(-60, -16), textcoords='offset points', fontsize=8, path_effects=HALO,
                     arrowprops=dict(arrowstyle='-', color=MUTED, linewidth=0.8))
         end = next((i for i, c in L.safes if i > i1 - 1), None)
         if end is not None and np.isfinite(L.x[end]):
@@ -432,7 +471,9 @@ def ltp_graphs(L, run, out):
                     Patch(facecolor=NEUTRAL, label=f'warning zone (+{warn} m, fault beyond)'),
                     Line2D([], [], color=INK2, linewidth=0.8, label=f'arrival radius {route["arrive"]} m')]
         ax.legend(handles=handles, loc='best', fontsize=8)
-        header(fig, 'Route and track', f'{when}. Track coloured by LTP state; corridors from the uploaded route')
+        others = f'; {len(starts) - 1} route uploads during the run, the others not drawn' if len(starts) > 1 else ''
+        header(fig, 'Route and track', f'{when}. Track coloured by LTP state; corridors from the route uploaded at '
+                                       f'{route["t"]:%H:%M}{others}')
         save(fig, '01_route_map')
 
     # 02 cross-track error
@@ -457,10 +498,13 @@ def ltp_graphs(L, run, out):
         save(fig, '02_cross_track_error')
 
     # 03 nav state and route segment
-    fig = plt.figure(figsize=(10, 3.8))
-    gs = fig.add_gridspec(3, 1, height_ratios=[0.7, 0.7, 2.2], hspace=0.6)
-    a1, a2, a3 = fig.add_subplot(gs[0]), fig.add_subplot(gs[1]), fig.add_subplot(gs[2])
+    rows = 3 if auto_only else 4                # a mode row when the run left AUTO
+    fig = plt.figure(figsize=(10, 3.8 + 0.6 * (rows - 3)))
+    gs = fig.add_gridspec(rows, 1, height_ratios=[0.7] * (rows - 1) + [2.2], hspace=0.6)
+    *top, a1, a2, a3 = [fig.add_subplot(gs[k]) for k in range(rows)]
     nav_strip(a1, L, i0, i1); time_axis(a1)
+    for a0 in top:
+        mode_strip(a0, L, i0, i1); time_axis(a0); a0.set_xlim(a1.get_xlim())
     strip(a2, spans(L, L.f('route_segment').astype(int), i0, i1), lambda v: MUTED if v == 255 else ORDINAL[min(v, 4)],
           lambda v: 'none' if v == 255 else f'to WP{v + 1}')
     a2.set_yticks([0]); a2.set_yticklabels(['leg']); a2.set_ylim(-0.5, 0.5); a2.grid(False); time_axis(a2)
@@ -476,13 +520,17 @@ def ltp_graphs(L, run, out):
 
     # 04 distance to the active waypoint
     if route and route['wps']:
-        wx = np.array([route['wps'][s_]['x'] if s_ < len(route['wps']) else np.nan for s_ in seg])
-        wy = np.array([route['wps'][s_]['y'] if s_ < len(route['wps']) else np.nan for s_ in seg])
+        wps = [routes[a]['wps'] if routes[a] else [] for a in active]
+        wx = np.array([p[s_]['x'] if s_ < len(p) else np.nan for p, s_ in zip(wps, seg)])
+        wy = np.array([p[s_]['y'] if s_ < len(p) else np.nan for p, s_ in zip(wps, seg)])
         dwp = np.hypot(wx - x, wy - y)
         fig, ax = plt.subplots(figsize=(10, 3.8))
-        for v in sorted(set(seg) - {255}):
-            m = np.where(seg == v, dwp, np.nan)
-            ax.plot(*gapped(tn, m), color=ORDINAL[min(v + 1, 4)], label=f'to WP{v + 1}')
+        for a, v in sorted(set(zip(active, seg))):
+            if v == 255 or not routes[a]:
+                continue
+            m = np.where((active == a) & (seg == v), dwp, np.nan)
+            ax.plot(*gapped(tn, m), color=ORDINAL[min(v + 1, 4)], linestyle=('-', '--', ':')[a % 3],
+                    label=f'to WP{v + 1}' + (f' ({routes[a]["t"]:%H:%M} route)' if len(starts) > 1 else ''))
         hline(ax, route['arrive'], f'arrival radius {route["arrive"]} m')
         ax.set_ylabel('distance to waypoint (m)'); ax.set_ylim(bottom=0); time_axis(ax); legend_right(ax)
         header(fig, 'Distance to the active waypoint', f'{when}. From GPS and the uploaded waypoints')
@@ -534,7 +582,7 @@ def ltp_graphs(L, run, out):
     if np.isfinite(desired).any():
         fig, ax = plt.subplots(figsize=(10, 3.8))
         ax.plot(*gapped(tn, heading, 180), color=S[0], label='actual heading')
-        ax.plot(*gapped(tn, desired, 180), color=S[1], label='desired heading (LTP)')
+        ax.plot(*gapped(tn, desired, 180), color=S[1], label='desired heading (LTP, or the held heading)')
         ax.set_ylabel('deg'); ax.set_ylim(0, 360); ax.set_yticks(range(0, 361, 90)); time_axis(ax); legend_right(ax)
         header(fig, 'Heading: desired against actual', f'{when}. The heading PID steers the rudder to close the gap')
         save(fig, '08_heading_desired_actual')
@@ -822,21 +870,31 @@ def per_log_graphs(logs, out):
                '(1 Hz, so short dips can hide)')
         save(fig, '23_battery_at_events')
 
-    # 24 the boat's view of the ground station over time
+    # 24 the link measured at each end over time: at the boat (its rx_* telemetry, ground station -> boat) and at the
+    # ground station (the bridge's stats frames, boat -> ground station; logs from before the bridge sent them have none)
     have_d = any(np.isfinite(L.dist).any() for L in logs)
-    fig, A = cols(3 if have_d else 2, 7.4 if have_d else 5.2, sharey='row')
+    dmax = 1.05 * np.nanmax(np.concatenate([L.dist for L in logs])) if have_d else 1   # shared y: a per-log ylim clips the farther log
+    have_gs = any(np.isfinite(L.gs_rssi).any() for L in logs)
+    ends = [('at the boat: ground station → boat (commands)', S[0], 'rssi', 'noise', 'snr')]
+    if have_gs:
+        ends.append(('at the ground station: boat → ground station (telemetry)', S[1], 'gs_rssi', 'gs_noise', 'gs_snr'))
+    fig, A = cols(4 if have_d else 3, 9 if have_d else 7, sharey='row')
     for k, (L, axs) in enumerate(zip(logs, A)):
-        axs[0].plot(*gapped(L.tn, L.rssi), color=S[0], label='signal (RSSI)')
-        axs[0].plot(*gapped(L.tn, L.noise), color=S[1], label='noise floor')
-        axs[1].axhline(0, color=AXIS, linewidth=0.8); axs[1].plot(*gapped(L.tn, L.snr), color=S[0])
-        hline(axs[1], SF8_SNR_LIMIT, f'SF8 decode limit {SF8_SNR_LIMIT} dB', va='top')
-        first(k, axs[0], 'dBm'); first(k, axs[1], 'SNR (dB)')
+        for label, c, rssi, noise, snr in ends:
+            axs[0].plot(*gapped(L.tn, getattr(L, rssi)), color=c, label=label)
+            axs[1].plot(*gapped(L.tn, getattr(L, noise)), color=c)
+            axs[2].plot(*gapped(L.tn, getattr(L, snr)), color=c)
+        axs[2].axhline(0, color=AXIS, linewidth=0.8)
+        hline(axs[2], SF8_SNR_LIMIT, f'SF8 decode limit {SF8_SNR_LIMIT} dB', va='top')
+        first(k, axs[0], 'signal (dBm)'); first(k, axs[1], 'noise floor (dBm)'); first(k, axs[2], 'SNR (dB)')
         if have_d:
-            axs[2].plot(*gapped(L.tn, L.dist), color=S[0]); axs[2].set_ylim(bottom=0); first(k, axs[2], 'distance (m)')
+            axs[3].plot(*gapped(L.tn, L.dist), color=INK2); axs[3].set_ylim(0, dmax); first(k, axs[3], 'distance (m)')
         time_axis(axs[-1])
-    legend_right(A[-1][0])
-    header(fig, 'Ground station signal at the boat', f'{when}. Measured by the boat\'s radio on each packet it heard (gaps: heard nothing)')
-    save(fig, '24_uplink_signal')
+    A[-1][0].legend(loc='upper left', bbox_to_anchor=(1.0, 1.0), fontsize=7.5)
+    header(fig, 'LoRa signal at each end' if have_gs else 'Ground station signal at the boat',
+           f'{when}. Each radio\'s measurement of the packets it heard from the other (gaps: heard nothing)'
+           + ('' if have_gs else '. These logs have no bridge stats, so only the boat\'s end'))
+    save(fig, '24_link_signal')
 
     # 25 coverage map
     if have_d:
@@ -877,7 +935,7 @@ def per_log_graphs(logs, out):
                     sel = [c_ for c_ in L.cmds if c_['outcome'] == o]
                     ad.scatter([mdates.date2num(c_['sends'][0]) for c_ in sel], [c_['dist'] for c_ in sel], color=c,
                                marker=mk, s=36, linewidths=0, zorder=3)
-                ad.set_ylim(bottom=0); first(k, ad, 'boat distance (m)')
+                ad.set_ylim(0, dmax); first(k, ad, 'boat distance (m)')
             time_axis(axs[-1])
         A[-1][0].legend(handles=[Line2D([], [], color=c, marker=mk, linestyle='none', label=o) for o, (c, mk) in outcome_style.items()],
                         loc='upper left', bbox_to_anchor=(1.0, 1.0))
@@ -1041,23 +1099,30 @@ def compare_graphs(logs, out):
 
     # 31 signal and SNR against distance
     if with_d:
-        fig, (a1, a2) = plt.subplots(2, 1, figsize=(10, 7), sharex=True)
+        # A column per end of the link; the bridge's end only for logs that have its stats frames
+        ends = [('at the boat (ground station → boat)', 'rssi', 'snr')]
+        if any(np.isfinite(L.gs_rssi).any() for L in with_d):
+            ends.append(('at the ground station (boat → ground station)', 'gs_rssi', 'gs_snr'))
+        fig, axs = plt.subplots(2, len(ends), figsize=(10 * len(ends), 7), sharex=True, sharey='row', squeeze=False)
         dmax = max(np.nanmax(L.dist) for L in with_d)
         d = np.linspace(1, dmax, 300)
-        a1.plot(d, expected_rssi(d), color=INK2, linewidth=1.2, label='healthy-hardware estimate (17 dBm, 2 dBi each end, 1 m and 1.5 m up)')
-        for k, L in enumerate(with_d):
-            a1.scatter(L.dist, L.rssi, s=6, color=S[k], alpha=0.25, linewidths=0)
-            c, med = binned(L.dist, L.rssi, np.arange(0, dmax + 25, 25))
-            a1.plot(c, med, color=S[k], linewidth=2, label=f'{L.label} (median per 25 m)')
-            a2.scatter(L.dist, L.snr, s=6, color=S[k], alpha=0.25, linewidths=0)
-            c, med = binned(L.dist, L.snr, np.arange(0, dmax + 25, 25))
-            a2.plot(c, med, color=S[k], linewidth=2, label=L.label)
-        a1.set_ylabel('signal at the boat (dBm)'); a1.legend(loc='upper right', fontsize=7.5)
-        a2.axhline(0, color=AXIS, linewidth=0.8); hline(a2, SF8_SNR_LIMIT, f'SF8 decode limit {SF8_SNR_LIMIT} dB', va='top')
-        a2.set_ylabel('SNR (dB)'); a2.set_xlabel('distance from the ground station (m)'); a2.set_xlim(left=0)
-        a2.legend(loc='upper right', fontsize=7.5)
-        header(fig, 'Ground station signal against distance', f'{labels}. The gap to the estimate is what the radio hardware is losing{where}')
-        save(fig, '31_uplink_vs_distance')
+        edges = np.arange(0, dmax + 25, 25)
+        for j, (title, rssi, snr) in enumerate(ends):
+            a1, a2 = axs[0, j], axs[1, j]
+            a1.set_title(title, fontsize=9.5, weight='bold', color=INK)
+            a1.plot(d, expected_rssi(d), color=INK2, linewidth=1.2, label='healthy-hardware estimate (17 dBm, 2 dBi each end, 1 m and 1.5 m up)')
+            for k, L in enumerate(with_d):
+                for ax, v in ((a1, getattr(L, rssi)), (a2, getattr(L, snr))):
+                    if np.isfinite(v).any():
+                        ax.scatter(L.dist, v, s=6, color=S[k], alpha=0.25, linewidths=0)
+                        c, med = binned(L.dist, v, edges)
+                        ax.plot(c, med, color=S[k], linewidth=2, label=f'{L.label} (median per 25 m)')
+            a1.legend(loc='upper right', fontsize=7.5)
+            a2.axhline(0, color=AXIS, linewidth=0.8); hline(a2, SF8_SNR_LIMIT, f'SF8 decode limit {SF8_SNR_LIMIT} dB', va='top')
+            a2.set_xlabel('distance from the ground station (m)'); a2.set_xlim(left=0)
+        axs[0, 0].set_ylabel('signal (dBm)'); axs[1, 0].set_ylabel('SNR (dB)')
+        header(fig, 'LoRa signal against distance', f'{labels}. The gap to the estimate is what the radio hardware is losing{where}')
+        save(fig, '31_link_vs_distance')
 
     # 32 delivery in both directions against distance
     if with_d:
@@ -1121,9 +1186,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('logs', nargs='+', metavar='LABEL=LOG', help='a log, optionally named: water=log/gs_log_....txt')
     ap.add_argument('--out', help='output folder (default: plots_<date of the first log>/ next to it)')
-    ap.add_argument('--ref', help='ground station position LAT,LON (default: the boat\'s first GPS fix in each log)')
+    ap.add_argument('--ref', help='ground station position LAT,LON (default: the log\'s GSPOS mark, else the boat\'s first GPS fix)')
     ap.add_argument('--baseline', action='append', default=[], metavar='LABEL=LOG',
                     help='a log used only in the noise-floor comparison, e.g. a bench run (no per-log graphs, no distances)')
+    ap.add_argument('--whole', action='store_true',
+                    help='graphs 01-16 over each whole log, not just its longest AUTO stretch (for logs cut to one run)')
     args = ap.parse_args()
     ref = tuple(float(v) for v in args.ref.split(',')) if args.ref else None
     logs = []
@@ -1139,7 +1206,7 @@ def main():
     made = []
     runs = [L for L in logs if L.n and not L.baseline]
     for L in runs:
-        run = L.auto_run()
+        run = (0, L.n - 1) if args.whole else L.auto_run()
         if run:
             made += ltp_graphs(L, run, out)
     if runs:
