@@ -17,7 +17,6 @@ build/
 graphify-out/
 .impeccable/
 .pio/
-ground_station/
 ~*
 
 # KiCAD Ignores
@@ -33,3 +32,4 @@ log_*
 tiles/
 
 extractors_enabled.json
+

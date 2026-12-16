@@ -26,39 +26,15 @@ the mast step.}
 \label{fig:cad}
 \end{figure*}
 
-\begin{table*}[!t]
-\caption{Changes from the ECE 3992 Proposal}
-\label{tab:changes}
-\centering
-\begin{tabular}{@{}p{0.15\textwidth}p{0.33\textwidth}p{0.45\textwidth}@{}}
-\toprule
-Item & Proposed & As built \\
-\midrule
-Tail drive & Servo inside the wing, wire linkage to the tail & Servo at the tail's lower pivot, driving it directly; no linkage backlash \\
-Wing skin & Fiberglass over carved XPS foam & Bare carved XPS foam; fiberglass skin planned for the final iteration \\
-Mast & Hollow carbon fiber rod & \SI{3}{ft} 6061 aluminum tube in a flanged ball-bearing unit \\
-Wing travel & Free rotation & Printed hard stops at $\pm\SI{90}{\degree}$ \\
-Sail angle sensing & Estimated from servo position and IMU yaw & AS5600 magnetic encoder at the mast step \\
-Ballast & Bulb tube filled with up to \SI{2}{\kilo\gram} of steel balls & Two removable threaded ballast canisters, adjustable at the dock \\
-Keel finish & Carbon fiber or fiberglass wrap & Bare printed fairing \\
-Electronics housing & Pelican M60 case & Printed enclosure in a sealed deck hatch with cable glands \\
-Battery & 3S \SI{11.1}{\volt} LiPo with a battery management system (BMS) & 4S \SI{14.8}{\volt} LiPo with a BMS and per-cell voltage telemetry \\
-Orientation & Complementary filter with GPS/IMU dead reckoning & BNO055 onboard nine-axis fusion, quaternion averaging, GPS surge speed \\
-Failsafe & Return to home on link loss & SAFE mode and arbiter timeouts; link-loss timeout implemented but not yet enabled \\
-Hull form & Trimaran (main hull with two amas) & Monohull; ballasted keel provides the righting moment \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
 \subsection{Hull}
-The hull is a wet layup of fiberglass and epoxy in a two-piece female mold.
+The hull carries every other component, so it was built first. It is a wet layup of fiberglass and epoxy in a two-piece female mold.
 The mold was 3D printed in polylactic acid (PLA) in bow and stern halves that bolt together
 (Fig.~\ref{fig:hull}(a)), then surfaced with filler primer and a 2K gloss
 topcoat, waxed, and coated with a polyvinyl alcohol (PVA) film release agent. Seven plies of \SI{4}{oz} plain-weave fiberglass
 laid up with 5:1 marine epoxy give a cured wall thickness of about
 \SI{1}{\milli\meter}. The keel mount was
 reinforced with additional plies and a metal plate laminated inside the mount
-boss; the transom received extra plies but a removable internal plate, so
+boss. The transom received extra plies and a removable internal plate, so
 that rudder hardware can be serviced. Bulkheads and the sail templates were
 laser cut from plywood (Fig.~\ref{fig:hull}(b)) and bonded into the hull to
 stiffen it and to locate the mast step.
@@ -68,7 +44,7 @@ and resin. Two printed hatch coamings are bonded into the deck, and each
 hatch cover is held by four printed over-center latches
 (Fig.~\ref{fig:deck}(a)). Cable penetrations use compression cable glands.
 
-\begin{figure}[!t]
+\begin{figure}[!htb]
 \centering
 \subfloat[]{\includegraphics[height=4.4cm]{hull_mold}}
 \hfil
@@ -78,7 +54,7 @@ fiberglass layup. (b) Laser-cut plywood bulkheads and sail templates.}
 \label{fig:hull}
 \end{figure}
 
-\begin{figure}[!t]
+\begin{figure}[!htb]
 \centering
 \subfloat[]{\includegraphics[height=3.9cm]{bow_deck}}
 \hfil
@@ -100,7 +76,31 @@ bolts through the reinforced keel boss with 1/4-20 bolts and nylon-insert
 lock nuts. Two mirrored printed PLA fairing halves clamp around the post with
 four bolts and give the keel its foil
 section, sized to place the CLR correctly relative to the sail's
-COE~\cite{noahrudder,skene2001}.
+COE \cite{noahrudder,skene2001}.
+
+\begin{table*}[!t]
+\caption{Changes from the ECE 3992 Proposal}
+\label{tab:changes}
+\centering
+\begin{tabular}{@{}p{0.15\textwidth}p{0.33\textwidth}p{0.45\textwidth}@{}}
+\toprule
+Item & Proposed & As built \\
+\midrule
+Tail drive & Servo inside the wing, wire linkage to the tail & Servo at the tail's lower pivot, driving it directly; no linkage backlash \\
+Wing skin & Fiberglass over carved XPS foam & Bare carved XPS foam; fiberglass skin planned for the final iteration \\
+Mast & Hollow carbon fiber rod & \SI{3}{ft} 6061 aluminum tube in a flanged ball-bearing unit \\
+Wing travel & Free rotation & Printed hard stops at $\pm\SI{90}{\degree}$ \\
+Sail angle sensing & Estimated from servo position and IMU yaw & AS5600 magnetic encoder at the mast step \\
+Ballast & Bulb tube filled with up to \SI{2}{\kilo\gram} of steel balls & Two removable threaded ballast canisters, adjustable at the dock \\
+Keel finish & Carbon fiber or fiberglass wrap & Bare printed fairing \\
+Electronics housing & Pelican M60 case & Printed enclosure in a sealed deck hatch with cable glands \\
+Battery & 3S \SI{11.1}{\volt} LiPo with a battery management system (BMS) & 4S \SI{14.8}{\volt} LiPo with a BMS and per-cell voltage telemetry \\
+Orientation & Complementary filter with GPS/IMU dead reckoning & BNO055 onboard nine-axis fusion, magnetometer heading correction, Kalman-filtered GPS position and velocity \\
+Failsafe & Return to home on link loss & SAFE mode, arbiter timeouts, \SI{10}{\second} link-loss timeout, and watchdog; no return to home \\
+Hull form & Trimaran (main hull with two amas) & Monohull; ballasted keel provides the righting moment \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 The proposal called for filling the bulb tube with steel shot. Instead, the
 ballast is carried in two stainless canisters that slide into the bulb tube
@@ -108,11 +108,9 @@ from either end and are retained by threaded studs
 (Fig.~\ref{fig:keel}(c)). A rounded printed nose cap and a tapered tail cap
 fair the ends. Because each canister can be loaded independently, the ballast
 mass and its fore-aft position can be changed at the dock to trim the boat
-without opening the keel. Rust streaks below the fairing bolts in
-Fig.~\ref{fig:keel}(b) come from zinc-plated fasteners; these should be
-replaced with stainless hardware before extended use in water.
+without opening the keel.
 
-\begin{figure}[!t]
+\begin{figure}[!htb]
 \centering
 \subfloat[]{\includegraphics[height=3.0cm]{cad_keel}}
 \hfil
@@ -141,7 +139,7 @@ drives the shaft through a 25-tooth spline to 1/4-in.\ bore coupler
 CAD model the blade has a \SI{70}{\milli\meter} chord and a
 \SI{100}{\milli\meter} span, an area of \SI{70}{\centi\meter\squared}.
 
-\begin{figure}[!t]
+\begin{figure}[!htb]
 \centering
 \subfloat[]{\includegraphics[height=3.2cm]{cad_rudder}}
 \hfil
@@ -156,7 +154,8 @@ shaft below the transom.}
 \end{figure}
 
 \subsection{Self-Trimming Wingsail}
-The main wing and tail were carved from laminated XPS foam, which allowed a
+The wingsail provides propulsion and is the part of the boat that most shaped
+the control design. The main wing and tail were carved from laminated XPS foam, which allowed a
 wing more than \SI{1}{\meter} tall while keeping its mass low. The wing is
 fixed to a \SI{3}{ft} 6061 aluminum mast tube that turns freely in a flanged ball-bearing unit at
 deck level (Fig.~\ref{fig:sail}(d)). A printed collar with a radial arm
@@ -180,11 +179,11 @@ m_{cw}\, r_{cw} = \sum_i m_i\, r_i ,
 \label{eq:balance}
 \end{equation}
 where the right-hand side sums the mass moments of the tail, servo, and aft
-booms about the mast axis. Satisfying \eqref{eq:balance} places the combined center of gravity on the axis, so heel and pitch do not apply a rotating moment to the wing.
+booms about the mast axis. Satisfying Eqn.~\eqref{eq:balance} places the combined center of gravity on the axis, so heel and pitch do not apply a rotating moment to the wing.
 
-\begin{figure}[!t]
+\begin{figure}[!htb]
 \centering
-\begin{tikzpicture}[scale=0.95, every node/.style={font=\scriptsize}]
+\begin{tikzpicture}[scale=0.95, every node/.style={font=\footnotesize}]
   % apparent wind (from left, +x)
   \foreach \y in {1.3,0.9}
     \draw[-{Latex[length=2mm]},thick,blue!70!black] (-3.6,\y) -- (-2.6,\y);
@@ -236,9 +235,9 @@ $C_{L,w}$ and $C_{L,t}$, the yawing moment about the mast is
 M(\alpha,\delta) = q \left[ S_w l_w C_{L,w}(\alpha) + S_t l_t C_{L,t}(\alpha-\delta) \right].
 \label{eq:moment}
 \end{equation}
-The wing rotates until $M = 0$ in \eqref{eq:moment}. Because $q$ multiplies both terms, the
+The wing rotates until $M = 0$ in Eqn.~\eqref{eq:moment}. Because $q$ multiplies both terms, the
 equilibrium angle of attack depends on the tail deflection $\delta$ but not on
-wind speed~\cite{elkaim2008}. Gusts therefore change the force on the sail but
+wind speed \cite{elkaim2008}. Gusts therefore change the force on the sail but
 not its trim, and shifts in wind direction are followed passively. Wind speed
 does set how quickly the wing reaches equilibrium, which is the delayed
 response noted in Table~\ref{tab:sailtypes} and the main challenge for the
