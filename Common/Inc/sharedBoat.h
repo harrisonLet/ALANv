@@ -172,6 +172,7 @@ typedef struct {
      * - Precision: 1 mm/s
      */
     int16_t linV_east;
+    uint32_t timestamp; // HAL_GetTick() when published, set by telemetry_setBoatGlobalOrientation
 } TelemetryBoatGlobalOrientation_t;
 
 #define TELEMETRY_BOAT_GLOBAL_ORIENTATION_STR_SIZE 128u

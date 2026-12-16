@@ -61,6 +61,13 @@ SECTIONS
     . = ALIGN(4);
   } >FLASH
 
+  /* GNU build ID (-Wl,--build-id), read at boot so a newly flashed image counts as a cold start */
+  .note.gnu.build-id : ALIGN(4)
+  {
+    PROVIDE( g_build_id = . );
+    KEEP(*(.note.gnu.build-id))
+  } >FLASH
+
   /* The program code and other data goes into FLASH */
   .text :
   {
@@ -209,6 +216,14 @@ SECTIONS
   PROVIDE( __bss_start = __tbss_start );
   PROVIDE( __bss_size = __bss_end - __bss_start );
 
+
+  /* Kept through warm resets (watchdog, reset button): the startup code never clears it */
+  .noinit (NOLOAD) : ALIGN(4)
+  {
+    *(.noinit)
+    *(.noinit*)
+    . = ALIGN(4);
+  } >RAM
 
   /* User_heap_stack section, used to check that there is enough RAM left */
   ._user_heap_stack (NOLOAD) :

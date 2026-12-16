@@ -4,6 +4,7 @@
 
 #include "sensorIMU.h"
 #include "fusionOrientation.h"
+#include "i2cRecover.h"
 
 #include "main.h"
 #include "projdefs.h"
@@ -199,6 +200,9 @@ static HAL_StatusTypeDef BNO055_writeOprMode(BNO055OprMode_e mode) __attribute__
 static HAL_StatusTypeDef BNO055_writeCalibOffset(uint8_t offsets[BNO055_REG_CALIB_OFFSET_SIZE]) __attribute__((unused));
 
 static void BNO055_printSystem(void) __attribute__((unused));
+static HAL_StatusTypeDef BNO055_configure(void);
+static void BNO055_recover(void);
+static bool BNO055_wasReset(void);
 static void BNO055_printCalibOffset(void) __attribute__((unused));
 
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -261,32 +265,7 @@ HardwareInit_e sensorIMU_hardwareInit(void)
         sensorIMU_printf("ERROR: Failed to read BNO055 self-test result: 0x%02X, result: %d", st, result);
         return HARDWARE_INIT_FAIL;
     }
-    if ((result = BNO055_writeOprMode(BNO055_OPR_MODE_CONFIG)) != HAL_OK) {
-        sensorIMU_printf("ERROR: Failed to set BNO055 to CONFIG mode: %d", result);
-        return HARDWARE_INIT_FAIL;
-    }
-    HAL_Delay(25); // Delay for the BNO055 to switch to CONFIG mode
-
-    sensorIMU_printf("    - set axis map");
-    uint8_t axis_map = 0x21;
-    BNO055_write(BNO055_REG_AXIS_MAP_CONFIG, &axis_map, 1);
-    uint8_t axis_sign = 0x04;
-    BNO055_write(BNO055_REG_AXIS_MAP_SIGN, &axis_sign, 1);
-
-    // Prep BNO055 calibration state
-    sensorIMU_printf("    - prep BNO055 calibration state");
-    #ifdef CM7_SENSOR_IMU_PRE_CALIBRATED // Steps for pre-calibrating the BNO055 are found on pg 53 of the BNO055 datasheet
-    if ((result = BNO055_writeCalibOffset(BNO055_CALIB_OFFSETS)) != HAL_OK) {
-        sensorIMU_printf("ERROR: Failed to write BNO055 calibration offsets: %d", result);
-        return HARDWARE_INIT_FAIL;
-    }
-    sensorIMU_printf("        - wrote BNO055 calibration offsets");
-    #endif
-    if ((result = BNO055_writeOprMode(BNO055_OPR_MODE_NDOF_FMC_OFF)) != HAL_OK) {
-        sensorIMU_printf("ERROR: Failed to set BNO055 to NDOF FMC Off mode: %d", result);
-        return HARDWARE_INIT_FAIL;
-    }
-    HAL_Delay(25); // Delay for the BNO055 to switch to NDOF mode
+    if (BNO055_configure() != HAL_OK) { return HARDWARE_INIT_FAIL; }
 
     #ifndef CM7_SENSOR_IMU_PRE_CALIBRATED
     sensorIMU_printf("    - start BNO055 calibration");
@@ -361,6 +340,8 @@ void sensorIMU_handler(void *argument)
 {
     sensorIMU_printf("sensorIMU_handler start. Poll: %d ms", 1000 / SENSOR_IMU_FREQUENCY);
     TickType_t lastWake = xTaskGetTickCount();
+    uint8_t fails = 0;
+    bool lost = false; // reads failed since the last good one
     for(;;)
     {
         // Read Frequency
@@ -386,15 +367,24 @@ void sensorIMU_handler(void *argument)
         #endif
         
         if (status != HAL_OK) {
-            sensorIMU_printf("ERROR: Failed to read all sensors, HAL status: %d", status);
+            if (!lost) { sensorIMU_printf("ERROR: Failed to read all sensors, HAL status: %d", status); } // once, not 50 times a second
             metadata.valid = VALIDITY_ERROR_UNREACHABLE;
+            lost = true;
+            if (++fails >= I2C_RECOVER_AFTER) { fails = 0; BNO055_recover(); }
+        }
+        else if (lost && BNO055_wasReset()) {
+            metadata.valid = VALIDITY_ERROR; // CONFIG-mode zeros, fusion would turn them into a 101 deg heading
         }
         else {
+            if (lost) { sensorIMU_printf("IMU reads again"); }
             metadata.valid = VALIDITY_VALID;
+            fails = 0;
+            lost = false;
         }
         #ifdef CM7_SENSOR_IMU_DEBUG
-        if (metadata.valid != VALIDITY_VALID) { sensorIMU_printf("%02x: IMU invalid (%02x)", metadata.sequence, metadata.valid); }
-        else if (metadata.sequence % SENSOR_IMU_FREQUENCY == 0) {
+        bool print_now = metadata.sequence % SENSOR_IMU_FREQUENCY == 0; // once a second
+        if (print_now && metadata.valid != VALIDITY_VALID) { sensorIMU_printf("%02x: IMU invalid (%02x)", metadata.sequence, metadata.valid); }
+        else if (print_now) {
             char metadata_str[METADATA_IMU_STR_SIZE];
             sensorIMU_printf("%s", MetadataIMU_toString(&metadata, metadata_str));
             #ifdef CM7_SENSOR_IMU_FULL_DATA
@@ -415,6 +405,58 @@ void sensorIMU_handler(void *argument)
             portYIELD_FROM_ISR(woken);
         }
     }
+}
+
+/////////////////////////////////////////////////////////////////////////////////////////
+
+// Axis map, calibration offsets and fusion mode. Run at boot, and again if the BNO055 reset itself (back in CONFIG)
+static HAL_StatusTypeDef BNO055_configure(void) {
+    HAL_StatusTypeDef result;
+    if ((result = BNO055_writeOprMode(BNO055_OPR_MODE_CONFIG)) != HAL_OK) {
+        sensorIMU_printf("ERROR: Failed to set BNO055 to CONFIG mode: %d", result);
+        return result;
+    }
+    HAL_Delay(25); // Delay for the BNO055 to switch to CONFIG mode
+
+    sensorIMU_printf("    - set axis map");
+    uint8_t axis_map = 0x21;
+    BNO055_write(BNO055_REG_AXIS_MAP_CONFIG, &axis_map, 1);
+    uint8_t axis_sign = 0x04;
+    BNO055_write(BNO055_REG_AXIS_MAP_SIGN, &axis_sign, 1);
+
+    // Prep BNO055 calibration state
+    sensorIMU_printf("    - prep BNO055 calibration state");
+    #ifdef CM7_SENSOR_IMU_PRE_CALIBRATED // Steps for pre-calibrating the BNO055 are found on pg 53 of the BNO055 datasheet
+    if ((result = BNO055_writeCalibOffset(BNO055_CALIB_OFFSETS)) != HAL_OK) {
+        sensorIMU_printf("ERROR: Failed to write BNO055 calibration offsets: %d", result);
+        return result;
+    }
+    sensorIMU_printf("        - wrote BNO055 calibration offsets");
+    #endif
+    if ((result = BNO055_writeOprMode(BNO055_OPR_MODE_NDOF_FMC_OFF)) != HAL_OK) {
+        sensorIMU_printf("ERROR: Failed to set BNO055 to NDOF FMC Off mode: %d", result);
+        return result;
+    }
+    HAL_Delay(25); // Delay for the BNO055 to switch to NDOF mode
+    return HAL_OK;
+}
+
+// After several failed reads in a row: free the bus
+static void BNO055_recover(void) {
+    HAL_StatusTypeDef bus = i2cRecover(&i2c_handler, GPIOB, GPIO_PIN_10, GPIO_PIN_11, GPIO_AF4_I2C2, GPIO_NOPULL);
+    sensorIMU_printf("I2C bus recovery: %d", bus);
+    (void)bus; // only printed, and prints can be compiled out
+}
+
+// First good read after an outage. A BNO055 that lost power restarts in CONFIG mode, where reads still work but the
+// fused data is all 0. True while it is not ready (mode unreadable, or set up again just now): drop that sample
+static bool BNO055_wasReset(void) {
+    uint8_t mode;
+    if (BNO055_read(BNO055_REG_OPR_MODE, &mode, 1) != HAL_OK) { return true; }
+    if ((mode & 0x0F) != BNO055_OPR_MODE_CONFIG) { return false; }
+    sensorIMU_printf("BNO055 restarted, configuring it again");
+    BNO055_configure();
+    return true;
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////

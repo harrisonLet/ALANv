@@ -24,6 +24,7 @@
 #include "projdefs.h"
 #include "stm32h7xx_hal_gpio.h"
 #include "task.h"
+#include "system.h"
 
 /* Private includes ----------------------------------------------------------*/
 
@@ -62,11 +63,15 @@ typedef struct {
   uint32_t excReturn, sp;
   uint32_t cfsr, hfsr, dfsr, afsr, mmfar, bfar;
   char     task[configMAX_TASK_NAME_LEN];
+  uint32_t magic;     /* FAULT_MAGIC once the record is complete */
 } FaultInfo_t;
 
-/* Read this in the debugger after a freeze. pc = faulting instruction, mmfar/bfar = bad address
- * (valid only if the matching MMARVALID/BFARVALID bit is set in cfsr). */
-volatile FaultInfo_t g_fault;
+#define FAULT_MAGIC 0xFA17C0DEu
+
+/* Kept through the watchdog reset that follows a fault (.noinit is not cleared at boot), printed once at boot by
+ * fault_printLast(). pc = faulting instruction, mmfar/bfar = bad address (valid only if the matching
+ * MMARVALID/BFARVALID bit is set in cfsr). */
+volatile FaultInfo_t g_fault __attribute__((section(".noinit")));
 
 void fault_capture(uint32_t *frame, uint32_t excReturn, uint32_t type) __attribute__((used, noreturn));
 void fault_capture(uint32_t *frame, uint32_t excReturn, uint32_t type)
@@ -81,9 +86,26 @@ void fault_capture(uint32_t *frame, uint32_t excReturn, uint32_t type)
   g_fault.afsr = SCB->AFSR; g_fault.mmfar = SCB->MMFAR; g_fault.bfar = SCB->BFAR;
   TaskHandle_t t = xTaskGetCurrentTaskHandle();
   const char *n = (t != NULL) ? pcTaskGetName(t) : "(no task)";
-  for (int i = 0; i < configMAX_TASK_NAME_LEN - 1 && n[i]; i++) { g_fault.task[i] = n[i]; }
-  if (CoreDebug->DHCSR & CoreDebug_DHCSR_C_DEBUGEN_Msk) { __BKPT(0); }
-  for (;;) { }
+  int i = 0;
+  for (; i < configMAX_TASK_NAME_LEN - 1 && n[i]; i++) { g_fault.task[i] = n[i]; }
+  g_fault.task[i] = '\0';
+  g_fault.magic = FAULT_MAGIC;
+  /* No breakpoint here: the debug-enable bit stays set after a flash until a power cycle, so with no debugger
+   * attached the core would halt for good, and the watchdog is frozen while the core is halted.
+   * To stop here in the debugger, set a breakpoint on fault_capture. */
+  for (;;) { }   /* interrupts are off, so the idle task never refreshes the watchdog: reset within 2 s */
+}
+
+/* At boot: print the fault that caused this warm reset, then forget it so a later reset doesn't repeat it.
+ * Not after a cold reset, where RAM holds garbage. Source line: arm-none-eabi-addr2line -fe <CM7 elf> <pc> */
+void fault_printLast(void)
+{
+  static const char *const names[] = { "HardFault", "MemManage fault", "BusFault", "UsageFault" };
+  if (reset_was_warm && g_fault.magic == FAULT_MAGIC && g_fault.type < 4) {
+    DEBUG_PRINTF("[CM7-----]", "Last reset was a %s in task %s: pc 0x%08lX lr 0x%08lX cfsr 0x%08lX hfsr 0x%08lX bfar 0x%08lX",
+                 names[g_fault.type], (const char *)g_fault.task, g_fault.pc, g_fault.lr, g_fault.cfsr, g_fault.hfsr, g_fault.bfar);
+  }
+  g_fault.magic = 0;
 }
 
 /* Naked so the stack pointer is untouched when we pick the stacked exception frame. */

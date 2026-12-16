@@ -51,7 +51,16 @@ void live_handler(void *argument);
 // Init Functions
 /////////////////////////////////////////////////////////////////////////////////////////
 
+// The boat still starts: the failed sensor's data reads invalid in telemetry, and the tasks that use it hold off
+static void init_check(HardwareInit_e result, const char *name)
+{
+    if (result != HARDWARE_INIT_SUCCESS) { cm7_printf("ERROR: %s hardware init failed", name); }
+}
+
 void hardware_init(void) {
+    if (boot_cm4_timeout) { cm7_printf("ERROR: CM4 did not answer the boot handshake, expect no radio"); }
+    cm7_printf("Reset: %s", !reset_was_warm ? "cold" : reset_by_watchdog ? "warm, watchdog" : "warm, reset button");
+    fault_printLast();
     #ifdef CM7_LIVE_ENABLE
     cm7_printf("live_hardwareInit");
     live_hardwareInit();
@@ -63,23 +72,23 @@ void hardware_init(void) {
 
     #ifdef CM7_SENSOR_BATTERY_ENABLE
     cm7_printf("sensorBattery_hardwareInit");
-    sensorBattery_hardwareInit();
+    init_check(sensorBattery_hardwareInit(), "battery");
     #endif
     #ifdef CM7_SENSOR_ENCODER_ENABLE
     cm7_printf("sensorEncoder_hardwareInit");
-    sensorEncoder_hardwareInit();
+    init_check(sensorEncoder_hardwareInit(), "encoder");
     #endif
     #ifdef CM7_SENSOR_GPS_ENABLE
     cm7_printf("sensorGPS2_hardwareInit");
-    sensorGPS2_hardwareInit();
+    init_check(sensorGPS2_hardwareInit(), "GPS");
     #endif
     #ifdef CM7_SENSOR_IMU_ENABLE
     cm7_printf("sensorIMU_hardwareInit");
-    sensorIMU_hardwareInit();
+    init_check(sensorIMU_hardwareInit(), "IMU");
     #endif
     #ifdef CM7_SENSOR_WIND_ENABLE
     cm7_printf("sensorWind_hardwareInit");
-    sensorWind_hardwareInit();
+    init_check(sensorWind_hardwareInit(), "wind");
     #endif
     #if defined(CM7_FUSION_ORIENTATION_ENABLE) && defined(CM7_SENSOR_IMU_ENABLE) && defined(CM7_SENSOR_GPS_ENABLE)
     cm7_printf("fusionOrientation_hardwareInit");
@@ -342,21 +351,24 @@ void live_handler(void *argument)
 // FreeRTOS Fault Hooks
 /////////////////////////////////////////////////////////////////////////////////////////
 
-// Inspect this in the debugger after a stack overflow to see which task caused it.
-volatile char fault_taskName[configMAX_TASK_NAME_LEN];
+// Runs whenever no task is ready. If a fault stops the scheduler, or a task hogs the CPU for 2 s, the watchdog
+// started in main.c resets the board
+void vApplicationIdleHook(void)
+{
+    IWDG1->KR = 0xAAAA;
+}
 
+// Both trap into the fault handler, which records this hook's address and the current task (for a stack overflow,
+// the task that overflowed) for the boot print, then the watchdog resets the board. No __BKPT: with the debug-enable
+// bit left set after a flash, it halts the core for good and the halted core freezes the watchdog
 void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
 {
     (void)xTask;
-    taskDISABLE_INTERRUPTS();
-    strncpy((char *)fault_taskName, pcTaskName, configMAX_TASK_NAME_LEN - 1);
-    __BKPT(0);
-    for (;;) { }
+    (void)pcTaskName;
+    __builtin_trap();
 }
 
 void vApplicationMallocFailedHook(void)
 {
-    taskDISABLE_INTERRUPTS();
-    __BKPT(0);
-    for (;;) { }
+    __builtin_trap();
 }

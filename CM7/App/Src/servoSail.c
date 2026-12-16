@@ -45,10 +45,10 @@ void servoSail_hardwareInit()
   if (HAL_TIM_PWM_Start(&servo_tim, TIM_CHANNEL_1) != HAL_OK) { Error_Handler(); }
 
 
-  /* Sweep to extremes on startup so you can see if servo responds */
+  /* Sweep to extremes on startup so you can see if servo responds. Not after a warm reset: the boat may be sailing */
   servoSail_printf("%s Starting motion sweep", SERVO_SAIL_TASK);
   int16_t test_angles[] = {-5, 5, 0};
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < 3 && !reset_was_warm; i++) {
     servoSail_setAngle(test_angles[i]);
     HAL_Delay(1000);
   }

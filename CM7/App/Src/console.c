@@ -127,6 +127,9 @@ static void run(char *line)
     else if (strcmp(word, "sweep") == 0 && strstr(line, "rudder")) { sweep(set_rudder, 35); console_printf("OK rudder swept"); }
     else if (strcmp(word, "status") == 0)               { console_printf("tail %d deg, rudder %d deg", tail_deg, rudder_deg); }
     else if (strcmp(word, "help") == 0)                 { help(); }
+    // Watchdog tests: a stuck task (the idle task never runs again), and a fault (fault_capture spins)
+    else if (strcmp(word, "hang") == 0)                 { for (;;) {} }
+    else if (strcmp(word, "fault") == 0)                { __builtin_trap(); }
     else                                                { console_printf("unknown: \"%s\" (type help)", line); }
 }
 

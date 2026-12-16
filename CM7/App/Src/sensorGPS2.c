@@ -89,6 +89,7 @@ static volatile uint32_t gps_last_msg_ms = 0; // tick of the last decoded NAV-PV
 #define GPS_RESTART_BACKOFF_MIN_MS 10u    // wait before restarting reception after a UART error, doubles on each repeat
 #define GPS_RESTART_BACKOFF_MAX_MS 1000u
 #define GPS_ERROR_LOG_PERIOD_MS 2000u     // UART errors can repeat every few ms on a bad line, so log them sparingly
+#define GPS_RECONFIG_PERIOD_MS 10000u     // while stale, set the receiver up again this often
 
 static HardwareInit_e hardwareInit_clocks(void);
 static HardwareInit_e hardwareInit_gpio(void);
@@ -97,6 +98,7 @@ static HardwareInit_e hardwareInit_dma(void);
 static HardwareInit_e hardwareInit_nvic(void);
 static HardwareInit_e hardwareInit_deinitUart(void);
 static bool gpsConfigure(void);
+static void gpsReconfigure(void);
 
 static RtosInit_e rtosInit_metadata(void);
 
@@ -168,7 +170,7 @@ HardwareInit_e sensorGPS2_hardwareInit(void) {
     ret += hardwareInit_gpio();
     ret += hardwareInit_initUart(SENSOR_GPS_BAUD_BOOT);
     
-    for (uint8_t i = 0; i < 5; i++) { HAL_Delay(1000); sensorGPS2_printf("  ."); }
+    HAL_Delay(1000); // the receiver is ready about 1 s after power-up, and a miss is retried at the final baud below
 
     // The receiver is at its boot baud after a power-up, but already at the final baud if only this MCU was reset.
     // Configuring at the boot baud gets no reply in that case, so try the final baud too.
@@ -330,6 +332,7 @@ void sensorGPS2_handler(void *argument) {
     uint32_t last_log_ms = 0;
     uint32_t suppressed = 0;
     bool stale_published = false;
+    uint32_t reconfig_ms = HAL_GetTick();
     for (;;) {
         // Error handling for UART DMA. The HAL has already stopped the DMA before the error callback runs.
         // Repeated errors (wrong baud, noisy or disconnected line) back off, so a dead GPS can never keep this
@@ -382,7 +385,35 @@ void sensorGPS2_handler(void *argument) {
             xQueueOverwrite(metadata_queue, &md);
             stale_published = true;
         }
+
+        // A receiver that lost power on its own comes back at its boot baud sending NMEA, which this UART can't read
+        if (stale_published && (HAL_GetTick() - reconfig_ms) > GPS_RECONFIG_PERIOD_MS) {
+            reconfig_ms = HAL_GetTick();
+            gpsReconfigure();
+        }
     }
+}
+
+// The boot setup again, at the boot baud only: at the final baud the receiver would not be stale.
+// No ack wait: at 9600 baud the ack queues behind up to ~0.7 s of NMEA, and this task busy-waiting that long (twice)
+// starves the idle task and trips the 2 s watchdog. Data arriving at the final baud is the real check: if none does,
+// the GPS stays stale and this runs again in GPS_RECONFIG_PERIOD_MS
+static void gpsReconfigure(void) {
+    sensorGPS2_printf("GPS stale, configuring the receiver again");
+    HAL_NVIC_DisableIRQ(UART7_IRQn);
+    HAL_UART_AbortReceive(&uart_handler);
+    hardwareInit_deinitUart();
+    hardwareInit_initUart(SENSOR_GPS_BAUD_BOOT);
+    ubxSend(0x06, 0x08, ubx_cfg_rate, sizeof(ubx_cfg_rate));
+    ubxSend(0x06, 0x01, ubx_cfg_msg_pvt, sizeof(ubx_cfg_msg_pvt));
+    ubxSend(0x06, 0x00, ubx_cfg_prt, sizeof(ubx_cfg_prt));   // last: it switches the receiver to the final baud
+    HAL_Delay(100);
+    hardwareInit_deinitUart();
+    hardwareInit_initUart(SENSOR_GPS_BAUD);
+    __HAL_LINKDMA(&uart_handler, hdmarx, uart_dma_handler);
+    HAL_NVIC_EnableIRQ(UART7_IRQn);
+    uart_dma_error = 0;
+    if (uartDMAHandler_start() != HAL_OK) { uart_dma_error = HAL_UART_ERROR_DMA; } // the loop retries it
 }
 
 static void ubxFeed(uint8_t c) {
